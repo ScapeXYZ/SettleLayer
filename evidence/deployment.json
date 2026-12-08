@@ -1,0 +1,62 @@
+﻿{
+    "project":  "SettleLayer",
+    "network":  "Aevum Testnet",
+    "chainId":  44005,
+    "rpcUrl":  "https://rpc-test.qday.info",
+    "explorer":  "https://explorer-test.qday.info",
+    "contract":  {
+                     "name":  "SettleLayerVault",
+                     "address":  "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+                     "source":  "contracts/src/SettleLayerVault.sol",
+                     "deployer":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                     "deploymentTransaction":  "0xc9cca4a1884a3515514a2ca8e32cf9282dabcf6502500a70d8507967a70336d8",
+                     "deploymentBlock":  5222653,
+                     "deployerNonce":  2,
+                     "status":  "success",
+                     "gasUsed":  2434954,
+                     "effectiveGasPriceWei":  "1000000000"
+                 },
+    "constructor":  {
+                        "token":  "0x456569838f1d43009A91ebA4263147Afd7233483",
+                        "tokenDecimals":  6,
+                        "minClaimWindow":  900,
+                        "maxClaimWindow":  86400,
+                        "maxSessionDuration":  172800
+                    },
+    "sourceProvenance":  {
+                             "tag":  "settlelayer-vault-v0.1.0",
+                             "commit":  "ec03c1f185a6d03f0c02e127cb916f6676e014fa",
+                             "sourceSha256":  "E7144DA115C26DF056B03B59CE145E1710F5E2829717884E587497F2214F00E4",
+                             "compiler":  "0.8.24",
+                             "evmVersion":  "shanghai",
+                             "optimizerEnabled":  true,
+                             "optimizerRuns":  200,
+                             "openZeppelinVersion":  "5.1.0",
+                             "forgeStdVersion":  "1.9.6",
+                             "autoDetectRemappings":  false,
+                             "explicitRemapping":  "openzeppelin-contracts/=lib/openzeppelin-contracts/",
+                             "creationBytecodeHash":  "0x74b45b87f26f1a21c3a6489e592741e1fa6276f5e13f7d0eeadf1425b5a0ac20",
+                             "runtimeTemplateHash":  "0xad0d6f274bbc51686a643af6ad01e352ff5a6f991877d87d13d5b52cb146859e"
+                         },
+    "runtimeVerification":  {
+                                "method":  "Same-chain local fork deployment using original deployer nonce and constructor arguments",
+                                "forkBlock":  5222569,
+                                "forkChainId":  44005,
+                                "localDeploymentTransaction":  "0xb2de3df49bfd9bfdb16011ac19a3db0dac711f86c9f388b471dc908c6c4ca9cd",
+                                "liveRuntimeHash":  "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+                                "localRuntimeHash":  "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+                                "byteForByteMatch":  true,
+                                "runtimeSizeBytes":  10829,
+                                "constructorGettersVerified":  true
+                            },
+    "explorerVerification":  {
+                                 "status":  "not_performed",
+                                 "reason":  "Official Aevum starter kit documents that explorer contract verification is not working.",
+                                 "documentation":  "https://github.com/qday-io/aevum-starter-kit/blob/e87bcff10fbaffcc920df658b2fdf79b4586b277/README.md",
+                                 "alternative":  "Exact source commit, deployment receipt and reproducible runtime bytecode equality"
+                             },
+    "explorerLinks":  {
+                          "contract":  "https://explorer-test.qday.info/address/0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+                          "deployment":  "https://explorer-test.qday.info/tx/0xc9cca4a1884a3515514a2ca8e32cf9282dabcf6502500a70d8507967a70336d8"
+                      }
+}

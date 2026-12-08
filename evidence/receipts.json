@@ -1,0 +1,647 @@
+﻿{
+    "project":  "SettleLayer",
+    "network":  "Aevum Testnet",
+    "chainId":  44005,
+    "token":  "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "tokenDecimals":  6,
+    "vault":  "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+    "transactionCount":  8,
+    "totalGasUsed":  3145552,
+    "totalNetworkFeeWei":  "3145552000000000",
+    "snapshotMethod":  "Historical RPC block-level state reconstruction",
+    "eventDecodingMethod":  "Manual transcription from reviewed transaction logs",
+    "approvalNote":  "Two successful approvals set the same allowance of 100000. The second approval was redundant.",
+    "voucher":  {
+                    "digestMatchesOnchain":  true,
+                    "recoveredSigner":  "0xb5Ce19347EB9B51FB8f5CBbED15e7E7Cc9ff27BB",
+                    "cumulativeAmount":  "12000",
+                    "sessionId":  "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9",
+                    "signatureVerified":  true,
+                    "digest":  "0x841793b3c1cd58854db17dc203ae036f5b57dfd7676767914709cc5ed7a7d43e"
+                },
+    "finalAccounting":  {
+                            "vaultBalance":  "0",
+                            "merchantWallet":  "12000",
+                            "mandateUsed":  "12000",
+                            "agentWallet":  "0",
+                            "ownerFree":  "0",
+                            "sessionStatus":  "Closed",
+                            "ownerAllowance":  "0",
+                            "sessionRedeemed":  "12000",
+                            "ownerWallet":  "988000"
+                        },
+    "transactions":  [
+                         {
+                             "step":  "deployment",
+                             "transactionHash":  "0xc9cca4a1884a3515514a2ca8e32cf9282dabcf6502500a70d8507967a70336d8",
+                             "blockNumber":  "0x4fb0fd",
+                             "status":  "0x1",
+                             "gasUsed":  "0x25278a",
+                             "effectiveGasPrice":  "0x3b9aca00",
+                             "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                             "to":  null,
+                             "decodedEvents":  null,
+                             "historicalState":  null,
+                             "rawReceipt":  {
+                                                "status":  "0x1",
+                                                "cumulativeGasUsed":  "0x25278a",
+                                                "logs":  [
+
+                                                         ],
+                                                "logsBloom":  "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                                                "type":  "0x0",
+                                                "transactionHash":  "0xc9cca4a1884a3515514a2ca8e32cf9282dabcf6502500a70d8507967a70336d8",
+                                                "transactionIndex":  "0x0",
+                                                "blockHash":  "0xf70fc3db8f7ecf29d09700c8d49e022254348eb0288611641a4f9fcca9164d01",
+                                                "blockNumber":  "0x4fb0fd",
+                                                "gasUsed":  "0x25278a",
+                                                "effectiveGasPrice":  "0x3b9aca00",
+                                                "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                "to":  null,
+                                                "contractAddress":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13"
+                                            }
+                         },
+                         {
+                             "step":  "initialApproval",
+                             "transactionHash":  "0x599873fc59951ba3f5a6f289ea90a762ebc899b079bb25df24b5f41410806f88",
+                             "blockNumber":  "0x4fb367",
+                             "status":  "0x1",
+                             "gasUsed":  "0xd91c",
+                             "effectiveGasPrice":  "0x3b9aca00",
+                             "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                             "to":  "0x456569838f1d43009a91eba4263147afd7233483",
+                             "decodedEvents":  [
+                                                   {
+                                                       "value":  "100000",
+                                                       "owner":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                                                       "event":  "Approval",
+                                                       "spender":  "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+                                                   }
+                                               ],
+                             "historicalState":  {
+                                                     "transactionHash":  "0x599873fc59951ba3f5a6f289ea90a762ebc899b079bb25df24b5f41410806f88",
+                                                     "before":  {
+                                                                    "block":  5223270,
+                                                                    "ownerWallet":  "1000000",
+                                                                    "agentWallet":  "0",
+                                                                    "merchantWallet":  "0",
+                                                                    "vaultBalance":  "0",
+                                                                    "ownerFree":  "0",
+                                                                    "ownerAllowance":  "0"
+                                                                },
+                                                     "after":  {
+                                                                   "block":  5223271,
+                                                                   "ownerWallet":  "1000000",
+                                                                   "agentWallet":  "0",
+                                                                   "merchantWallet":  "0",
+                                                                   "vaultBalance":  "0",
+                                                                   "ownerFree":  "0",
+                                                                   "ownerAllowance":  "100000"
+                                                               }
+                                                 },
+                             "rawReceipt":  {
+                                                "status":  "0x1",
+                                                "cumulativeGasUsed":  "0xd91c",
+                                                "logs":  [
+                                                             {
+                                                                 "address":  "0x456569838f1d43009a91eba4263147afd7233483",
+                                                                 "topics":  [
+                                                                                "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+                                                                                "0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                                                "0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13"
+                                                                            ],
+                                                                 "data":  "0x00000000000000000000000000000000000000000000000000000000000186a0",
+                                                                 "blockHash":  "0x4a58d28f8bbbfbb4d32e6913a51ccff65a17fd0b15343476643d1290ebd68cf1",
+                                                                 "blockNumber":  "0x4fb367",
+                                                                 "transactionHash":  "0x599873fc59951ba3f5a6f289ea90a762ebc899b079bb25df24b5f41410806f88",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x0",
+                                                                 "removed":  false
+                                                             }
+                                                         ],
+                                                "logsBloom":  "0x00000000000000000000000000000000000000000000000010000002000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000810000000000040000000000000000000000000000000000040000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000400000000000000000",
+                                                "type":  "0x0",
+                                                "transactionHash":  "0x599873fc59951ba3f5a6f289ea90a762ebc899b079bb25df24b5f41410806f88",
+                                                "transactionIndex":  "0x0",
+                                                "blockHash":  "0x4a58d28f8bbbfbb4d32e6913a51ccff65a17fd0b15343476643d1290ebd68cf1",
+                                                "blockNumber":  "0x4fb367",
+                                                "gasUsed":  "0xd91c",
+                                                "effectiveGasPrice":  "0x3b9aca00",
+                                                "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                "to":  "0x456569838f1d43009a91eba4263147afd7233483",
+                                                "contractAddress":  null
+                                            }
+                         },
+                         {
+                             "step":  "repeatedApproval",
+                             "transactionHash":  "0x8fa0ed0f87994290fd3cdb7e7c5c1356bd2d9c46e49b033b54de35e2570caba7",
+                             "blockNumber":  "0x4fb626",
+                             "status":  "0x1",
+                             "gasUsed":  "0x8b60",
+                             "effectiveGasPrice":  "0x3b9aca00",
+                             "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                             "to":  "0x456569838f1d43009a91eba4263147afd7233483",
+                             "decodedEvents":  [
+                                                   {
+                                                       "value":  "100000",
+                                                       "owner":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                                                       "event":  "Approval",
+                                                       "spender":  "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+                                                   }
+                                               ],
+                             "historicalState":  {
+                                                     "before":  {
+                                                                    "block":  5223973,
+                                                                    "ownerWallet":  "1000000",
+                                                                    "agentWallet":  "0",
+                                                                    "merchantWallet":  "0",
+                                                                    "vaultBalance":  "0",
+                                                                    "ownerFree":  "0",
+                                                                    "ownerAllowance":  "100000"
+                                                                },
+                                                     "after":  {
+                                                                   "block":  5223974,
+                                                                   "ownerWallet":  "1000000",
+                                                                   "agentWallet":  "0",
+                                                                   "merchantWallet":  "0",
+                                                                   "vaultBalance":  "0",
+                                                                   "ownerFree":  "0",
+                                                                   "ownerAllowance":  "100000"
+                                                               }
+                                                 },
+                             "rawReceipt":  {
+                                                "status":  "0x1",
+                                                "cumulativeGasUsed":  "0x8b60",
+                                                "logs":  [
+                                                             {
+                                                                 "address":  "0x456569838f1d43009a91eba4263147afd7233483",
+                                                                 "topics":  [
+                                                                                "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+                                                                                "0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                                                "0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13"
+                                                                            ],
+                                                                 "data":  "0x00000000000000000000000000000000000000000000000000000000000186a0",
+                                                                 "blockHash":  "0x2041a13beec96ceb71a6f32ed5408a2916652049259e7d091034ac055eab0217",
+                                                                 "blockNumber":  "0x4fb626",
+                                                                 "transactionHash":  "0x8fa0ed0f87994290fd3cdb7e7c5c1356bd2d9c46e49b033b54de35e2570caba7",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x0",
+                                                                 "removed":  false
+                                                             }
+                                                         ],
+                                                "logsBloom":  "0x00000000000000000000000000000000000000000000000010000002000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000810000000000040000000000000000000000000000000000040000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000400000000000000000",
+                                                "type":  "0x0",
+                                                "transactionHash":  "0x8fa0ed0f87994290fd3cdb7e7c5c1356bd2d9c46e49b033b54de35e2570caba7",
+                                                "transactionIndex":  "0x0",
+                                                "blockHash":  "0x2041a13beec96ceb71a6f32ed5408a2916652049259e7d091034ac055eab0217",
+                                                "blockNumber":  "0x4fb626",
+                                                "gasUsed":  "0x8b60",
+                                                "effectiveGasPrice":  "0x3b9aca00",
+                                                "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                "to":  "0x456569838f1d43009a91eba4263147afd7233483",
+                                                "contractAddress":  null
+                                            }
+                         },
+                         {
+                             "step":  "deposit",
+                             "transactionHash":  "0xaac7c0600786e1c52ddc3c35e9d59fa9bd094654c974bed24e7efe3ea99a75c5",
+                             "blockNumber":  "0x4fb640",
+                             "status":  "0x1",
+                             "gasUsed":  "0x177fe",
+                             "effectiveGasPrice":  "0x3b9aca00",
+                             "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                             "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                             "decodedEvents":  [
+                                                   {
+                                                       "from":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                                                       "to":  "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+                                                       "value":  "100000",
+                                                       "event":  "Transfer"
+                                                   },
+                                                   {
+                                                       "amount":  "100000",
+                                                       "owner":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                                                       "event":  "Deposited"
+                                                   }
+                                               ],
+                             "historicalState":  {
+                                                     "before":  {
+                                                                    "block":  5223999,
+                                                                    "ownerWallet":  "1000000",
+                                                                    "agentWallet":  "0",
+                                                                    "merchantWallet":  "0",
+                                                                    "vaultBalance":  "0",
+                                                                    "ownerFree":  "0",
+                                                                    "ownerAllowance":  "100000"
+                                                                },
+                                                     "after":  {
+                                                                   "block":  5224000,
+                                                                   "ownerWallet":  "900000",
+                                                                   "agentWallet":  "0",
+                                                                   "merchantWallet":  "0",
+                                                                   "vaultBalance":  "100000",
+                                                                   "ownerFree":  "100000",
+                                                                   "ownerAllowance":  "0"
+                                                               }
+                                                 },
+                             "rawReceipt":  {
+                                                "status":  "0x1",
+                                                "cumulativeGasUsed":  "0x177fe",
+                                                "logs":  [
+                                                             {
+                                                                 "address":  "0x456569838f1d43009a91eba4263147afd7233483",
+                                                                 "topics":  [
+                                                                                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                                                                                "0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                                                "0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13"
+                                                                            ],
+                                                                 "data":  "0x00000000000000000000000000000000000000000000000000000000000186a0",
+                                                                 "blockHash":  "0x74237c37352e0bb489d13754923a38444f621c74111aa5f097d147fb3dfbef6f",
+                                                                 "blockNumber":  "0x4fb640",
+                                                                 "transactionHash":  "0xaac7c0600786e1c52ddc3c35e9d59fa9bd094654c974bed24e7efe3ea99a75c5",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x0",
+                                                                 "removed":  false
+                                                             },
+                                                             {
+                                                                 "address":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                                 "topics":  [
+                                                                                "0x2da466a7b24304f47e87fa2e1e5a81b9831ce54fec19055ce277ca2f39ba42c4",
+                                                                                "0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d"
+                                                                            ],
+                                                                 "data":  "0x00000000000000000000000000000000000000000000000000000000000186a0",
+                                                                 "blockHash":  "0x74237c37352e0bb489d13754923a38444f621c74111aa5f097d147fb3dfbef6f",
+                                                                 "blockNumber":  "0x4fb640",
+                                                                 "transactionHash":  "0xaac7c0600786e1c52ddc3c35e9d59fa9bd094654c974bed24e7efe3ea99a75c5",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x1",
+                                                                 "removed":  false
+                                                             }
+                                                         ],
+                                                "logsBloom":  "0x00000000000000000000000000000000800000000000000010000002000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000008810000000000040000000000000000000000200000000000040000000000000000000000000000000000200020000010000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000400000000000000000",
+                                                "type":  "0x0",
+                                                "transactionHash":  "0xaac7c0600786e1c52ddc3c35e9d59fa9bd094654c974bed24e7efe3ea99a75c5",
+                                                "transactionIndex":  "0x0",
+                                                "blockHash":  "0x74237c37352e0bb489d13754923a38444f621c74111aa5f097d147fb3dfbef6f",
+                                                "blockNumber":  "0x4fb640",
+                                                "gasUsed":  "0x177fe",
+                                                "effectiveGasPrice":  "0x3b9aca00",
+                                                "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                "contractAddress":  null
+                                            }
+                         },
+                         {
+                             "step":  "mandate",
+                             "transactionHash":  "0x1d2c010f459d0374fba8b96a8b814bea8811001513b5a6f35f2fa5163e58f753",
+                             "blockNumber":  "0x4fb6db",
+                             "status":  "0x1",
+                             "gasUsed":  "0x27787",
+                             "effectiveGasPrice":  "0x3b9aca00",
+                             "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                             "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                             "decodedEvents":  [
+                                                   {
+                                                       "perSessionCap":  "30000",
+                                                       "owner":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                                                       "agent":  "0xb5Ce19347EB9B51FB8f5CBbED15e7E7Cc9ff27BB",
+                                                       "merchant":  "0x6F028ad68C888845B06f70033d7797a186811F77",
+                                                       "limit":  "50000",
+                                                       "expiresAt":  1796764768,
+                                                       "mandateId":  "0x1e5cd69fc8190c1e97c663b2c0963a782877e33a8b281aad646d09391084d56f",
+                                                       "event":  "MandateCreated"
+                                                   }
+                                               ],
+                             "historicalState":  {
+                                                     "before":  {
+                                                                    "block":  5224154,
+                                                                    "ownerWallet":  "900000",
+                                                                    "agentWallet":  "0",
+                                                                    "merchantWallet":  "0",
+                                                                    "vaultBalance":  "100000",
+                                                                    "ownerFree":  "100000",
+                                                                    "ownerAllowance":  "0"
+                                                                },
+                                                     "after":  {
+                                                                   "block":  5224155,
+                                                                   "ownerWallet":  "900000",
+                                                                   "agentWallet":  "0",
+                                                                   "merchantWallet":  "0",
+                                                                   "vaultBalance":  "100000",
+                                                                   "ownerFree":  "100000",
+                                                                   "ownerAllowance":  "0"
+                                                               }
+                                                 },
+                             "rawReceipt":  {
+                                                "status":  "0x1",
+                                                "cumulativeGasUsed":  "0x27787",
+                                                "logs":  [
+                                                             {
+                                                                 "address":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                                 "topics":  [
+                                                                                "0x2b318a430bd7489f9404cacf27e60716f8795e4eba80334085bd011a672676c9",
+                                                                                "0x1e5cd69fc8190c1e97c663b2c0963a782877e33a8b281aad646d09391084d56f",
+                                                                                "0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                                                "0x000000000000000000000000b5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb"
+                                                                            ],
+                                                                 "data":  "0x0000000000000000000000006f028ad68c888845b06f70033d7797a186811f77000000000000000000000000000000000000000000000000000000000000c3500000000000000000000000000000000000000000000000000000000000007530000000000000000000000000000000000000000000000000000000006b187460",
+                                                                 "blockHash":  "0x5141840aff93b3c513bc1e2cdd921d46bd93259169da5e75efcaa871e3d300a3",
+                                                                 "blockNumber":  "0x4fb6db",
+                                                                 "transactionHash":  "0x1d2c010f459d0374fba8b96a8b814bea8811001513b5a6f35f2fa5163e58f753",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x0",
+                                                                 "removed":  false
+                                                             }
+                                                         ],
+                                                "logsBloom":  "0x00000000000000000080000000000000800000000000100000000002000000000000000100000000000000000000000000000000000000004000000000000000000000000000000000000000010000000000000000000400000000000000200000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000040000200000000000000000000000000000000000000000000000000040",
+                                                "type":  "0x0",
+                                                "transactionHash":  "0x1d2c010f459d0374fba8b96a8b814bea8811001513b5a6f35f2fa5163e58f753",
+                                                "transactionIndex":  "0x0",
+                                                "blockHash":  "0x5141840aff93b3c513bc1e2cdd921d46bd93259169da5e75efcaa871e3d300a3",
+                                                "blockNumber":  "0x4fb6db",
+                                                "gasUsed":  "0x27787",
+                                                "effectiveGasPrice":  "0x3b9aca00",
+                                                "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                "contractAddress":  null
+                                            }
+                         },
+                         {
+                             "step":  "session",
+                             "transactionHash":  "0xb712cfb01738cccea57241161ac37328ac850a19fa17578ccfb31a9fdd9a142e",
+                             "blockNumber":  "0x4fb772",
+                             "status":  "0x1",
+                             "gasUsed":  "0x31dfc",
+                             "effectiveGasPrice":  "0x3b9aca00",
+                             "from":  "0xb5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb",
+                             "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                             "decodedEvents":  [
+                                                   {
+                                                       "serviceEnd":  1796763121,
+                                                       "sessionId":  "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9",
+                                                       "maxAmount":  "20000",
+                                                       "merchant":  "0x6F028ad68C888845B06f70033d7797a186811F77",
+                                                       "agent":  "0xb5Ce19347EB9B51FB8f5CBbED15e7E7Cc9ff27BB",
+                                                       "event":  "SessionOpened",
+                                                       "owner":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                                                       "mandateId":  "0x1e5cd69fc8190c1e97c663b2c0963a782877e33a8b281aad646d09391084d56f",
+                                                       "claimDeadline":  1796764021
+                                                   }
+                                               ],
+                             "historicalState":  {
+                                                     "before":  {
+                                                                    "block":  5224305,
+                                                                    "ownerWallet":  "900000",
+                                                                    "agentWallet":  "0",
+                                                                    "merchantWallet":  "0",
+                                                                    "vaultBalance":  "100000",
+                                                                    "ownerFree":  "100000",
+                                                                    "ownerAllowance":  "0"
+                                                                },
+                                                     "after":  {
+                                                                   "block":  5224306,
+                                                                   "ownerWallet":  "900000",
+                                                                   "agentWallet":  "0",
+                                                                   "merchantWallet":  "0",
+                                                                   "vaultBalance":  "100000",
+                                                                   "ownerFree":  "80000",
+                                                                   "ownerAllowance":  "0"
+                                                               }
+                                                 },
+                             "rawReceipt":  {
+                                                "status":  "0x1",
+                                                "cumulativeGasUsed":  "0x31dfc",
+                                                "logs":  [
+                                                             {
+                                                                 "address":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                                 "topics":  [
+                                                                                "0xad00b2b8fb0ef1800f260d14f5820980c2db245dca7832dc9baf9982a9f2b997",
+                                                                                "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9",
+                                                                                "0x1e5cd69fc8190c1e97c663b2c0963a782877e33a8b281aad646d09391084d56f",
+                                                                                "0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d"
+                                                                            ],
+                                                                 "data":  "0x000000000000000000000000b5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb0000000000000000000000006f028ad68c888845b06f70033d7797a186811f770000000000000000000000000000000000000000000000000000000000004e20000000000000000000000000000000000000000000000000000000006b186df1000000000000000000000000000000000000000000000000000000006b187175",
+                                                                 "blockHash":  "0x55d1a0e0734fa4cf9656696cae54234724e6dc91d99d5aba0b8ce5a484b57159",
+                                                                 "blockNumber":  "0x4fb772",
+                                                                 "transactionHash":  "0xb712cfb01738cccea57241161ac37328ac850a19fa17578ccfb31a9fdd9a142e",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x0",
+                                                                 "removed":  false
+                                                             }
+                                                         ],
+                                                "logsBloom":  "0x00000000000000000000000000000000800000000000000000000002000000000000000100000000000000000000000800000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000010000000000000020000000000000000000000000208000000000000000000000000000000000000000000000000000000000000000000000000800000100000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000010000000000000000200000000000000000000000000000000000000000000000000040",
+                                                "type":  "0x0",
+                                                "transactionHash":  "0xb712cfb01738cccea57241161ac37328ac850a19fa17578ccfb31a9fdd9a142e",
+                                                "transactionIndex":  "0x0",
+                                                "blockHash":  "0x55d1a0e0734fa4cf9656696cae54234724e6dc91d99d5aba0b8ce5a484b57159",
+                                                "blockNumber":  "0x4fb772",
+                                                "gasUsed":  "0x31dfc",
+                                                "effectiveGasPrice":  "0x3b9aca00",
+                                                "from":  "0xb5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb",
+                                                "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                "contractAddress":  null
+                                            }
+                         },
+                         {
+                             "step":  "redemption",
+                             "transactionHash":  "0x16fef4cc72b59c320839b5a5b847df14d7836d4cb069cfa085369074699bad2e",
+                             "blockNumber":  "0x4fb94e",
+                             "status":  "0x1",
+                             "gasUsed":  "0x1aa4c",
+                             "effectiveGasPrice":  "0x3b9aca00",
+                             "from":  "0x6f028ad68c888845b06f70033d7797a186811f77",
+                             "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                             "decodedEvents":  [
+                                                   {
+                                                       "from":  "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+                                                       "to":  "0x6F028ad68C888845B06f70033d7797a186811F77",
+                                                       "value":  "12000",
+                                                       "event":  "Transfer"
+                                                   },
+                                                   {
+                                                       "cumulativeAmount":  "12000",
+                                                       "merchant":  "0x6F028ad68C888845B06f70033d7797a186811F77",
+                                                       "payment":  "12000",
+                                                       "event":  "Redeemed",
+                                                       "sessionId":  "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9"
+                                                   },
+                                                   {
+                                                       "unusedReturned":  "8000",
+                                                       "reason":  1,
+                                                       "event":  "SessionClosed",
+                                                       "sessionId":  "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9"
+                                                   }
+                                               ],
+                             "historicalState":  {
+                                                     "before":  {
+                                                                    "block":  5224781,
+                                                                    "ownerWallet":  "900000",
+                                                                    "agentWallet":  "0",
+                                                                    "merchantWallet":  "0",
+                                                                    "vaultBalance":  "100000",
+                                                                    "ownerFree":  "80000",
+                                                                    "ownerAllowance":  "0"
+                                                                },
+                                                     "after":  {
+                                                                   "block":  5224782,
+                                                                   "ownerWallet":  "900000",
+                                                                   "agentWallet":  "0",
+                                                                   "merchantWallet":  "12000",
+                                                                   "vaultBalance":  "88000",
+                                                                   "ownerFree":  "88000",
+                                                                   "ownerAllowance":  "0"
+                                                               }
+                                                 },
+                             "rawReceipt":  {
+                                                "status":  "0x1",
+                                                "cumulativeGasUsed":  "0x1aa4c",
+                                                "logs":  [
+                                                             {
+                                                                 "address":  "0x456569838f1d43009a91eba4263147afd7233483",
+                                                                 "topics":  [
+                                                                                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                                                                                "0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                                                "0x0000000000000000000000006f028ad68c888845b06f70033d7797a186811f77"
+                                                                            ],
+                                                                 "data":  "0x0000000000000000000000000000000000000000000000000000000000002ee0",
+                                                                 "blockHash":  "0x0869d3eafa2e3203cd64b6a1ca424902c7087d17900c5ef078e9e5e870f498e7",
+                                                                 "blockNumber":  "0x4fb94e",
+                                                                 "transactionHash":  "0x16fef4cc72b59c320839b5a5b847df14d7836d4cb069cfa085369074699bad2e",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x0",
+                                                                 "removed":  false
+                                                             },
+                                                             {
+                                                                 "address":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                                 "topics":  [
+                                                                                "0x8dfe2e4992c35f0c2e1a1ae78bde2b832d7fabb19bb9e73ec22c5cc2ee89db23",
+                                                                                "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9",
+                                                                                "0x0000000000000000000000006f028ad68c888845b06f70033d7797a186811f77"
+                                                                            ],
+                                                                 "data":  "0x0000000000000000000000000000000000000000000000000000000000002ee00000000000000000000000000000000000000000000000000000000000002ee0",
+                                                                 "blockHash":  "0x0869d3eafa2e3203cd64b6a1ca424902c7087d17900c5ef078e9e5e870f498e7",
+                                                                 "blockNumber":  "0x4fb94e",
+                                                                 "transactionHash":  "0x16fef4cc72b59c320839b5a5b847df14d7836d4cb069cfa085369074699bad2e",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x1",
+                                                                 "removed":  false
+                                                             },
+                                                             {
+                                                                 "address":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                                 "topics":  [
+                                                                                "0x9cbd95dfe25e3d69b7da4f6a8f9b6a6a543ab0aa185c5da4ce3f25c668f3f239",
+                                                                                "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9"
+                                                                            ],
+                                                                 "data":  "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000001f40",
+                                                                 "blockHash":  "0x0869d3eafa2e3203cd64b6a1ca424902c7087d17900c5ef078e9e5e870f498e7",
+                                                                 "blockNumber":  "0x4fb94e",
+                                                                 "transactionHash":  "0x16fef4cc72b59c320839b5a5b847df14d7836d4cb069cfa085369074699bad2e",
+                                                                 "transactionIndex":  "0x0",
+                                                                 "logIndex":  "0x2",
+                                                                 "removed":  false
+                                                             }
+                                                         ],
+                                                "logsBloom":  "0x00000080000000000000000000000000800000000400000010000000000000000000000100000000000000000000000000000000000000000000000000000002000000000000001000000008800000000000040000000000000000000000000000010000040000000000000000000000000000000000208020000010000000000000000000000000000000000000000000000000000000000000400000000100000000000000000000000000000000000000000000000000000000004000200000000002000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000400000000400000000000000000",
+                                                "type":  "0x0",
+                                                "transactionHash":  "0x16fef4cc72b59c320839b5a5b847df14d7836d4cb069cfa085369074699bad2e",
+                                                "transactionIndex":  "0x0",
+                                                "blockHash":  "0x0869d3eafa2e3203cd64b6a1ca424902c7087d17900c5ef078e9e5e870f498e7",
+                                                "blockNumber":  "0x4fb94e",
+                                                "gasUsed":  "0x1aa4c",
+                                                "effectiveGasPrice":  "0x3b9aca00",
+                                                "from":  "0x6f028ad68c888845b06f70033d7797a186811f77",
+                                                "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                "contractAddress":  null
+                                            }
+                         },
+                         {
+                             "step":  "withdrawal",
+                             "transactionHash":  "0x48e284399036cb1c3aac3215c6de46c2127d89efe838c085accf38a8d01e80bc",
+                             "blockNumber":  "0x4fb9eb",
+                             "status":  "0x1",
+                             "gasUsed":  "0xbb7d",
+                             "effectiveGasPrice":  "0x3b9aca00",
+                             "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                             "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                             "decodedEvents":  [
+                                                   {
+                                                       "from":  "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+                                                       "to":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                                                       "value":  "88000",
+                                                       "event":  "Transfer"
+                                                   },
+                                                   {
+                                                       "amount":  "88000",
+                                                       "owner":  "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+                                                       "event":  "Withdrawn"
+                                                   }
+                                               ],
+                             "historicalState":  {
+                                                     "before":  {
+                                                                    "block":  5224938,
+                                                                    "ownerWallet":  "900000",
+                                                                    "agentWallet":  "0",
+                                                                    "merchantWallet":  "12000",
+                                                                    "vaultBalance":  "88000",
+                                                                    "ownerFree":  "88000",
+                                                                    "ownerAllowance":  "0"
+                                                                },
+                                                     "after":  {
+                                                                   "block":  5224939,
+                                                                   "ownerWallet":  "988000",
+                                                                   "agentWallet":  "0",
+                                                                   "merchantWallet":  "12000",
+                                                                   "vaultBalance":  "0",
+                                                                   "ownerFree":  "0",
+                                                                   "ownerAllowance":  "0"
+                                                               }
+                                                 },
+                             "rawReceipt":  {
+                                                "status":  "0x1",
+                                                "cumulativeGasUsed":  "0x21b1c",
+                                                "logs":  [
+                                                             {
+                                                                 "address":  "0x456569838f1d43009a91eba4263147afd7233483",
+                                                                 "topics":  [
+                                                                                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                                                                                "0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                                                "0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d"
+                                                                            ],
+                                                                 "data":  "0x00000000000000000000000000000000000000000000000000000000000157c0",
+                                                                 "blockHash":  "0x2e1bb5b27843e299ad910d8ee6ef2c7d0b1f571b6a074554b78af8d6a56db186",
+                                                                 "blockNumber":  "0x4fb9eb",
+                                                                 "transactionHash":  "0x48e284399036cb1c3aac3215c6de46c2127d89efe838c085accf38a8d01e80bc",
+                                                                 "transactionIndex":  "0x1",
+                                                                 "logIndex":  "0x4",
+                                                                 "removed":  false
+                                                             },
+                                                             {
+                                                                 "address":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                                 "topics":  [
+                                                                                "0x7084f5476618d8e60b11ef0d7d3f06914655adb8793e28ff7f018d4c76d505d5",
+                                                                                "0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d"
+                                                                            ],
+                                                                 "data":  "0x00000000000000000000000000000000000000000000000000000000000157c0",
+                                                                 "blockHash":  "0x2e1bb5b27843e299ad910d8ee6ef2c7d0b1f571b6a074554b78af8d6a56db186",
+                                                                 "blockNumber":  "0x4fb9eb",
+                                                                 "transactionHash":  "0x48e284399036cb1c3aac3215c6de46c2127d89efe838c085accf38a8d01e80bc",
+                                                                 "transactionIndex":  "0x1",
+                                                                 "logIndex":  "0x5",
+                                                                 "removed":  false
+                                                             }
+                                                         ],
+                                                "logsBloom":  "0x00000000000000000000000000000000800000000000000010000002000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000008810000000000040000000004000000000000000000000000040000000000000000000000000000000000200020000010000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002800200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000",
+                                                "type":  "0x0",
+                                                "transactionHash":  "0x48e284399036cb1c3aac3215c6de46c2127d89efe838c085accf38a8d01e80bc",
+                                                "transactionIndex":  "0x1",
+                                                "blockHash":  "0x2e1bb5b27843e299ad910d8ee6ef2c7d0b1f571b6a074554b78af8d6a56db186",
+                                                "blockNumber":  "0x4fb9eb",
+                                                "gasUsed":  "0xbb7d",
+                                                "effectiveGasPrice":  "0x3b9aca00",
+                                                "from":  "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+                                                "to":  "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+                                                "contractAddress":  null
+                                            }
+                         }
+                     ]
+}
