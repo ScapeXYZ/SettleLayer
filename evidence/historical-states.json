@@ -1,0 +1,122 @@
+﻿{
+    "approval":  {
+                     "before":  {
+                                    "block":  5223973,
+                                    "ownerWallet":  "1000000",
+                                    "agentWallet":  "0",
+                                    "merchantWallet":  "0",
+                                    "vaultBalance":  "0",
+                                    "ownerFree":  "0",
+                                    "ownerAllowance":  "100000"
+                                },
+                     "after":  {
+                                   "block":  5223974,
+                                   "ownerWallet":  "1000000",
+                                   "agentWallet":  "0",
+                                   "merchantWallet":  "0",
+                                   "vaultBalance":  "0",
+                                   "ownerFree":  "0",
+                                   "ownerAllowance":  "100000"
+                               }
+                 },
+    "deposit":  {
+                    "before":  {
+                                   "block":  5223999,
+                                   "ownerWallet":  "1000000",
+                                   "agentWallet":  "0",
+                                   "merchantWallet":  "0",
+                                   "vaultBalance":  "0",
+                                   "ownerFree":  "0",
+                                   "ownerAllowance":  "100000"
+                               },
+                    "after":  {
+                                  "block":  5224000,
+                                  "ownerWallet":  "900000",
+                                  "agentWallet":  "0",
+                                  "merchantWallet":  "0",
+                                  "vaultBalance":  "100000",
+                                  "ownerFree":  "100000",
+                                  "ownerAllowance":  "0"
+                              }
+                },
+    "mandate":  {
+                    "before":  {
+                                   "block":  5224154,
+                                   "ownerWallet":  "900000",
+                                   "agentWallet":  "0",
+                                   "merchantWallet":  "0",
+                                   "vaultBalance":  "100000",
+                                   "ownerFree":  "100000",
+                                   "ownerAllowance":  "0"
+                               },
+                    "after":  {
+                                  "block":  5224155,
+                                  "ownerWallet":  "900000",
+                                  "agentWallet":  "0",
+                                  "merchantWallet":  "0",
+                                  "vaultBalance":  "100000",
+                                  "ownerFree":  "100000",
+                                  "ownerAllowance":  "0"
+                              }
+                },
+    "session":  {
+                    "before":  {
+                                   "block":  5224305,
+                                   "ownerWallet":  "900000",
+                                   "agentWallet":  "0",
+                                   "merchantWallet":  "0",
+                                   "vaultBalance":  "100000",
+                                   "ownerFree":  "100000",
+                                   "ownerAllowance":  "0"
+                               },
+                    "after":  {
+                                  "block":  5224306,
+                                  "ownerWallet":  "900000",
+                                  "agentWallet":  "0",
+                                  "merchantWallet":  "0",
+                                  "vaultBalance":  "100000",
+                                  "ownerFree":  "80000",
+                                  "ownerAllowance":  "0"
+                              }
+                },
+    "redemption":  {
+                       "before":  {
+                                      "block":  5224781,
+                                      "ownerWallet":  "900000",
+                                      "agentWallet":  "0",
+                                      "merchantWallet":  "0",
+                                      "vaultBalance":  "100000",
+                                      "ownerFree":  "80000",
+                                      "ownerAllowance":  "0"
+                                  },
+                       "after":  {
+                                     "block":  5224782,
+                                     "ownerWallet":  "900000",
+                                     "agentWallet":  "0",
+                                     "merchantWallet":  "12000",
+                                     "vaultBalance":  "88000",
+                                     "ownerFree":  "88000",
+                                     "ownerAllowance":  "0"
+                                 }
+                   },
+    "withdrawal":  {
+                       "before":  {
+                                      "block":  5224938,
+                                      "ownerWallet":  "900000",
+                                      "agentWallet":  "0",
+                                      "merchantWallet":  "12000",
+                                      "vaultBalance":  "88000",
+                                      "ownerFree":  "88000",
+                                      "ownerAllowance":  "0"
+                                  },
+                       "after":  {
+                                     "block":  5224939,
+                                     "ownerWallet":  "988000",
+                                     "agentWallet":  "0",
+                                     "merchantWallet":  "12000",
+                                     "vaultBalance":  "0",
+                                     "ownerFree":  "0",
+                                     "ownerAllowance":  "0"
+                                 }
+                   }
+}

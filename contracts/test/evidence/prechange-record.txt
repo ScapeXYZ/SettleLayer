@@ -1,0 +1,36 @@
+2026-12-08T16:40:50.2189113+01:00
+## feature/settlelayer-vault
+?? contracts/src/SettleLayerVault.sol
+?? contracts/test/SettleLayerVault.invariant.t.sol
+?? contracts/test/SettleLayerVault.t.sol
+?? contracts/test/evidence/
+?? contracts/test/mocks/
+?? docs/
+feature/settlelayer-vault
+
+
+Algorithm : SHA256
+Hash      : E7144DA115C26DF056B03B59CE145E1710F5E2829717884E587497F2214F00E4
+Path      : C:\dev\settlelayer\app\contracts\src\SettleLayerVault.sol
+
+
+
+
+
+
+Algorithm : SHA256
+Hash      : 92C8F315E0AD7A54F4AD8B3F815EC290FCDDB25D0F6A1F4D1B073D3F67E65209
+Path      : C:\dev\settlelayer\app\docs\specifications\task-1-vault.md
+
+
+
+
+
+
+Algorithm : SHA256
+Hash      : 79F563FC53D4D7D24AE641F65A4E73958519E1265E1D5FEFCC47A2C4D719124B
+Path      : C:\dev\settlelayer\app\docs\specifications\task-1-amendment.md
+
+
+
+

@@ -1,0 +1,33 @@
+Task 1 hardening outcome reconciliation
+Foundry settings for both runs: invariant runs=256, depth=100, fail_on_revert=true.
+Fixed seed: 424242. Randomly selected and explicitly replayed seed: 330808598.
+
+Counting method:
+- Counts below are the Foundry aggregated calls for the distinct VaultHandler selector in the raw invariant log, summed across the fixed and random runs.
+- Each authorized selector has no early-return/no-op path. Each wrapper calls its named vault operation and calls _finish without an expected-error selector. _finish reverts on any failed vault call. Foundry reports zero handler reverts and zero discards for every selector, so every listed authorized invocation completed with a successful vault call.
+- Each unauthorized selector makes exactly one named vault call, checks the exact expected custom-error selector through _finish, and compares the complete state snapshot before and after. Foundry reports zero handler reverts/discards, so every listed unauthorized invocation was an expected rejection, not a successful vault action.
+- No silent catch blocks are used. Unexpected selector failures revert the handler and fail the suite.
+
+Authorized successful vault calls:
+Action, fixed-seed calls, random-seed calls, aggregate successful calls
+createFreshMandate, 1847, 1837, 3684
+deposit, 1804, 1817, 3621
+openSession, 1878, 1826, 3704
+redeemPartial (close=false, cumulative amount strictly below maxAmount), 1800, 1891, 3691
+redeemAndClose (close=true), 1836, 1807, 3643
+releaseUnused, 1772, 1791, 3563
+revokeMandate, 1808, 1869, 3677
+terminateSession, 1839, 1869, 3708
+withdraw, 1766, 1797, 3563
+Unexpected failures for each authorized action: 0.
+
+Unauthorized attempts, all exact expected rejections with unchanged state:
+Attempt, expected selector, fixed-seed calls, random-seed calls, aggregate expected rejections
+unauthorizedWithdraw, InsufficientFreeBalance() 0xa3bf9d5b, 1848, 1830, 3678
+unauthorizedRevoke, NotOwner() 0x30cd7471, 1888, 1785, 3673
+unauthorizedOpen, NotAgent() 0x0d9ab13f, 1791, 1867, 3658
+unauthorizedRedeem, NotMerchant() 0x3b6405f4, 1895, 1801, 3696
+unauthorizedTerminate, NotOwner() 0x30cd7471, 1828, 1813, 3641
+Successful unauthorized operations: 0. Unexpected failures: 0.
+
+Both raw invariant logs report 256 runs, depth 100, 25,600 calls, and zero reverts. Their Foundry selector tables report zero reverts and zero discards for every listed action.

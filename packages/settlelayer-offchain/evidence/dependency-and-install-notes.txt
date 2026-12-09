@@ -1,0 +1,18 @@
+Off-chain scaffold dependency record
+
+@settlelayer/offchain runtime dependencies:
+- viem 2.57.12: reused the exact version already pinned by the starter kit; supplies typed ABI, EIP-712, address, and unit conversion primitives.
+- openai ^7.71.0, lockfile-resolved to 7.71.0: new, directly required for the official TypeScript SDK Responses API/function-calling adapter. No API call was made.
+
+Development dependencies reused from the existing TypeScript workspace:
+- TypeScript 5.9.3
+- tsx 4.23.15
+- @types/node ^22.10.0, lockfile-resolved to 22.20.5
+
+No additional framework or data-source dependency was installed. The API handler uses the platform Request/Response interfaces. The Aevum intelligence adapter remains an injected provider because approved endpoint/source details are not present in the repository.
+
+Installation was scoped to @settlelayer/offchain. web/node_modules and examples/node_modules remain absent. The workspace resolver emitted existing starter-kit peer warnings for React 19 versus use-sync-external-store's React <=18 peer range, and for a transitive viem 2.23.2 peer expecting zod 3 while the workspace has zod 4. These are unrelated to the new package; no web/example dependencies were installed or changed.
+
+The lockfile diff is limited to the new package importer and OpenAI 7.71.0 package/snapshot entries. A frozen offline install recognized the lockfile as current but could not complete because ox@0.14.59 was not present in the local pnpm store. The filtered package's typecheck and tests nevertheless ran successfully using its installed dependencies. This is a cache limitation, not a TypeScript/test failure.
+
+Verification logs and exit codes: abi-generation.log/.exitcode, typecheck.log/.exitcode, and tests.log/.exitcode in this evidence directory.

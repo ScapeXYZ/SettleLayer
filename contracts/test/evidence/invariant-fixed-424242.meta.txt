@@ -1,0 +1,1 @@
+seed=424242; invariant.runs=256; invariant.depth=100; fail_on_revert=true

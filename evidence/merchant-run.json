@@ -1,0 +1,794 @@
+{
+  "version": 1,
+  "chainId": 44005,
+  "vaultAddress": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+  "tokenAddress": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "merchantAddress": "0x6F028ad68C888845B06f70033d7797a186811F77",
+  "session": {
+    "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+    "owner": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+    "agent": "0xb5Ce19347EB9B51FB8f5CBbED15e7E7Cc9ff27BB",
+    "merchant": "0x6F028ad68C888845B06f70033d7797a186811F77",
+    "mandateId": "0xb0ffab380c3d3d1193ef1d7b17c3c9626b3da71241abf365c8eb6d74fa8a607c",
+    "maxAmount": "20000",
+    "highestAccepted": "17000",
+    "redeemed": "17000",
+    "unusedReservation": "3000",
+    "status": "closed"
+  },
+  "paidRequests": [
+    {
+      "requestId": "0xc1f041888022f964207c91ae7d4f01654bccc544d296451386045e768a2c7112",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/address-summary",
+      "price": "2000",
+      "cumulativeAmount": "2000",
+      "signature": "0xc015240b2651f71cc0c15cdcd71a711bde0c3967737ce8e33cd38a2daf7e1e943eab5ecc6f18495819993bdb2605fbd135d1c86c25e190dcef08f1f5c187ce741c",
+      "digest": "0x178069185c8606dde85b8176cd9ba23fcf82a42c813b57941081aab98b63e7f8",
+      "bindingHash": "0x9293c6b78bc7456175bebbd285bcf4a5b5c121512eadba3614fe692e3e873229",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815478,
+      "serviceResponse": {
+        "requestId": "0xc1f041888022f964207c91ae7d4f01654bccc544d296451386045e768a2c7112",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/address-summary",
+        "price": "2000",
+        "cumulativeAmount": "2000",
+        "voucherDigest": "0x178069185c8606dde85b8176cd9ba23fcf82a42c813b57941081aab98b63e7f8",
+        "observedAtBlock": "5277711",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277711",
+          "observedAtBlockHash": "0xd87407c79cd9fba240eea87f6a676a695bc75675346d13aee3f47eab5ca2ff2e",
+          "accountClassification": "contract",
+          "accountClassificationBasis": "Classification uses code presence at observedAtBlock; no code is labeled EOA for this summary, but this does not establish definitive account ownership.",
+          "range": {
+            "fromBlock": "5276712",
+            "toBlock": "5277711"
+          },
+          "outgoingTransactionCount": "1",
+          "nativeBalanceWei": "0",
+          "tusd8": {
+            "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+            "decimals": 6,
+            "balanceBaseUnits": "20000",
+            "balanceDisplay": "0.02",
+            "inboundBaseUnitsInRange": "0",
+            "outboundBaseUnitsInRange": "0",
+            "transferCountInRange": "0"
+          },
+          "observation": "State fields are pinned to observedAtBlock; transfer totals cover only the explicit inclusive range."
+        },
+        "settlement": "not_due"
+      }
+    },
+    {
+      "requestId": "0x986896eed2dacc19aa9876ad99b74e0aae5f929692e77dfc70ad14330b14a4ce",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/token-flows",
+      "price": "5000",
+      "cumulativeAmount": "7000",
+      "signature": "0x4b9e050b185ff9c1c3a1fcaa756f5c06bf0eb0cd8945b4c2eaab99247f4787474951be630a584519877842a101e5aeac190655bc8d8627aa939aaa7f91f1cc6b1c",
+      "digest": "0x51894d1aca01cfb1c2c6ce8827ebee9a5197644fa51688a70f88eb5681a6bd8d",
+      "bindingHash": "0x1289516e774fd388f389704a62f5332131c447eaae60878a8ca6196e1d4a3a17",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815480,
+      "serviceResponse": {
+        "requestId": "0x986896eed2dacc19aa9876ad99b74e0aae5f929692e77dfc70ad14330b14a4ce",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/token-flows",
+        "price": "5000",
+        "cumulativeAmount": "7000",
+        "voucherDigest": "0x51894d1aca01cfb1c2c6ce8827ebee9a5197644fa51688a70f88eb5681a6bd8d",
+        "observedAtBlock": "5277714",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "tokenAddress": "0x456569838f1d43009A91ebA4263147Afd7233483",
+          "tokenDecimals": 6,
+          "fromBlock": "5276715",
+          "toBlock": "5277714",
+          "observedAtBlockHash": "0xeb67e41f7f25afb5b3cf1c63ec98cb091c0b3957262838e58ab57c2fb1d49986",
+          "observedAtBlock": "5277714",
+          "inboundBaseUnits": "0",
+          "outboundBaseUnits": "0",
+          "transferCount": "0",
+          "topCounterparties": []
+        },
+        "settlement": "not_due"
+      }
+    },
+    {
+      "requestId": "0xd315a19a336c7d1a85440f9ef48c30de88d68f0eeca4e001886dc67bb8508ab2",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/contract-check",
+      "price": "3000",
+      "cumulativeAmount": "10000",
+      "signature": "0xdf37e375065cf871a7cb18ef6697c96b58f97a2ab53e8758e0b98c25d5612ab26da012ea120a20786b093498c7c0a73080ee5e23bd3de06046fa1824297438b01c",
+      "digest": "0x5fc9aa3e32ad8c45619804aef492e377178d375b4acedc0cf419a8488671453c",
+      "bindingHash": "0x3e1f0513fcb5e2d6bdda83653632fd638993234a0a6477bdeb2c6c5bf8440979",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815487,
+      "serviceResponse": {
+        "requestId": "0xd315a19a336c7d1a85440f9ef48c30de88d68f0eeca4e001886dc67bb8508ab2",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/contract-check",
+        "price": "3000",
+        "cumulativeAmount": "10000",
+        "voucherDigest": "0x5fc9aa3e32ad8c45619804aef492e377178d375b4acedc0cf419a8488671453c",
+        "observedAtBlock": "5277716",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277716",
+          "observedAtBlockHash": "0x8bcbd1f42ecbc9f542dd371aa385f0569acc90990a35e1dead7ea49705876cd3",
+          "isContract": true,
+          "bytecodeLength": "10829",
+          "bytecodeHash": "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+          "indicators": [
+            "CALL opcode observed; inspect external-call behavior and validation. Count: 1.",
+            "SSTORE opcode observed; inspect storage mutation paths. Count: 35."
+          ],
+          "interpretation": "Opcode matches are review indicators only; they are not definitive vulnerability diagnoses."
+        },
+        "settlement": "checkpoint_scheduled"
+      }
+    },
+    {
+      "requestId": "0xdf1df668a8039a78adba4686ab94462f6ffb95edf9f433165df93fa3d36c18e4",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/address-summary",
+      "price": "2000",
+      "cumulativeAmount": "12000",
+      "signature": "0xf17f6b9fbba9ed53cad90c2c4ecf68726e0a918ffa7e38e704937b4c07e64352397e4f0481db30d042561edb013270bd6ba57a56e7a06627c2b52467d7b76cca1b",
+      "digest": "0xa43c85defbde7d66eacad6610fe4a979a49b9decf278cae378bf298d79ca894a",
+      "bindingHash": "0xbc386f2e20bfec8a9a07599e5940ffff1c6fd20fa51429b277d85cf142c1b3bb",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815491,
+      "serviceResponse": {
+        "requestId": "0xdf1df668a8039a78adba4686ab94462f6ffb95edf9f433165df93fa3d36c18e4",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/address-summary",
+        "price": "2000",
+        "cumulativeAmount": "12000",
+        "voucherDigest": "0xa43c85defbde7d66eacad6610fe4a979a49b9decf278cae378bf298d79ca894a",
+        "observedAtBlock": "5277724",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277724",
+          "observedAtBlockHash": "0x7f60229f2ba62f1f5a9b34ebf437572c21b098236695e8ff2dbaa7d46b9163c7",
+          "accountClassification": "contract",
+          "accountClassificationBasis": "Classification uses code presence at observedAtBlock; no code is labeled EOA for this summary, but this does not establish definitive account ownership.",
+          "range": {
+            "fromBlock": "5276725",
+            "toBlock": "5277724"
+          },
+          "outgoingTransactionCount": "1",
+          "nativeBalanceWei": "0",
+          "tusd8": {
+            "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+            "decimals": 6,
+            "balanceBaseUnits": "10000",
+            "balanceDisplay": "0.01",
+            "inboundBaseUnitsInRange": "0",
+            "outboundBaseUnitsInRange": "10000",
+            "transferCountInRange": "1"
+          },
+          "observation": "State fields are pinned to observedAtBlock; transfer totals cover only the explicit inclusive range."
+        },
+        "settlement": "not_due"
+      }
+    },
+    {
+      "requestId": "0x785dffce71d244e5d41be3031256b43e29543fb35e93c184e822d2dafc6e31c7",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/address-summary",
+      "price": "2000",
+      "cumulativeAmount": "14000",
+      "signature": "0x052a4cebdafc379a5879004d9157bbea876cc62b2a756dae2620bc56a243f82333d520e18f247df8245bde80b90343e2df11d402fbf868e62009992da700cb1b1b",
+      "digest": "0x3d9737900f848fdb572d7207caeaff26b91262df66bf11f007680182ddea638f",
+      "bindingHash": "0xca3ea556975feef1349f9bd55b6d3008d3ffb4ba60ffd6091ab527563e6cb350",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815494,
+      "serviceResponse": {
+        "requestId": "0x785dffce71d244e5d41be3031256b43e29543fb35e93c184e822d2dafc6e31c7",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/address-summary",
+        "price": "2000",
+        "cumulativeAmount": "14000",
+        "voucherDigest": "0x3d9737900f848fdb572d7207caeaff26b91262df66bf11f007680182ddea638f",
+        "observedAtBlock": "5277727",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277727",
+          "observedAtBlockHash": "0x3e34e0de9de0d6684d19b68918420b2d9c0fa4364befc2bc137ad6e92f891b17",
+          "accountClassification": "contract",
+          "accountClassificationBasis": "Classification uses code presence at observedAtBlock; no code is labeled EOA for this summary, but this does not establish definitive account ownership.",
+          "range": {
+            "fromBlock": "5276728",
+            "toBlock": "5277727"
+          },
+          "outgoingTransactionCount": "1",
+          "nativeBalanceWei": "0",
+          "tusd8": {
+            "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+            "decimals": 6,
+            "balanceBaseUnits": "10000",
+            "balanceDisplay": "0.01",
+            "inboundBaseUnitsInRange": "0",
+            "outboundBaseUnitsInRange": "10000",
+            "transferCountInRange": "1"
+          },
+          "observation": "State fields are pinned to observedAtBlock; transfer totals cover only the explicit inclusive range."
+        },
+        "settlement": "not_due"
+      }
+    },
+    {
+      "requestId": "0x21b4eb16b349e9dbb1feb4c703cd8e2789b05581f74eee41ea642657f8d054b3",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/contract-check",
+      "price": "3000",
+      "cumulativeAmount": "17000",
+      "signature": "0xcff65afd14beb7e3df5f753cbdb045c74f66e3d27455f2df75c7fce1e217f45702cc8648382b101806a81a8a1e2a4336560f33d6688e081b6d1defa7f7caa6de1c",
+      "digest": "0xb8e287dfe820c5cd9ef0b53cd125244a6d219aedecf4e1b19b369a1df7751426",
+      "bindingHash": "0x21d426cebbd1564f27b298f59d50aaa323b56e565d56f91611e1ca77cd696446",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815496,
+      "serviceResponse": {
+        "requestId": "0x21b4eb16b349e9dbb1feb4c703cd8e2789b05581f74eee41ea642657f8d054b3",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/contract-check",
+        "price": "3000",
+        "cumulativeAmount": "17000",
+        "voucherDigest": "0xb8e287dfe820c5cd9ef0b53cd125244a6d219aedecf4e1b19b369a1df7751426",
+        "observedAtBlock": "5277730",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277730",
+          "observedAtBlockHash": "0x8743d5fb28790bcbd08c950f0dcd6d210e27cbee0b45e7e9c9d07c2917cf8d6d",
+          "isContract": true,
+          "bytecodeLength": "10829",
+          "bytecodeHash": "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+          "indicators": [
+            "CALL opcode observed; inspect external-call behavior and validation. Count: 1.",
+            "SSTORE opcode observed; inspect storage mutation paths. Count: 35."
+          ],
+          "interpretation": "Opcode matches are review indicators only; they are not definitive vulnerability diagnoses."
+        },
+        "settlement": "not_due"
+      }
+    }
+  ],
+  "closeRequest": {
+    "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+    "merchant": "0x6F028ad68C888845B06f70033d7797a186811F77",
+    "finalCumulativeAmount": "17000",
+    "requestId": "0x47100d37227d805627b53f0c6b35075250944d14bee8862f31846298c19a3c58",
+    "expiresAt": "1796815556",
+    "signature": "0xb4b5afa0bee44cee777c00c66852756c07e6952ee24a5e731c367772dd056e720b7912185d2fca9cf89832331de4bcd6e3b776adb3c246f41e81042b62b849311c",
+    "digest": "0xb48a849475998f291ad751878a9e7240cc0ac9fdc7150e3e85e42f6841576c7b",
+    "acceptedAt": "1796815496"
+  },
+  "settlements": [
+    {
+      "transactionHash": "0x39305d7057bde4450ae86dc14035f1d59f3d64bb54a40eeb4e4783d49f5fe9ac",
+      "kind": "redeem",
+      "cumulativeAmount": "10000",
+      "close": false,
+      "signature": "0xdf37e375065cf871a7cb18ef6697c96b58f97a2ab53e8758e0b98c25d5612ab26da012ea120a20786b093498c7c0a73080ee5e23bd3de06046fa1824297438b01c",
+      "nonce": "1",
+      "from": "0x6f028ad68c888845b06f70033d7797a186811f77",
+      "to": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+      "gasLimit": "79410",
+      "status": "success",
+      "blockNumber": "5277722",
+      "gasUsed": "74437",
+      "effectiveGasPrice": "1000000000",
+      "calldata": "0xf1628fe67ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a9570000000000000000000000000000000000000000000000000000000000002710000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041df37e375065cf871a7cb18ef6697c96b58f97a2ab53e8758e0b98c25d5612ab26da012ea120a20786b093498c7c0a73080ee5e23bd3de06046fa1824297438b01c00000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "transactionHash": "0xff9355c9e957d2bb4347d72676ca36e007eda9be79ac5767f1d19b74ec668ba7",
+      "kind": "redeem",
+      "cumulativeAmount": "17000",
+      "close": true,
+      "signature": "0xcff65afd14beb7e3df5f753cbdb045c74f66e3d27455f2df75c7fce1e217f45702cc8648382b101806a81a8a1e2a4336560f33d6688e081b6d1defa7f7caa6de1c",
+      "nonce": "2",
+      "from": "0x6f028ad68c888845b06f70033d7797a186811f77",
+      "to": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+      "gasLimit": "114117",
+      "status": "success",
+      "blockNumber": "5277736",
+      "gasUsed": "109144",
+      "effectiveGasPrice": "1000000000",
+      "calldata": "0xf1628fe67ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a9570000000000000000000000000000000000000000000000000000000000004268000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041cff65afd14beb7e3df5f753cbdb045c74f66e3d27455f2df75c7fce1e217f45702cc8648382b101806a81a8a1e2a4336560f33d6688e081b6d1defa7f7caa6de1c00000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "rawReceipts": [
+    {
+      "blockHash": "0x6136cb891024269bbe02c7366188aca3c2c1b466c23dd6a0ed079ec9efead4e9",
+      "blockNumber": "5277722",
+      "contractAddress": null,
+      "cumulativeGasUsed": "74437",
+      "effectiveGasPrice": "1000000000",
+      "from": "0x6f028ad68c888845b06f70033d7797a186811f77",
+      "gasUsed": "74437",
+      "logs": [
+        {
+          "address": "0x456569838f1d43009a91eba4263147afd7233483",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+            "0x0000000000000000000000006f028ad68c888845b06f70033d7797a186811f77"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000000002710",
+          "blockNumber": "5277722",
+          "transactionHash": "0x39305d7057bde4450ae86dc14035f1d59f3d64bb54a40eeb4e4783d49f5fe9ac",
+          "transactionIndex": 0,
+          "blockHash": "0x6136cb891024269bbe02c7366188aca3c2c1b466c23dd6a0ed079ec9efead4e9",
+          "logIndex": 0,
+          "removed": false
+        },
+        {
+          "address": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+          "topics": [
+            "0x8dfe2e4992c35f0c2e1a1ae78bde2b832d7fabb19bb9e73ec22c5cc2ee89db23",
+            "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+            "0x0000000000000000000000006f028ad68c888845b06f70033d7797a186811f77"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000000000027100000000000000000000000000000000000000000000000000000000000002710",
+          "blockNumber": "5277722",
+          "transactionHash": "0x39305d7057bde4450ae86dc14035f1d59f3d64bb54a40eeb4e4783d49f5fe9ac",
+          "transactionIndex": 0,
+          "blockHash": "0x6136cb891024269bbe02c7366188aca3c2c1b466c23dd6a0ed079ec9efead4e9",
+          "logIndex": 1,
+          "removed": false
+        }
+      ],
+      "logsBloom": "0x0000008000000000004000000000000080000000000000001000000000000000000000010000000000000000000000000000000000000000000000000000000200000000000000000000000880000000000004000000000000000000000000000000000004000000000000000000000000000000000020002000001000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000400000000000000a000000000000000000000000000000000000000000001000800000000000000000000000000000000000000000000400000000400000000000000000",
+      "status": "success",
+      "to": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+      "transactionHash": "0x39305d7057bde4450ae86dc14035f1d59f3d64bb54a40eeb4e4783d49f5fe9ac",
+      "transactionIndex": 0,
+      "type": "legacy"
+    },
+    {
+      "blockHash": "0x5872024981c8bcadf4b7f2257648280c52046af31cedd99e82deee7b1941aac3",
+      "blockNumber": "5277736",
+      "contractAddress": null,
+      "cumulativeGasUsed": "109144",
+      "effectiveGasPrice": "1000000000",
+      "from": "0x6f028ad68c888845b06f70033d7797a186811f77",
+      "gasUsed": "109144",
+      "logs": [
+        {
+          "address": "0x456569838f1d43009a91eba4263147afd7233483",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+            "0x0000000000000000000000006f028ad68c888845b06f70033d7797a186811f77"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000000001b58",
+          "blockNumber": "5277736",
+          "transactionHash": "0xff9355c9e957d2bb4347d72676ca36e007eda9be79ac5767f1d19b74ec668ba7",
+          "transactionIndex": 0,
+          "blockHash": "0x5872024981c8bcadf4b7f2257648280c52046af31cedd99e82deee7b1941aac3",
+          "logIndex": 0,
+          "removed": false
+        },
+        {
+          "address": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+          "topics": [
+            "0x8dfe2e4992c35f0c2e1a1ae78bde2b832d7fabb19bb9e73ec22c5cc2ee89db23",
+            "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+            "0x0000000000000000000000006f028ad68c888845b06f70033d7797a186811f77"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000000000042680000000000000000000000000000000000000000000000000000000000001b58",
+          "blockNumber": "5277736",
+          "transactionHash": "0xff9355c9e957d2bb4347d72676ca36e007eda9be79ac5767f1d19b74ec668ba7",
+          "transactionIndex": 0,
+          "blockHash": "0x5872024981c8bcadf4b7f2257648280c52046af31cedd99e82deee7b1941aac3",
+          "logIndex": 1,
+          "removed": false
+        },
+        {
+          "address": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+          "topics": [
+            "0x9cbd95dfe25e3d69b7da4f6a8f9b6a6a543ab0aa185c5da4ce3f25c668f3f239",
+            "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000bb8",
+          "blockNumber": "5277736",
+          "transactionHash": "0xff9355c9e957d2bb4347d72676ca36e007eda9be79ac5767f1d19b74ec668ba7",
+          "transactionIndex": 0,
+          "blockHash": "0x5872024981c8bcadf4b7f2257648280c52046af31cedd99e82deee7b1941aac3",
+          "logIndex": 2,
+          "removed": false
+        }
+      ],
+      "logsBloom": "0x0000008000000000004000000000000080000000040000001000000000000000000000010000000000000000000000000000000000000000000000000000000200000000000000100000000880000000000004000000000000000000000000000000000004000000000000000000000000000000000020002000001000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000400020000000000a000000000000000000000000000000000000000000001000800000000000000000000000000000000000000000000400000000400000000000000000",
+      "status": "success",
+      "to": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+      "transactionHash": "0xff9355c9e957d2bb4347d72676ca36e007eda9be79ac5767f1d19b74ec668ba7",
+      "transactionIndex": 0,
+      "type": "legacy"
+    }
+  ],
+  "historicalAccounting": [
+    {
+      "blockNumber": "5277722",
+      "redeemed": "10000",
+      "mandateUsed": "20000",
+      "ownerBalance": "968000",
+      "agentBalance": "0",
+      "merchantBalance": "22000",
+      "vaultBalance": "10000",
+      "free": "0",
+      "allowance": "0"
+    },
+    {
+      "blockNumber": "5277736",
+      "redeemed": "17000",
+      "mandateUsed": "17000",
+      "ownerBalance": "968000",
+      "agentBalance": "0",
+      "merchantBalance": "29000",
+      "vaultBalance": "3000",
+      "free": "3000",
+      "allowance": "0"
+    },
+    {
+      "blockNumber": "5277711",
+      "redeemed": "0",
+      "mandateUsed": "20000",
+      "ownerBalance": "968000",
+      "agentBalance": "0",
+      "merchantBalance": "12000",
+      "vaultBalance": "20000",
+      "free": "0",
+      "allowance": "0"
+    },
+    {
+      "blockNumber": "5277714",
+      "redeemed": "0",
+      "mandateUsed": "20000",
+      "ownerBalance": "968000",
+      "agentBalance": "0",
+      "merchantBalance": "12000",
+      "vaultBalance": "20000",
+      "free": "0",
+      "allowance": "0"
+    },
+    {
+      "blockNumber": "5277716",
+      "redeemed": "0",
+      "mandateUsed": "20000",
+      "ownerBalance": "968000",
+      "agentBalance": "0",
+      "merchantBalance": "12000",
+      "vaultBalance": "20000",
+      "free": "0",
+      "allowance": "0"
+    },
+    {
+      "blockNumber": "5277724",
+      "redeemed": "10000",
+      "mandateUsed": "20000",
+      "ownerBalance": "968000",
+      "agentBalance": "0",
+      "merchantBalance": "22000",
+      "vaultBalance": "10000",
+      "free": "0",
+      "allowance": "0"
+    },
+    {
+      "blockNumber": "5277727",
+      "redeemed": "10000",
+      "mandateUsed": "20000",
+      "ownerBalance": "968000",
+      "agentBalance": "0",
+      "merchantBalance": "22000",
+      "vaultBalance": "10000",
+      "free": "0",
+      "allowance": "0"
+    },
+    {
+      "blockNumber": "5277730",
+      "redeemed": "10000",
+      "mandateUsed": "20000",
+      "ownerBalance": "968000",
+      "agentBalance": "0",
+      "merchantBalance": "22000",
+      "vaultBalance": "10000",
+      "free": "0",
+      "allowance": "0"
+    }
+  ],
+  "benchmark": {
+    "redemptionCount": 2,
+    "gasUsedPerRedemption": [
+      "74437",
+      "109144"
+    ]
+  },
+  "serviceRecords": [
+    {
+      "requestId": "0xc1f041888022f964207c91ae7d4f01654bccc544d296451386045e768a2c7112",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/address-summary",
+      "price": "2000",
+      "cumulativeAmount": "2000",
+      "signature": "0xc015240b2651f71cc0c15cdcd71a711bde0c3967737ce8e33cd38a2daf7e1e943eab5ecc6f18495819993bdb2605fbd135d1c86c25e190dcef08f1f5c187ce741c",
+      "digest": "0x178069185c8606dde85b8176cd9ba23fcf82a42c813b57941081aab98b63e7f8",
+      "bindingHash": "0x9293c6b78bc7456175bebbd285bcf4a5b5c121512eadba3614fe692e3e873229",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815478,
+      "serviceResponse": {
+        "requestId": "0xc1f041888022f964207c91ae7d4f01654bccc544d296451386045e768a2c7112",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/address-summary",
+        "price": "2000",
+        "cumulativeAmount": "2000",
+        "voucherDigest": "0x178069185c8606dde85b8176cd9ba23fcf82a42c813b57941081aab98b63e7f8",
+        "observedAtBlock": "5277711",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277711",
+          "observedAtBlockHash": "0xd87407c79cd9fba240eea87f6a676a695bc75675346d13aee3f47eab5ca2ff2e",
+          "accountClassification": "contract",
+          "accountClassificationBasis": "Classification uses code presence at observedAtBlock; no code is labeled EOA for this summary, but this does not establish definitive account ownership.",
+          "range": {
+            "fromBlock": "5276712",
+            "toBlock": "5277711"
+          },
+          "outgoingTransactionCount": "1",
+          "nativeBalanceWei": "0",
+          "tusd8": {
+            "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+            "decimals": 6,
+            "balanceBaseUnits": "20000",
+            "balanceDisplay": "0.02",
+            "inboundBaseUnitsInRange": "0",
+            "outboundBaseUnitsInRange": "0",
+            "transferCountInRange": "0"
+          },
+          "observation": "State fields are pinned to observedAtBlock; transfer totals cover only the explicit inclusive range."
+        },
+        "settlement": "not_due"
+      }
+    },
+    {
+      "requestId": "0x986896eed2dacc19aa9876ad99b74e0aae5f929692e77dfc70ad14330b14a4ce",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/token-flows",
+      "price": "5000",
+      "cumulativeAmount": "7000",
+      "signature": "0x4b9e050b185ff9c1c3a1fcaa756f5c06bf0eb0cd8945b4c2eaab99247f4787474951be630a584519877842a101e5aeac190655bc8d8627aa939aaa7f91f1cc6b1c",
+      "digest": "0x51894d1aca01cfb1c2c6ce8827ebee9a5197644fa51688a70f88eb5681a6bd8d",
+      "bindingHash": "0x1289516e774fd388f389704a62f5332131c447eaae60878a8ca6196e1d4a3a17",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815480,
+      "serviceResponse": {
+        "requestId": "0x986896eed2dacc19aa9876ad99b74e0aae5f929692e77dfc70ad14330b14a4ce",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/token-flows",
+        "price": "5000",
+        "cumulativeAmount": "7000",
+        "voucherDigest": "0x51894d1aca01cfb1c2c6ce8827ebee9a5197644fa51688a70f88eb5681a6bd8d",
+        "observedAtBlock": "5277714",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "tokenAddress": "0x456569838f1d43009A91ebA4263147Afd7233483",
+          "tokenDecimals": 6,
+          "fromBlock": "5276715",
+          "toBlock": "5277714",
+          "observedAtBlockHash": "0xeb67e41f7f25afb5b3cf1c63ec98cb091c0b3957262838e58ab57c2fb1d49986",
+          "observedAtBlock": "5277714",
+          "inboundBaseUnits": "0",
+          "outboundBaseUnits": "0",
+          "transferCount": "0",
+          "topCounterparties": []
+        },
+        "settlement": "not_due"
+      }
+    },
+    {
+      "requestId": "0xd315a19a336c7d1a85440f9ef48c30de88d68f0eeca4e001886dc67bb8508ab2",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/contract-check",
+      "price": "3000",
+      "cumulativeAmount": "10000",
+      "signature": "0xdf37e375065cf871a7cb18ef6697c96b58f97a2ab53e8758e0b98c25d5612ab26da012ea120a20786b093498c7c0a73080ee5e23bd3de06046fa1824297438b01c",
+      "digest": "0x5fc9aa3e32ad8c45619804aef492e377178d375b4acedc0cf419a8488671453c",
+      "bindingHash": "0x3e1f0513fcb5e2d6bdda83653632fd638993234a0a6477bdeb2c6c5bf8440979",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815487,
+      "serviceResponse": {
+        "requestId": "0xd315a19a336c7d1a85440f9ef48c30de88d68f0eeca4e001886dc67bb8508ab2",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/contract-check",
+        "price": "3000",
+        "cumulativeAmount": "10000",
+        "voucherDigest": "0x5fc9aa3e32ad8c45619804aef492e377178d375b4acedc0cf419a8488671453c",
+        "observedAtBlock": "5277716",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277716",
+          "observedAtBlockHash": "0x8bcbd1f42ecbc9f542dd371aa385f0569acc90990a35e1dead7ea49705876cd3",
+          "isContract": true,
+          "bytecodeLength": "10829",
+          "bytecodeHash": "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+          "indicators": [
+            "CALL opcode observed; inspect external-call behavior and validation. Count: 1.",
+            "SSTORE opcode observed; inspect storage mutation paths. Count: 35."
+          ],
+          "interpretation": "Opcode matches are review indicators only; they are not definitive vulnerability diagnoses."
+        },
+        "settlement": "checkpoint_scheduled"
+      }
+    },
+    {
+      "requestId": "0xdf1df668a8039a78adba4686ab94462f6ffb95edf9f433165df93fa3d36c18e4",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/address-summary",
+      "price": "2000",
+      "cumulativeAmount": "12000",
+      "signature": "0xf17f6b9fbba9ed53cad90c2c4ecf68726e0a918ffa7e38e704937b4c07e64352397e4f0481db30d042561edb013270bd6ba57a56e7a06627c2b52467d7b76cca1b",
+      "digest": "0xa43c85defbde7d66eacad6610fe4a979a49b9decf278cae378bf298d79ca894a",
+      "bindingHash": "0xbc386f2e20bfec8a9a07599e5940ffff1c6fd20fa51429b277d85cf142c1b3bb",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815491,
+      "serviceResponse": {
+        "requestId": "0xdf1df668a8039a78adba4686ab94462f6ffb95edf9f433165df93fa3d36c18e4",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/address-summary",
+        "price": "2000",
+        "cumulativeAmount": "12000",
+        "voucherDigest": "0xa43c85defbde7d66eacad6610fe4a979a49b9decf278cae378bf298d79ca894a",
+        "observedAtBlock": "5277724",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277724",
+          "observedAtBlockHash": "0x7f60229f2ba62f1f5a9b34ebf437572c21b098236695e8ff2dbaa7d46b9163c7",
+          "accountClassification": "contract",
+          "accountClassificationBasis": "Classification uses code presence at observedAtBlock; no code is labeled EOA for this summary, but this does not establish definitive account ownership.",
+          "range": {
+            "fromBlock": "5276725",
+            "toBlock": "5277724"
+          },
+          "outgoingTransactionCount": "1",
+          "nativeBalanceWei": "0",
+          "tusd8": {
+            "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+            "decimals": 6,
+            "balanceBaseUnits": "10000",
+            "balanceDisplay": "0.01",
+            "inboundBaseUnitsInRange": "0",
+            "outboundBaseUnitsInRange": "10000",
+            "transferCountInRange": "1"
+          },
+          "observation": "State fields are pinned to observedAtBlock; transfer totals cover only the explicit inclusive range."
+        },
+        "settlement": "not_due"
+      }
+    },
+    {
+      "requestId": "0x785dffce71d244e5d41be3031256b43e29543fb35e93c184e822d2dafc6e31c7",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/address-summary",
+      "price": "2000",
+      "cumulativeAmount": "14000",
+      "signature": "0x052a4cebdafc379a5879004d9157bbea876cc62b2a756dae2620bc56a243f82333d520e18f247df8245bde80b90343e2df11d402fbf868e62009992da700cb1b1b",
+      "digest": "0x3d9737900f848fdb572d7207caeaff26b91262df66bf11f007680182ddea638f",
+      "bindingHash": "0xca3ea556975feef1349f9bd55b6d3008d3ffb4ba60ffd6091ab527563e6cb350",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815494,
+      "serviceResponse": {
+        "requestId": "0x785dffce71d244e5d41be3031256b43e29543fb35e93c184e822d2dafc6e31c7",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/address-summary",
+        "price": "2000",
+        "cumulativeAmount": "14000",
+        "voucherDigest": "0x3d9737900f848fdb572d7207caeaff26b91262df66bf11f007680182ddea638f",
+        "observedAtBlock": "5277727",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277727",
+          "observedAtBlockHash": "0x3e34e0de9de0d6684d19b68918420b2d9c0fa4364befc2bc137ad6e92f891b17",
+          "accountClassification": "contract",
+          "accountClassificationBasis": "Classification uses code presence at observedAtBlock; no code is labeled EOA for this summary, but this does not establish definitive account ownership.",
+          "range": {
+            "fromBlock": "5276728",
+            "toBlock": "5277727"
+          },
+          "outgoingTransactionCount": "1",
+          "nativeBalanceWei": "0",
+          "tusd8": {
+            "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+            "decimals": 6,
+            "balanceBaseUnits": "10000",
+            "balanceDisplay": "0.01",
+            "inboundBaseUnitsInRange": "0",
+            "outboundBaseUnitsInRange": "10000",
+            "transferCountInRange": "1"
+          },
+          "observation": "State fields are pinned to observedAtBlock; transfer totals cover only the explicit inclusive range."
+        },
+        "settlement": "not_due"
+      }
+    },
+    {
+      "requestId": "0x21b4eb16b349e9dbb1feb4c703cd8e2789b05581f74eee41ea642657f8d054b3",
+      "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+      "endpoint": "/v1/contract-check",
+      "price": "3000",
+      "cumulativeAmount": "17000",
+      "signature": "0xcff65afd14beb7e3df5f753cbdb045c74f66e3d27455f2df75c7fce1e217f45702cc8648382b101806a81a8a1e2a4336560f33d6688e081b6d1defa7f7caa6de1c",
+      "digest": "0xb8e287dfe820c5cd9ef0b53cd125244a6d219aedecf4e1b19b369a1df7751426",
+      "bindingHash": "0x21d426cebbd1564f27b298f59d50aaa323b56e565d56f91611e1ca77cd696446",
+      "parameters": {
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+      },
+      "acceptedAt": 1796815496,
+      "serviceResponse": {
+        "requestId": "0x21b4eb16b349e9dbb1feb4c703cd8e2789b05581f74eee41ea642657f8d054b3",
+        "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+        "endpoint": "/v1/contract-check",
+        "price": "3000",
+        "cumulativeAmount": "17000",
+        "voucherDigest": "0xb8e287dfe820c5cd9ef0b53cd125244a6d219aedecf4e1b19b369a1df7751426",
+        "observedAtBlock": "5277730",
+        "result": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "chainId": 44005,
+          "observedAtBlock": "5277730",
+          "observedAtBlockHash": "0x8743d5fb28790bcbd08c950f0dcd6d210e27cbee0b45e7e9c9d07c2917cf8d6d",
+          "isContract": true,
+          "bytecodeLength": "10829",
+          "bytecodeHash": "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+          "indicators": [
+            "CALL opcode observed; inspect external-call behavior and validation. Count: 1.",
+            "SSTORE opcode observed; inspect storage mutation paths. Count: 35."
+          ],
+          "interpretation": "Opcode matches are review indicators only; they are not definitive vulnerability diagnoses."
+        },
+        "settlement": "not_due"
+      }
+    }
+  ],
+  "evidenceBoundary": {
+    "offchain": "Paid request acceptance and service responses are merchant ledger records.",
+    "onchain": "Transaction receipts, decoded vault events, typed voucher signatures, and historical RPC state are independently verified."
+  }
+}

@@ -21,6 +21,9 @@ their own LICENSE files, and the JavaScript packages are installed from npm.
 | wagmi | 2.19.5 | MIT | web |
 | @tanstack/react-query | 5.90.2 | MIT | web |
 | viem | 2.57.12 | MIT | web, examples, packages/aevum |
+| Hono | 4.13.18 | MIT | packages/settlelayer-merchant |
+| zod | 4.6.7 | MIT | packages/settlelayer-merchant |
+| openai | 7.71.0 | Apache-2.0 | packages/settlelayer-offchain (server integration; no paid calls in scaffold) |
 | tsx | 4.23.15 | MIT | examples (dev) |
 | typescript | 5.9.3 | Apache-2.0 | all (dev) |
 

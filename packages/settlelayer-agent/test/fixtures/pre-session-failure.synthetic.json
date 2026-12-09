@@ -1,0 +1,10 @@
+{
+  "metadata": { "schemaVersion": "1.0.0", "runId": "synthetic-fail-001", "attemptId": "attempt-fail-001", "chainId": 44005, "vault": "0x1111111111111111111111111111111111111111", "agent": "0x2222222222222222222222222222222222222222", "merchant": "0x3333333333333333333333333333333333333333", "targetAddress": "0x4444444444444444444444444444444444444444", "goal": "Synthetic pre-session failure only", "modelId": "synthetic-model", "createdAt": "2026-01-01T00:00:00Z", "startedAt": "2026-01-01T00:00:00Z", "finishedAt": "2026-01-01T00:00:02Z" },
+  "lifecycleStatus": "pre_session_failure", "session": null,
+  "events": [
+    { "eventId": "fail-evt-1", "sequence": 1, "timestamp": "2026-01-01T00:00:00Z", "runId": "synthetic-fail-001", "attemptId": "attempt-fail-001", "type": "run_started" },
+    { "eventId": "fail-evt-2", "sequence": 2, "timestamp": "2026-01-01T00:00:02Z", "runId": "synthetic-fail-001", "attemptId": "attempt-fail-001", "type": "run_failed", "code": "synthetic_setup_failure", "message": "Synthetic setup failure." }
+  ],
+  "evidence": [], "budget": { "reservation": "0", "acceptedSpend": "0", "remainingRunBudget": "0", "redeemedAmount": "0", "releasedCollateral": "0" },
+  "closeAuthorization": null, "settlementReceipts": [], "report": null, "transcript": [], "tokenUsage": { "input": "0", "output": "0", "total": "0" }
+}

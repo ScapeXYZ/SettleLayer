@@ -1,4 +1,5 @@
 node_modules/
+/.pnpm-store/
 .next/
 *.tsbuildinfo
 next-env.d.ts
@@ -15,3 +16,11 @@ contracts/cache/
 contracts/broadcast/
 
 .DS_Store
+
+# SettleLayer merchant-only state and credentials
+packages/settlelayer-merchant/merchant.config.json
+packages/settlelayer-merchant/merchant-signing-key
+packages/settlelayer-merchant/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

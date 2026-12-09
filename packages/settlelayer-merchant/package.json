@@ -1,0 +1,26 @@
+{
+  "name": "@settlelayer/merchant",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "verify:evidence": "tsx ../../scripts/verify-evidence.ts",
+    "verify:merchant-run": "tsx ../../scripts/verify-evidence.ts --merchant-run-required",
+    "live:run": "tsx scripts/live-run.ts",
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@settlelayer/offchain": "workspace:*",
+    "hono": "4.13.18",
+    "viem": "2.57.12",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
