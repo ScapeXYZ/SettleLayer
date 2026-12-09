@@ -1,0 +1,23 @@
+{
+  "chainId": 44005,
+  "transactionCount": 8,
+  "successfulTransactions": 8,
+  "totalGasUsed": "3145552",
+  "totalNetworkFeeWei": "3145552000000000",
+  "redundantApprovalsPreserved": true,
+  "voucherSignatureVerified": true,
+  "historicalStatesVerified": 12,
+  "frozenSourceSha256": "e7144da115c26df056b03b59ce145e1710f5e2829717884e587497f2214f00e4",
+  "artifactAbiEntries": 65,
+  "expectedRuntimeHash": "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+  "runtimeVerificationWording": "runtime bytecode reproduced and matched on a local fork; explorer source verification unavailable",
+  "status": "PASS",
+  "merchantRunVerified": true,
+  "branch": "feature/settlelayer-merchant",
+  "baseline": "eec8ce51b6e3862b89c207cb3fa5f99c11c74058",
+  "frozenTag": "settlelayer-vault-v0.1.0",
+  "frozenCommit": "ec03c1f185a6d03f0c02e127cb916f6676e014fa",
+  "changes": [
+    "Added RPC-redecoded event output; preserved original manually reviewed receipts and redundant approval records."
+  ]
+}

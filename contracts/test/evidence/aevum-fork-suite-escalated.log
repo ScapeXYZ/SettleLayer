@@ -1,0 +1,13 @@
+No files changed, compilation skipped
+
+Ran 3 tests for test/fork/AevumFork.t.sol:AevumForkTest
+[PASS] test_realTusd8_approveAndPay() (gas: 639524)
+[PASS] test_realTusd8_domain() (gas: 17539)
+[PASS] test_realTusd8_payWithAuthorization() (gas: 688731)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 6.04s (9.13s CPU time)
+
+Ran 1 test for test/fork/SettleLayerVaultFork.t.sol:SettleLayerVaultForkTest
+[PASS] test_aevumTusd8DepositMandateRedeemCloseAndWithdraw() (gas: 2813924)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 6.41s (4.19s CPU time)
+
+Ran 2 test suites in 7.26s (12.45s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)

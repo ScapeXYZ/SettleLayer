@@ -307,3 +307,333 @@ The organizers confirmed that boilerplate, scaffolding and templates are allowed
 ---
 
 MIT licensed, © 2026 PQA Labs. See [LICENSE](LICENSE). Third-party licenses are listed in [NOTICE.md](NOTICE.md).
+
+
+## Live Aevum Testnet Evidence
+
+SettleLayer enables collateral-backed deferred settlement for paid
+AI-agent services. An owner reserves a bounded budget, an authorized
+agent signs cumulative payment vouchers, and the merchant settles
+accepted payments against the reserved collateral.
+
+### Network and deployment
+
+| Property | Value |
+|---|---|
+| Network | Aevum Testnet |
+| Chain ID | 44005 |
+| Payment token | tUSD8 |
+| Token decimals | 6 |
+| Vault | `0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13` |
+| Token contract | `0x456569838f1d43009A91ebA4263147Afd7233483` |
+| Explorer | https://explorer-test.qday.info |
+| Deployment block | 5222653 |
+| Contract version | settlelayer-vault-v0.1.0 |
+
+Runtime bytecode reproduced and matched on a local fork;
+explorer source verification unavailable.
+
+### Completed merchant payment workflow
+
+A live testnet session demonstrated six paid intelligence API requests
+using cumulative EIP-712 vouchers, checkpoint settlement, signed
+closing authorization, and release of unused collateral.
+
+| Metric | Observed result |
+|---|---:|
+| Reserved budget | 0.020 tUSD8 |
+| Accepted paid requests | 6 |
+| Merchant payment | 0.017 tUSD8 |
+| Released collateral | 0.003 tUSD8 |
+| Redemption transactions | 2 |
+| Session status | Closed |
+| Remaining reserved collateral | 0 |
+
+### Paid service execution
+
+| Request | Service | Price (tUSD8) | Cumulative (tUSD8) |
+|---|---|---:|---:|
+| 1 | Address summary | 0.002 | 0.002 |
+| 2 | Token flows | 0.005 | 0.007 |
+| 3 | Contract check | 0.003 | 0.010 |
+| 4 | Address summary | 0.002 | 0.012 |
+| 5 | Address summary | 0.002 | 0.014 |
+| 6 | Contract check | 0.003 | 0.017 |
+
+Service responses contain block-pinned Aevum observations.
+Contract indicators are review signals, not definitive security audits.
+
+### Onchain transaction evidence
+
+Deployment:
+
+`0xc9cca4a1884a3515514a2ca8e32cf9282dabcf6502500a70d8507967a70336d8`
+
+Live merchant session:
+
+| Operation | Transaction hash |
+|---|---|
+| Token approval | `0x5c16f65e07cf28c435876480806dec781e53b92ee9c30f793774ddd2ee996fae` |
+| Deposit | `0xa060bcd6a1237e1e2d7a89ea2318dda68d90a26c992b4a1124b3ccabbef04bf0` |
+| Mandate creation | `0xd83e5d0518caf4ec33b8e850ab48173be572f3dfd6fd49cdc90141bf48917b9b` |
+| Session opening | `0x20ba941bd5610ced6e21aad1ddc430c05ac56bb28fda15fd7b3362e37bf7440e` |
+| Checkpoint redemption | `0x39305d7057bde4450ae86dc14035f1d59f3d64bb54a40eeb4e4783d49f5fe9ac` |
+| Final redemption | `0xff9355c9e957d2bb4347d72676ca36e007eda9be79ac5767f1d19b74ec668ba7` |
+
+### Measured settlement costs
+
+| Operation | Gas used |
+|---|---:|
+| Checkpoint redemption | 74,437 |
+| Final redemption | 109,144 |
+| Total redemption gas | 183,581 |
+| Total session setup and settlement gas | 662,346 |
+
+Six paid service requests were settled using two redemption
+transactions. This is an observed settlement transaction count,
+not a claim of overall gas savings against direct payments.
+
+A comparative direct-payment benchmark remains pending.
+
+### Reproducible evidence
+
+- [Deployment evidence](evidence/deployment.json)
+- [Initial smoke-test receipts](evidence/receipts.json)
+- [Raw receipts](evidence/raw-receipts.json)
+- [Decoded events](evidence/decoded-events.generated.json)
+- [Historical accounting](evidence/historical-states.json)
+- [Live merchant run](evidence/merchant-run.json)
+- [Verification report](evidence/verification-report.json)
+- [Evidence verifier](scripts/verify-evidence.ts)
+- [Merchant implementation](packages/settlelayer-merchant/)
+- [Offchain signing helpers](packages/settlelayer-offchain/)
+
+Merchant evidence SHA256:
+
+`0A11D26944DAB182922BC4A842FC14DD62A16B41CDA082987504A15BAB042A89`
+
+Verify the recorded evidence:
+
+```sh
+pnpm --filter @settlelayer/merchant verify:evidence
+pnpm --filter @settlelayer/merchant verify:merchant-run
+
+
+```
+
+### Testing
+
+- Merchant fork-inclusive suite: 37 passed.
+- Post-correction merchant regression: 36 passed, one fork test skipped.
+- Offchain signing and configuration tests: 7 passed.
+- Merchant TypeScript typecheck: passed.
+- Deployment and live merchant evidence verification: passed.
+
+## Problem
+
+AI agents increasingly consume paid APIs and digital services.
+Submitting an onchain transaction for every individual request
+introduces repeated transaction overhead and settlement friction.
+
+Giving an agent unrestricted access to an owner's wallet also
+creates unnecessary financial exposure.
+
+Service providers need payment assurance, while owners need
+enforceable spending limits and control over unused funds.
+
+## Solution
+
+SettleLayer provides collateral-backed deferred settlement for
+AI-agent services on Aevum.
+
+Instead of transferring tokens for every service request, an agent
+signs progressively increasing payment vouchers against a reserved
+budget. The merchant can redeem accepted vouchers through the vault.
+
+The owner retains control over unreserved funds and determines
+the authorized agent, merchant, spending limits and session policy.
+
+SettleLayer is not an unsecured lending protocol.
+
+## System Architecture
+
+The architecture separates budget ownership, service execution,
+payment authorization and onchain settlement.
+
+Solid components represent implemented infrastructure.
+Dashed components represent planned product integration.
+
+```mermaid
+flowchart TD
+    Owner["Budget Owner"]
+    UI["SettleLayer Frontend - Planned"]
+    Agent["Autonomous AI Agent - Planned"]
+    Signer["EIP-712 Signing Helpers"]
+    Merchant["Merchant Intelligence API"]
+    Ledger["Persistent SQLite Ledger"]
+    Settler["Merchant Settlement Worker"]
+    Vault["SettleLayer Vault"]
+    Token["tUSD8 ERC-20"]
+    RPC["Aevum Testnet RPC"]
+    Evidence["Evidence Verifier"]
+
+    Owner --> UI
+    Owner -->|"Deposit and authorize"| Vault
+    UI --> Agent
+    Agent --> Signer
+    Signer -->|"Cumulative signed vouchers"| Merchant
+    Merchant -->|"Read session policy"| Vault
+    Merchant -->|"Read blockchain data"| RPC
+    Merchant --> Ledger
+    Ledger --> Settler
+    Settler -->|"Redeem and close"| Vault
+    Vault -->|"Token settlement"| Token
+    Vault --> RPC
+    Evidence --> RPC
+    Evidence --> Ledger
+
+    classDef planned stroke-dasharray: 5 5
+    class UI,Agent planned
+```
+
+### Architecture components
+
+| Component | Responsibility | Status |
+|---|---|---|
+| Vault contract | Collateral custody, mandates, session limits and settlement | Implemented |
+| Signing helpers | EIP-712 vouchers and signed closing requests | Implemented |
+| Merchant API | Block-pinned paid blockchain intelligence | Implemented |
+| SQLite ledger | Durable request records, vouchers and idempotency | Implemented |
+| Settlement worker | Checkpoint redemption, closure and reconciliation | Implemented |
+| Evidence verifier | Receipt, signature and historical state verification | Implemented |
+| Autonomous AI agent | Budget-aware tool selection and task execution | Planned |
+| Frontend | Budget authorization, task progress and settlement summary | Planned |
+
+## Payment Lifecycle
+
+```mermaid
+sequenceDiagram
+    participant O as Owner
+    participant A as Authorized Agent
+    participant V as SettleLayer Vault
+    participant M as Merchant API
+    participant L as Merchant Ledger
+
+    O->>V: Approve and deposit tUSD8
+    O->>V: Create bounded mandate
+    A->>V: Open collateral-backed session
+    A->>M: Register session
+    M->>V: Validate session and spending policy
+
+    loop Paid service requests
+        A->>M: Request service with cumulative signed voucher
+        M->>V: Check current session state
+        M->>M: Verify signature, price and budget
+        M->>L: Persist voucher and service response
+        M-->>A: Return paid service result
+    end
+
+    M->>V: Redeem checkpoint voucher
+    V-->>M: Transfer incremental payment
+
+    A->>M: Submit signed close request
+    M->>L: Persist closing authorization
+    M->>V: Redeem final voucher and close
+    V-->>M: Transfer remaining payment
+    V->>V: Release unused collateral to owner free balance
+```
+
+### Owner journey
+
+The intended end-user experience consists of four steps:
+
+1. Set a spending budget and authorize an agent.
+2. Describe the task to complete.
+3. Allow the agent to consume approved paid services.
+4. Receive the task result, payment summary and unused budget.
+
+The autonomous task execution and frontend are subsequent
+integration milestones. The underlying payment lifecycle has
+already been demonstrated on Aevum Testnet.
+
+## Security and Trust Model
+
+| Control | Enforcement |
+|---|---|
+| Authorized agent and merchant | Onchain mandate and session |
+| Maximum spending budget | Onchain reserved collateral |
+| Per-session spending limit | Onchain vault |
+| Cumulative payment bounds | Onchain voucher validation |
+| Signature domain separation | EIP-712 chain and contract binding |
+| Duplicate payment prevention | Strict cumulative redemption and merchant idempotency |
+| Request concurrency | Persistent merchant serialization |
+| Merchant service deadline | Merchant API policy |
+| Claim deadline | Onchain vault |
+| Mandate revocation | Prevents new sessions |
+| Unused collateral recovery | Closure or permissionless release after claim deadline |
+| Agent closing authorization | Signed merchant API request |
+
+### Important security boundaries
+
+- The agent cannot withdraw the owner's free balance.
+- The merchant cannot redeem more than the session's reserved budget.
+- Mandate revocation does not invalidate existing session claims.
+- The owner can shorten an existing session's claim deadline under
+  the contract's termination rules after revocation.
+- The merchant enforces service-time restrictions offchain.
+- The vault does not independently prove when a voucher was signed
+  or whether an offchain service was delivered.
+- A compromised authorized agent may sign additional vouchers
+  within an existing session's remaining budget and claim window.
+- The signed close request coordinates merchant-side closure;
+  it does not introduce a separate onchain authorization requirement.
+- Released collateral becomes withdrawable owner balance inside
+  the vault, rather than an automatic wallet transfer.
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Blockchain | Aevum Testnet |
+| Settlement asset | tUSD8 |
+| Smart contracts | Solidity 0.8.24 |
+| Contract development | Foundry |
+| Contract libraries | OpenZeppelin |
+| Blockchain client | viem |
+| Payment authorization | EIP-712 |
+| Merchant backend | TypeScript, Node.js, Hono |
+| Input validation | Zod |
+| Persistence | SQLite |
+| Package management | pnpm |
+| Planned AI integration | OpenAI SDK |
+| Planned frontend | Next.js and React |
+
+## Repository Structure
+
+```text
+contracts/
+  src/                     Vault contract
+  test/                    Contract and fork tests
+
+packages/
+  settlelayer-offchain/    Typed signing helpers and ABI
+  settlelayer-merchant/    Merchant API, ledger and settlement
+
+evidence/                  Deployment and live payment evidence
+scripts/                   Evidence verification
+tools/                     ABI generation
+docs/                      Specifications and documentation
+```
+
+## Evidence Boundaries
+
+The recorded workflow used project-controlled testnet accounts.
+It demonstrates actual testnet execution, not independent customer
+adoption or production financial activity.
+
+The six-request workflow was executed using a deterministic
+test runner, not autonomous LLM-driven task selection.
+
+The merchant payment workflow is implemented. Autonomous AI
+execution, frontend integration, comparative gas benchmarking,
+and final public deployment remain subsequent milestones.

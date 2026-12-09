@@ -1,0 +1,25 @@
+Frozen source and generated ABI verification
+SettleLayerVault source SHA-256: E7144DA115C26DF056B03B59CE145E1710F5E2829717884E587497F2214F00E4
+Pre-scaffold Task 1 source SHA-256: E7144DA115C26DF056B03B59CE145E1710F5E2829717884E587497F2214F00E4
+Task 1 specification SHA-256: 92C8F315E0AD7A54F4AD8B3F815EC290FCDDB25D0F6A1F4D1B073D3F67E65209
+Pre-scaffold specification SHA-256: 92C8F315E0AD7A54F4AD8B3F815EC290FCDDB25D0F6A1F4D1B073D3F67E65209
+Task 1 amendment SHA-256: 79F563FC53D4D7D24AE641F65A4E73958519E1265E1D5FEFCC47A2C4D719124B
+Pre-scaffold amendment SHA-256: 79F563FC53D4D7D24AE641F65A4E73958519E1265E1D5FEFCC47A2C4D719124B
+Foundry artifact SHA-256: D76F9EBBB1CDDEF1FB586E9E952A5CB4292FBA38418C500E14C817558C7E5ED0
+Generated ABI source path: contracts/out/SettleLayerVault.sol/SettleLayerVault.json
+Generated ABI entry count: 65
+Generated ABI exact JSON match: true
+
+Workspace git status:
+## feature/settlelayer-vault
+ M pnpm-lock.yaml
+?? contracts/src/SettleLayerVault.sol
+?? contracts/test/SettleLayerVault.invariant.t.sol
+?? contracts/test/SettleLayerVault.t.sol
+?? contracts/test/evidence/
+?? contracts/test/fork/SettleLayerVaultFork.t.sol
+?? contracts/test/mocks/
+?? docs/
+?? packages/settlelayer-offchain/
+?? tools/generate-settlelayer-abi.mjs
+Generated ABI embeds source SHA-256: e7144da115c26df056b03b59ce145e1710f5e2829717884e587497f2214f00e4

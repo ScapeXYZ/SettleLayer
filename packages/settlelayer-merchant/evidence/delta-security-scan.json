@@ -1,0 +1,24 @@
+{
+  "scanner": "Gitleaks",
+  "scope": "Fresh temporary directory populated only from the explicit changed-file allowlist; workspace root and root .env excluded.",
+  "redaction": "100 percent; no matched value was emitted or retained.",
+  "priorIncident": "A previous accidental workspace scan included the root .env. That incident remains disclosed; the root .env was not accessed during this scan.",
+  "exceptionsApplied": [],
+  "findings": [
+    {
+      "ruleId": "generic-api-key",
+      "file": "packages/settlelayer-merchant/LIVE-RUN.md",
+      "startLine": 17,
+      "fingerprint": "C:/Users/USER/AppData/Local/Temp/settlelayer-gitleaks-final-0e533dbeae194729af1cda3b07c04e43/packages/settlelayer-merchant/LIVE-RUN.md:generic-api-key:17",
+      "verifiedExactPublicTusd8Address": true
+    },
+    {
+      "ruleId": "generic-api-key",
+      "file": "packages/settlelayer-merchant/test/merchant.test.ts",
+      "startLine": 21,
+      "fingerprint": "C:/Users/USER/AppData/Local/Temp/settlelayer-gitleaks-final-0e533dbeae194729af1cda3b07c04e43/packages/settlelayer-merchant/test/merchant.test.ts:generic-api-key:21",
+      "verifiedExactPublicTusd8Address": true
+    }
+  ],
+  "result": "Two findings, both independently confirmed from their corresponding curated source lines as the public tUSD8 contract address. No exception was added."
+}

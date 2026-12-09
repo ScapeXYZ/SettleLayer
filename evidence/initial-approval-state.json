@@ -1,0 +1,21 @@
+﻿{
+    "transactionHash":  "0x599873fc59951ba3f5a6f289ea90a762ebc899b079bb25df24b5f41410806f88",
+    "before":  {
+                   "block":  5223270,
+                   "ownerWallet":  "1000000",
+                   "agentWallet":  "0",
+                   "merchantWallet":  "0",
+                   "vaultBalance":  "0",
+                   "ownerFree":  "0",
+                   "ownerAllowance":  "0"
+               },
+    "after":  {
+                  "block":  5223271,
+                  "ownerWallet":  "1000000",
+                  "agentWallet":  "0",
+                  "merchantWallet":  "0",
+                  "vaultBalance":  "0",
+                  "ownerFree":  "0",
+                  "ownerAllowance":  "100000"
+              }
+}

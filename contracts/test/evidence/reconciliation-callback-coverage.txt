@@ -1,0 +1,21 @@
+Callback coverage in SettleLayerVaultTest
+
+ReentrantToken records callbackSucceeded and the exact first four bytes of callback revert data in callbackRevertSelector. Each callback attempt below asserts callbackSucceeded=false and the specified selector. Outer-operation accounting assertions follow each attempt.
+
+1. test_reentrantCallbacksBlockedForDepositAndOpenSession
+   - transferFrom callback during outer deposit(10): nested deposit(1) -> ReentrancyGuardReentrantCall() selector 0x3ee5aeb5.
+   - transferFrom callback during outer deposit(1): nested openSession(...) -> NotAgent() selector 0x0d9ab13f. openSession itself makes no token transfer and has no nonReentrant modifier; the callback caller is the token, which is not the delegated agent in this fixture. This case demonstrates exact authorization rejection, not a reentrancy-guard rejection.
+   - Assertions: owner free balance 10 then 11; vault token balance 10 then 11; mandate used remains zero.
+
+2. test_reentrantCallbacksBlockedForWithdrawalAndReleaseUnused
+   - transfer callback during outer withdraw(1): nested withdraw(1) -> ReentrancyGuardReentrantCall() selector 0x3ee5aeb5.
+   - After advancing to strictly past claimDeadline, transfer callback during outer withdraw(1): nested releaseUnused(sessionId) -> ReentrancyGuardReentrantCall() selector 0x3ee5aeb5.
+   - Assertions: owner free balances 4 then 3; owner wallet balance 91; vault token balances 9 then 8; session stays Open and mandate used stays 5 after blocked release.
+
+3. test_reentrantCallbacksBlockedForPartialAndClosingRedemption
+   - transfer callback during outer redeem(cumulative=1, close=false): nested redeem(cumulative=2, close=false) -> ReentrancyGuardReentrantCall() selector 0x3ee5aeb5.
+   - transfer callback during outer redeem(cumulative=2, close=true): nested redeem(cumulative=3, close=true) -> ReentrancyGuardReentrantCall() selector 0x3ee5aeb5.
+   - Assertions after partial: merchant payment 1; redeemed 1; session Open; owner free 5; mandate used 5; vault balance 9.
+   - Assertions after closing: total merchant payment 2 (only incremental 1 on second call); redeemed 2; session Closed; owner free 8 after unused release; mandate used 2; vault balance 8.
+
+All outer callback-triggering operations complete successfully. Only the nested callback calls reject. The callback test command passed all three tests; the complete final non-fork suite also passed.

@@ -1,0 +1,1 @@
+seed=424242; runs=256; depth=100; fail_on_revert=true

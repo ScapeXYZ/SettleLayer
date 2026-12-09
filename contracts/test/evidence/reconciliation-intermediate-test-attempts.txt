@@ -1,0 +1,12 @@
+Intermediate test-harness attempts during callback coverage expansion
+
+These were test authoring/compilation failures, not vault defects. They were corrected and the final targeted callback tests and full non-fork suite passed.
+
+- Initial callback test compile: enum values had no assertEq overload; changed assertions to enum equality.
+- Next callback test compile: stack too deep in the monolithic test; split coverage into three focused test functions using a fixture struct.
+- First targeted execution after splitting: callback selector recorder used an incorrect storage write and the outer redeem signature was computed after vm.prank; fixed the selector storage assignment and precomputed signatures before prank.
+- Next targeted execution: nested openSession produced NotAgent(), not ReentrancyGuardReentrantCall(), because openSession is not guarded and the callback token is not the mandate agent. Updated the test to assert NotAgent() and verify the mandate/session accounting stayed unchanged.
+- Final targeted command `forge test --match-test 'test_reentrantCallbacksBlockedFor' -vv`: exit code 0; all three callback tests passed.
+- Final full non-fork suite: exit code 0; 35 passed, 0 failed, 0 skipped.
+
+No contracts/src file was changed at any stage. Final vault and specification hashes match their prechange values.

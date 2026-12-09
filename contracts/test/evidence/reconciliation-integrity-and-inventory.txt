@@ -1,0 +1,32 @@
+Final integrity reconciliation
+Branch: feature/settlelayer-vault
+Vault source SHA-256: 
+E7144DA115C26DF056B03B59CE145E1710F5E2829717884E587497F2214F00E4
+Vault source prechange SHA-256: E7144DA115C26DF056B03B59CE145E1710F5E2829717884E587497F2214F00E4
+Specification SHA-256: 
+92C8F315E0AD7A54F4AD8B3F815EC290FCDDB25D0F6A1F4D1B073D3F67E65209
+Specification prechange SHA-256: 92C8F315E0AD7A54F4AD8B3F815EC290FCDDB25D0F6A1F4D1B073D3F67E65209
+Amendment SHA-256: 
+79F563FC53D4D7D24AE641F65A4E73958519E1265E1D5FEFCC47A2C4D719124B
+Amendment prechange SHA-256: 79F563FC53D4D7D24AE641F65A4E73958519E1265E1D5FEFCC47A2C4D719124B
+
+Final git status:
+## feature/settlelayer-vault
+?? contracts/src/SettleLayerVault.sol
+?? contracts/test/SettleLayerVault.invariant.t.sol
+?? contracts/test/SettleLayerVault.t.sol
+?? contracts/test/evidence/
+?? contracts/test/fork/SettleLayerVaultFork.t.sol
+?? contracts/test/mocks/
+?? docs/
+
+Evidence package inventory:
+contracts/src/SettleLayerVault.sol
+contracts/test/SettleLayerVault.t.sol
+contracts/test/SettleLayerVault.invariant.t.sol
+contracts/test/mocks/ReentrantToken.sol
+contracts/test/fork/SettleLayerVaultFork.t.sol
+contracts/test/evidence/**
+docs/specifications/task-1-vault.md
+docs/specifications/task-1-amendment.md
+contracts/foundry.toml

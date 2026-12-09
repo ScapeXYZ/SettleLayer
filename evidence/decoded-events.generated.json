@@ -1,0 +1,171 @@
+{
+  "provenance": {
+    "source": "evidence/receipts.json transaction hashes fetched directly from Aevum RPC",
+    "vaultAbi": "contracts/out/SettleLayerVault.sol/SettleLayerVault.json",
+    "tokenEventAbi": "ERC-20 Transfer and Approval event signatures",
+    "generatedAt": "2026-12-09T11:31:27.118Z"
+  },
+  "transactions": [
+    {
+      "step": "deployment",
+      "transactionHash": "0xc9cca4a1884a3515514a2ca8e32cf9282dabcf6502500a70d8507967a70336d8",
+      "status": "success",
+      "blockNumber": "5222653",
+      "gasUsed": "2434954",
+      "effectiveGasPrice": "1000000000",
+      "feeWei": "2434954000000000",
+      "events": []
+    },
+    {
+      "step": "initialApproval",
+      "transactionHash": "0x599873fc59951ba3f5a6f289ea90a762ebc899b079bb25df24b5f41410806f88",
+      "status": "success",
+      "blockNumber": "5223271",
+      "gasUsed": "55580",
+      "effectiveGasPrice": "1000000000",
+      "feeWei": "55580000000000",
+      "events": [
+        {
+          "event": "Approval",
+          "owner": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+          "spender": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "value": "100000"
+        }
+      ]
+    },
+    {
+      "step": "repeatedApproval",
+      "transactionHash": "0x8fa0ed0f87994290fd3cdb7e7c5c1356bd2d9c46e49b033b54de35e2570caba7",
+      "status": "success",
+      "blockNumber": "5223974",
+      "gasUsed": "35680",
+      "effectiveGasPrice": "1000000000",
+      "feeWei": "35680000000000",
+      "events": [
+        {
+          "event": "Approval",
+          "owner": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+          "spender": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "value": "100000"
+        }
+      ]
+    },
+    {
+      "step": "deposit",
+      "transactionHash": "0xaac7c0600786e1c52ddc3c35e9d59fa9bd094654c974bed24e7efe3ea99a75c5",
+      "status": "success",
+      "blockNumber": "5224000",
+      "gasUsed": "96254",
+      "effectiveGasPrice": "1000000000",
+      "feeWei": "96254000000000",
+      "events": [
+        {
+          "event": "Transfer",
+          "from": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+          "to": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "value": "100000"
+        },
+        {
+          "event": "Deposited",
+          "owner": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+          "amount": "100000"
+        }
+      ]
+    },
+    {
+      "step": "mandate",
+      "transactionHash": "0x1d2c010f459d0374fba8b96a8b814bea8811001513b5a6f35f2fa5163e58f753",
+      "status": "success",
+      "blockNumber": "5224155",
+      "gasUsed": "161671",
+      "effectiveGasPrice": "1000000000",
+      "feeWei": "161671000000000",
+      "events": [
+        {
+          "event": "MandateCreated",
+          "mandateId": "0x1e5cd69fc8190c1e97c663b2c0963a782877e33a8b281aad646d09391084d56f",
+          "owner": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+          "agent": "0xb5Ce19347EB9B51FB8f5CBbED15e7E7Cc9ff27BB",
+          "merchant": "0x6F028ad68C888845B06f70033d7797a186811F77",
+          "limit": "50000",
+          "perSessionCap": "30000",
+          "expiresAt": "1796764768"
+        }
+      ]
+    },
+    {
+      "step": "session",
+      "transactionHash": "0xb712cfb01738cccea57241161ac37328ac850a19fa17578ccfb31a9fdd9a142e",
+      "status": "success",
+      "blockNumber": "5224306",
+      "gasUsed": "204284",
+      "effectiveGasPrice": "1000000000",
+      "feeWei": "204284000000000",
+      "events": [
+        {
+          "event": "SessionOpened",
+          "sessionId": "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9",
+          "mandateId": "0x1e5cd69fc8190c1e97c663b2c0963a782877e33a8b281aad646d09391084d56f",
+          "owner": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+          "agent": "0xb5Ce19347EB9B51FB8f5CBbED15e7E7Cc9ff27BB",
+          "merchant": "0x6F028ad68C888845B06f70033d7797a186811F77",
+          "maxAmount": "20000",
+          "serviceEnd": "1796763121",
+          "claimDeadline": "1796764021"
+        }
+      ]
+    },
+    {
+      "step": "redemption",
+      "transactionHash": "0x16fef4cc72b59c320839b5a5b847df14d7836d4cb069cfa085369074699bad2e",
+      "status": "success",
+      "blockNumber": "5224782",
+      "gasUsed": "109132",
+      "effectiveGasPrice": "1000000000",
+      "feeWei": "109132000000000",
+      "events": [
+        {
+          "event": "Transfer",
+          "from": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "to": "0x6F028ad68C888845B06f70033d7797a186811F77",
+          "value": "12000"
+        },
+        {
+          "event": "Redeemed",
+          "sessionId": "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9",
+          "merchant": "0x6F028ad68C888845B06f70033d7797a186811F77",
+          "cumulativeAmount": "12000",
+          "payment": "12000"
+        },
+        {
+          "event": "SessionClosed",
+          "sessionId": "0xfabf8007800ad1ebe4f451f5fe259682fff4834228277bdde9291e1990b36ba9",
+          "reason": 1,
+          "unusedReturned": "8000"
+        }
+      ]
+    },
+    {
+      "step": "withdrawal",
+      "transactionHash": "0x48e284399036cb1c3aac3215c6de46c2127d89efe838c085accf38a8d01e80bc",
+      "status": "success",
+      "blockNumber": "5224939",
+      "gasUsed": "47997",
+      "effectiveGasPrice": "1000000000",
+      "feeWei": "47997000000000",
+      "events": [
+        {
+          "event": "Transfer",
+          "from": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+          "to": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+          "value": "88000"
+        },
+        {
+          "event": "Withdrawn",
+          "owner": "0xfb156464412d4FB0b87802c9cfDb5833dd7C648d",
+          "amount": "88000"
+        }
+      ]
+    }
+  ]
+}

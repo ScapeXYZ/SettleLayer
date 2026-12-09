@@ -1,0 +1,10 @@
+Final verification command exit codes
+forge build: 0
+forge fmt --check (all changed/new Solidity test files): 0
+forge test --no-match-path 'test/fork/*' -vv: 0
+forge test --no-match-path 'test/fork/*' --gas-report: 0
+fixed invariant (seed 424242, runs 256, depth 100, fail_on_revert=true): 0
+random-seed invariant (seed 330808598, runs 256, depth 100, fail_on_revert=true): 0
+fork suite (forge test --match-path 'test/fork/*' --fork-url https://rpc-test.qday.info -vv): 0
+git diff --check: 0
+No catch blocks found under contracts/test (rg exit 1 because no matches)

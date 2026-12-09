@@ -1,0 +1,7 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/fork/SettleLayerMerchantFork.t.sol:SettleLayerMerchantForkTest
+[PASS] test_publishedVaultCheckpointThenEqualCloseRejectedThenHigherCloseSucceeds() (gas: 598575)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.89s (24.32ms CPU time)
+
+Ran 1 test suite in 3.77s (2.89s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

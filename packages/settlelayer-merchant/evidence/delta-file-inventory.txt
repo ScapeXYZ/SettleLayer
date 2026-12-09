@@ -1,0 +1,25 @@
+SettleLayer merchant final acceptance delta
+
+Corrected implementation and tests:
+packages/settlelayer-merchant/src/intelligence.ts
+packages/settlelayer-merchant/src/chain.ts
+packages/settlelayer-merchant/src/evidence-verifier.ts
+packages/settlelayer-merchant/scripts/live-run.ts
+packages/settlelayer-merchant/test/merchant.test.ts
+packages/settlelayer-merchant/API.md
+packages/settlelayer-merchant/LIVE-RUN.md
+packages/settlelayer-merchant/README.md
+packages/settlelayer-merchant/package.json
+packages/settlelayer-merchant/tsconfig.json
+scripts/verify-evidence.ts
+
+New review evidence:
+packages/settlelayer-merchant/evidence/delta-security-scan.json
+packages/settlelayer-merchant/evidence/delta-typecheck.log
+packages/settlelayer-merchant/evidence/delta-merchant-test.log
+packages/settlelayer-merchant/evidence/delta-offchain-test.log
+packages/settlelayer-merchant/evidence/delta-task2-evidence-verification.log
+packages/settlelayer-merchant/evidence/delta-frozen-source-sha256.txt
+packages/settlelayer-merchant/evidence/delta-file-inventory.txt
+
+No live run was executed. The local-fork HTTP integration test was skipped because SETTLELAYER_LOCAL_FORK_TEST was not enabled. No Gitleaks exception was applied. A prior accidental scan including root .env remains disclosed in delta-security-scan.json; root .env was not accessed during this task.
