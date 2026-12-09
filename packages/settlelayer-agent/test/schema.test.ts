@@ -56,6 +56,30 @@ test("retry references original request ID without a second accepted obligation"
   assert.equal(RunArtifactSchema.safeParse(artifact).success, false);
 });
 
+test("permits a failed retry with no accepted evidence and enforces completed paid-call ordering", () => {
+  const artifact = clone(fixture);
+  const registration = artifact.events.findIndex((e: Record<string, unknown>) => e.type === "session_registered");
+  const request = { ...artifact.events[0], eventId: "failed-request", sequence: 0, timestamp: artifact.events[registration].timestamp, type: "tool_requested", toolCallId: "failed-call", request: { toolName: "address_summary", arguments: { address: artifact.metadata.targetAddress } } };
+  const retry = { ...artifact.events[0], eventId: "failed-retry", sequence: 0, timestamp: artifact.events[registration].timestamp, type: "tool_retry", toolCallId: "failed-call", requestId: "failed-req-id", retryOfRequestId: "failed-req-id", reason: "temporary transport failure" };
+  artifact.events.splice(registration, 0, request, retry); reindex(artifact);
+  assert.equal(RunArtifactSchema.safeParse(artifact).success, true);
+  const beforeRegistration = clone(fixture);
+  const requestIndex = beforeRegistration.events.findIndex((e: Record<string, unknown>) => e.type === "tool_requested");
+  const completionIndex = beforeRegistration.events.findIndex((e: Record<string, unknown>) => e.type === "tool_completed");
+  const pair = [beforeRegistration.events.splice(requestIndex, 1)[0], beforeRegistration.events.splice(completionIndex - 1, 1)[0]];
+  const registrationIndex = beforeRegistration.events.findIndex((e: Record<string, unknown>) => e.type === "session_registered");
+  beforeRegistration.events.splice(registrationIndex, 0, ...pair); reindex(beforeRegistration);
+  assert.equal(RunArtifactSchema.safeParse(beforeRegistration).success, false);
+});
+
+test("requires the exact Unix close expiry and exact terminal/top-level report agreement", () => {
+  const noIntegerExpiry = clone(fixture); delete noIntegerExpiry.closeAuthorization.expiresAtUnix;
+  delete noIntegerExpiry.events.find((e: Record<string, unknown>) => e.type === "close_requested").closeAuthorization.expiresAtUnix;
+  assert.equal(RunArtifactSchema.safeParse(noIntegerExpiry).success, false);
+  const mismatch = clone(fixture); mismatch.events.find((e: Record<string, unknown>) => e.type === "run_completed").report.summary = "changed";
+  assert.equal(RunArtifactSchema.safeParse(mismatch).success, false);
+});
+
 test("requires a registered session, three paid calls, validated report, signed close and confirmed settlement", () => {
   assert.equal(RunArtifactSchema.safeParse(fixture).success, true);
   const noSettlement = clone(fixture);
@@ -117,7 +141,8 @@ test("validates citations with own properties, arrays and structural JSON equali
     { evidenceId: "ev-1", field: "tusd8", value: { balanceDisplay: "0.012", balanceBaseUnits: "12000", address: "0x5555555555555555555555555555555555555555", decimals: 6, inboundBaseUnitsInRange: "500", outboundBaseUnitsInRange: "200", transferCountInRange: "3" } },
   ] };
   const reportValidation = artifact.events.find((e: Record<string, unknown>) => e.type === "report_validation");
-  reportValidation.accepted.push(finding); artifact.report.findings.push(finding);
+  const terminal = artifact.events.find((e: Record<string, unknown>) => e.type === "run_completed");
+  reportValidation.accepted.push(finding); artifact.report.findings.push(finding); terminal.report.findings.push(finding);
   assert.equal(RunArtifactSchema.safeParse(artifact).success, true);
   finding.citations[0].field = "result.__proto__.address";
   assert.equal(RunArtifactSchema.safeParse(artifact).success, false);
@@ -128,6 +153,7 @@ test("retains malformed rejected findings as bounded sanitized JSON with reasons
   const validation = artifact.events.find((e: Record<string, unknown>) => e.type === "report_validation");
   validation.rejected.push({ finding: { title: "Malformed citation", citations: [{ evidenceId: "missing", field: "constructor.prototype", value: null }] }, rejectionReasons: ["malformed_citation", "unknown_evidence"] });
   artifact.report.rejectedFindings.push(clone(validation.rejected[0]));
+  artifact.events.find((e: Record<string, unknown>) => e.type === "run_completed").report.rejectedFindings.push(clone(validation.rejected[0]));
   assert.equal(RunArtifactSchema.safeParse(artifact).success, true);
   validation.rejected[0].finding.providerText = "Bearer " + "a".repeat(40);
   assert.equal(RunArtifactSchema.safeParse(artifact).success, false);

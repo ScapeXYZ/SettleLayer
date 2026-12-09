@@ -91,6 +91,37 @@ const RejectionReasonSchema = z.enum(["missing_citation", "unknown_evidence", "u
 export const RejectedFindingSchema = z.object({ finding: JsonValueSchema, rejectionReasons: z.array(RejectionReasonSchema).min(1).max(8) }).strict().refine((v) => jsonDepthOkay(v.finding), "rejected finding exceeds limits or contains forbidden keys");
 export const ReportSchema = z.object({ summary: boundedText(8000), findings: z.array(FindingSchema).max(100), rejectedFindings: z.array(RejectedFindingSchema).max(100) }).strict();
 
+export interface ReportValidationResult { accepted: z.infer<typeof FindingSchema>[]; rejected: z.infer<typeof RejectedFindingSchema>[] }
+export function validateReportAgainstEvidence(input: unknown, evidence: readonly z.infer<typeof EvidenceRecordSchema>[]): ReportValidationResult {
+  const parsed = ReportSchema.safeParse(input);
+  if (!parsed.success) return { accepted: [], rejected: [{ finding: "[malformed report omitted]", rejectionReasons: ["malformed_citation"] }] };
+  const accepted: z.infer<typeof FindingSchema>[] = [];
+  const rejected = [...parsed.data.rejectedFindings];
+  for (const candidate of parsed.data.findings as unknown[]) {
+    const finding = FindingSchema.safeParse(candidate);
+    if (!finding.success) {
+      rejected.push({ finding: "[malformed finding omitted]", rejectionReasons: ["malformed_citation"] });
+      continue;
+    }
+    let reason: z.infer<typeof RejectionReasonSchema> | undefined;
+    for (const citation of finding.data.citations) {
+      const record = evidence.find((item) => item.evidenceId === citation.evidenceId);
+      if (!record) { reason = "unknown_evidence"; break; }
+      let value: unknown = record.result;
+      for (const segment of citation.field.split(".")) {
+        if (["__proto__", "prototype", "constructor"].includes(segment)) { reason = "unknown_field"; value = undefined; break; }
+        if (value === null || typeof value !== "object" || !Object.prototype.hasOwnProperty.call(value, segment)) { reason = "unknown_field"; value = undefined; break; }
+        value = (value as Record<string, unknown>)[segment];
+      }
+      if (reason) break;
+      if (!structuralEqual(value, citation.value)) { reason = "value_mismatch"; break; }
+    }
+    if (reason) rejected.push({ finding: finding.data, rejectionReasons: [reason] });
+    else accepted.push(finding.data);
+  }
+  return { accepted, rejected: rejected.slice(0, 100) };
+}
+
 const EventBase = { eventId: id, sequence: positiveSafeInt, timestamp: isoDate, runId: id, attemptId: safeAttemptId };
 const event = <T extends string, S extends z.ZodRawShape>(type: T, payload: S) => z.object({ ...EventBase, type: z.literal(type), ...payload }).strict();
 const ReceiptSchema = z.object({ transactionHash: bytes32, status: z.literal("confirmed"), kind: z.enum(["checkpoint", "redemption", "release"]),
@@ -98,18 +129,23 @@ const ReceiptSchema = z.object({ transactionHash: bytes32, status: z.literal("co
   releasedCollateral: decimal, confirmedAt: isoDate }).strict();
 export const RunEventSchema = z.discriminatedUnion("type", [
   event("run_started", {}),
-  event("session_opened", { sessionId: bytes32, reservation: decimal, acceptedOffchain: z.literal(false), settlementConfirmed: z.literal(false) }),
+  event("session_opened", { sessionId: bytes32, reservation: decimal, transactionHash: bytes32.optional(), blockNumber: decimal.optional(), acceptedOffchain: z.literal(false), settlementConfirmed: z.literal(false) }),
   event("session_registered", { sessionId: bytes32, registeredAtBlock: decimal, acceptedOffchain: z.literal(false), settlementConfirmed: z.literal(false) }),
   event("model_response", { responseId: id, outputText: safeText(32000), tokenUsage: z.object({ input: decimal, output: decimal, total: decimal }).strict() }),
   event("tool_requested", { toolCallId: id, request: ValidatedArgumentsSchema }),
-  event("tool_rejected", { toolCallId: id, requestedToolName: safeText(100), rejectionCode: z.enum(["unknown_tool", "malformed_arguments", "target_mismatch", "budget_exceeded"]), reason: boundedText(500) }),
+  event("tool_rejected", { toolCallId: id, requestedToolName: safeText(100), rejectionCode: z.enum(["unknown_tool", "malformed_arguments", "target_mismatch", "budget_exceeded", "merchant_rejected", "transport_ambiguous"]), reason: boundedText(500) }),
   event("tool_retry", { toolCallId: id, requestId: id, retryOfRequestId: id, reason: boundedText(300) }),
+  event("payment_pending", { toolCallId: id, toolName: z.enum(["address_summary", "token_flows", "contract_check"]), requestId: id,
+    arguments: ValidatedArgumentsSchema, price: decimal, cumulativeAmount: decimal, voucherSignature: signature, createdAt: isoDate }),
   event("tool_completed", { toolCallId: id, toolName: ToolNameSchema, requestId: id, result: z.union([ServiceResultSchema, BudgetSnapshotSchema]),
     paid: z.boolean(), acceptedOffchain: z.boolean(), settlementConfirmed: z.literal(false), evidenceId: id.nullable(),
     arguments: ValidatedArgumentsSchema, observedBlock: decimal.nullable(), price: decimal, cumulativeAmount: decimal.nullable(), voucherSignature: signature.nullable() }),
+  event("paid_result_rejected", { toolCallId: id, toolName: z.enum(["address_summary", "token_flows", "contract_check"]), requestId: id,
+    arguments: ValidatedArgumentsSchema, price: decimal, cumulativeAmount: decimal, voucherSignature: signature,
+    responseDigest: bytes32, rejectionReason: boundedText(500), acceptedOffchain: z.literal(true), settlementConfirmed: z.literal(false) }),
   event("budget_updated", { accounting: z.object({ reservation: decimal, acceptedSpend: decimal, remainingRunBudget: decimal, redeemedAmount: decimal, releasedCollateral: decimal }).strict() }),
   event("report_validation", { accepted: z.array(FindingSchema).max(100), rejected: z.array(RejectedFindingSchema).max(100) }),
-  event("close_requested", { closeAuthorization: z.object({ requestId: bytes32, finalCumulativeAmount: decimal, expiresAt: isoDate, signature }).strict(), acceptedOffchain: z.literal(false), settlementConfirmed: z.literal(false) }),
+  event("close_requested", { closeAuthorization: z.object({ requestId: bytes32, finalCumulativeAmount: decimal, expiresAt: isoDate, expiresAtUnix: positiveSafeInt.optional(), signature }).strict(), acceptedOffchain: z.literal(false), settlementConfirmed: z.literal(false) }),
   event("close_accepted", { requestId: bytes32, acceptedAt: isoDate, acceptedOffchain: z.literal(true), settlementConfirmed: z.literal(false) }),
   event("settlement_pending", { intentId: id, kind: z.enum(["checkpoint", "redemption", "release"]), cumulativeRedeemedAmount: decimal, transactionHash: bytes32.nullable(), acceptedOffchain: z.literal(true), settlementConfirmed: z.literal(false) }),
   event("settlement_confirmed", { receipt: ReceiptSchema, acceptedOffchain: z.literal(true), settlementConfirmed: z.literal(true) }),
@@ -122,13 +158,16 @@ export type RunEvent = z.infer<typeof RunEventSchema>;
 export const EvidenceRecordSchema = z.object({ evidenceId: id, toolName: z.enum(["address_summary", "token_flows", "contract_check"]),
   requestId: id, arguments: ValidatedArgumentsSchema, observedBlock: decimal, price: decimal, cumulativeAmount: decimal,
   voucherSignature: signature, result: ServiceResultSchema }).strict();
+export const FinancialObligationSchema = z.object({ toolName: z.enum(["address_summary", "token_flows", "contract_check"]), requestId: id,
+  arguments: ValidatedArgumentsSchema, price: decimal, cumulativeAmount: decimal, voucherSignature: signature,
+  responseDigest: bytes32, rejectionReason: boundedText(500) }).strict();
 export const BudgetAccountingSchema = z.object({ reservation: decimal, acceptedSpend: decimal, remainingRunBudget: decimal, redeemedAmount: decimal, releasedCollateral: decimal }).strict();
 export const TranscriptSchema = z.array(z.object({ role: z.enum(["system", "user", "assistant", "tool"]), content: safeText(8000) }).strict()).max(200);
-const LifecycleStatusSchema = z.enum(["pre_session_failure", "session_opened_unregistered", "session_registered", "interrupted", "failed", "pending_settlement", "completed"]);
+const LifecycleStatusSchema = z.enum(["pre_session_failure", "session_opened_unregistered", "session_registered", "payment_reconciliation", "interrupted", "failed", "pending_settlement", "completed"]);
 export const RunArtifactSchema = z.object({
   metadata: RunMetadataSchema, lifecycleStatus: LifecycleStatusSchema, session: SessionMetadataSchema.nullable(),
-  events: z.array(RunEventSchema).min(1).max(2000), evidence: z.array(EvidenceRecordSchema).max(300), budget: BudgetAccountingSchema,
-  closeAuthorization: z.object({ requestId: bytes32, finalCumulativeAmount: decimal, expiresAt: isoDate, signature }).strict().nullable(),
+  events: z.array(RunEventSchema).min(1).max(2000), evidence: z.array(EvidenceRecordSchema).max(300), financialObligations: z.array(FinancialObligationSchema).max(100), budget: BudgetAccountingSchema,
+  closeAuthorization: z.object({ requestId: bytes32, finalCumulativeAmount: decimal, expiresAt: isoDate, expiresAtUnix: positiveSafeInt.optional(), signature }).strict().nullable(),
   settlementReceipts: z.array(ReceiptSchema).max(100), report: ReportSchema.nullable(), transcript: TranscriptSchema,
   tokenUsage: z.object({ input: decimal, output: decimal, total: decimal }).strict(),
 }).strict().superRefine((a, ctx) => {
@@ -157,8 +196,9 @@ export const RunArtifactSchema = z.object({
     if (registeredAt >= 0 && registeredAt <= openedAt) issue(["events", registeredAt], "session registration must follow session opening");
     if (registeredAt >= 0 && ev[registeredAt]?.type === "session_registered" && ev[registeredAt].sessionId !== a.session.sessionId) issue(["events", registeredAt], "registered session ID must match session metadata");
     if (a.lifecycleStatus === "session_opened_unregistered" && (openedAt < 0 || registeredAt >= 0)) issue(["lifecycleStatus"], "opened-unregistered state requires open and no registration");
-    if (["session_registered", "pending_settlement", "completed"].includes(a.lifecycleStatus) && registeredAt < 0) issue(["lifecycleStatus"], "this lifecycle state requires registered session");
+    if (["session_registered", "payment_reconciliation", "pending_settlement", "completed"].includes(a.lifecycleStatus) && registeredAt < 0) issue(["lifecycleStatus"], "this lifecycle state requires registered session");
     if (a.lifecycleStatus === "pending_settlement" && !ev.some((e) => e.type === "settlement_pending")) issue(["lifecycleStatus"], "pending settlement state requires a pending settlement event");
+    if (a.lifecycleStatus === "payment_reconciliation" && !ev.some((e) => e.type === "payment_pending")) issue(["lifecycleStatus"], "ambiguous payment state requires a persisted payment_pending event");
     if (b.reservation !== a.session.reservation) issue(["budget", "reservation"], "budget reservation must equal session reservation");
     if (BigInt(a.session.runBudget) > BigInt(a.session.reservation)) issue(["session", "runBudget"], "runBudget exceeds reservation");
     const spendLimit = RunSpendLimitSchema.safeParse({ acceptedSpend: b.acceptedSpend, runBudget: a.session.runBudget });
@@ -173,6 +213,7 @@ export const RunArtifactSchema = z.object({
   if (JSON.stringify(a).length > 2_000_000) issue([], "artifact exceeds 2 MiB serialized payload limit");
 
   const paidEvents = ev.filter((e): e is Extract<RunEvent, { type: "tool_completed" }> => e.type === "tool_completed" && e.paid);
+  const rejectedPaid = ev.filter((e): e is Extract<RunEvent, { type: "paid_result_rejected" }> => e.type === "paid_result_rejected");
   for (const [i, e] of ev.entries()) if (e.type === "tool_completed") {
     const isBudget = e.toolName === "get_budget";
     if (isBudget && (e.paid || e.acceptedOffchain || e.evidenceId !== null || e.price !== "0" || e.cumulativeAmount !== null || e.voucherSignature !== null || e.observedBlock !== null || !BudgetSnapshotSchema.safeParse(e.result).success)) issue(["events", i], "get_budget is read-only and cannot carry paid evidence or voucher fields");
@@ -181,12 +222,19 @@ export const RunArtifactSchema = z.object({
     const requested = ev.slice(0, i).some((prior) => prior.type === "tool_requested" && prior.toolCallId === e.toolCallId && structuralEqual(prior.request, e.arguments));
     if (!requested) issue(["events", i], "completed tool call must follow a matching validated request event");
   }
+  const paymentPendingEvents = ev.filter((e) => e.type === "payment_pending");
+  if (paymentPendingEvents.length > 1) issue(["events"], "only one ambiguous payment may be pending at a time");
+  for (const [i, e] of ev.entries()) if (e.type === "payment_pending") {
+    const alreadyAccounted = a.evidence.some((item) => item.requestId === e.requestId && item.cumulativeAmount === e.cumulativeAmount) ||
+      a.financialObligations.some((item) => item.requestId === e.requestId && item.cumulativeAmount === e.cumulativeAmount);
+    if (e.arguments.toolName !== e.toolName || (!alreadyAccounted && BigInt(e.cumulativeAmount) !== BigInt(b.acceptedSpend) + BigInt(e.price))) issue(["events", i], "pending payment must match its tool and next unaccepted amount, or a reconciled obligation");
+  }
   const paidEvidence = a.evidence;
   const evidenceIds = paidEvidence.map((x) => x.evidenceId);
   const requestIds = paidEvidence.map((x) => x.requestId);
   if (new Set(evidenceIds).size !== evidenceIds.length) issue(["evidence"], "evidence IDs must be unique");
   if (new Set(requestIds).size !== requestIds.length) issue(["evidence"], "accepted request IDs must be unique");
-  const seenEvidence = new Set<string>(); let cumulative = 0n; let acceptedPrices = 0n;
+  const seenEvidence = new Set<string>(); let acceptedPrices = 0n;
   for (let i = 0; i < paidEvents.length; i++) {
     const pe = paidEvents[i]!; const record = paidEvidence.find((x) => x.evidenceId === pe.evidenceId && x.requestId === pe.requestId);
     if (!record) { issue(["events"], "each accepted paid tool event must bind exactly one evidence record"); continue; }
@@ -194,8 +242,7 @@ export const RunArtifactSchema = z.object({
     seenEvidence.add(record.evidenceId);
     const priceByTool = { address_summary: 2000n, token_flows: 5000n, contract_check: 3000n } as const;
     if (!(record.toolName in priceByTool) || BigInt(record.price) !== priceByTool[record.toolName] || BigInt(pe.price) !== BigInt(record.price)) issue(["evidence"], "merchant price mismatch");
-    cumulative += BigInt(record.price); acceptedPrices += BigInt(record.price);
-    if (BigInt(record.cumulativeAmount) !== cumulative || pe.cumulativeAmount !== record.cumulativeAmount) issue(["evidence"], "cumulative amounts must progress in acceptance order");
+    acceptedPrices += BigInt(record.price);
     if (record.requestId !== pe.requestId || pe.acceptedOffchain !== true || pe.evidenceId !== record.evidenceId || pe.settlementConfirmed !== false) issue(["events"], "paid call event and evidence binding mismatch");
     if (record.toolName !== pe.toolName || record.toolName !== record.arguments.toolName || record.arguments.toolName !== pe.arguments.toolName) issue(["evidence"], "tool names must agree");
     if (record.observedBlock !== pe.observedBlock || record.result.observedAtBlock !== record.observedBlock) issue(["evidence"], "observed block must match service result and event");
@@ -205,9 +252,38 @@ export const RunArtifactSchema = z.object({
     if (!structuralEqual(record.arguments, pe.arguments) || !structuralEqual(record.result, pe.result) || record.voucherSignature !== pe.voucherSignature) issue(["evidence"], "paid arguments, normalized result and public voucher signature must match event");
   }
   if (seenEvidence.size !== paidEvidence.length || paidEvidence.length !== paidEvents.length) issue(["evidence"], "evidence must map one-to-one to accepted paid calls");
-  if (a.session && acceptedPrices !== BigInt(b.acceptedSpend)) issue(["budget", "acceptedSpend"], "accepted prices must sum to acceptedSpend");
+  const obligationIds = a.financialObligations.map((o) => o.requestId);
+  if (new Set(obligationIds).size !== obligationIds.length || obligationIds.length !== rejectedPaid.length) issue(["financialObligations"], "rejected intelligence obligations must be unique and match rejected paid events");
+  for (const obligation of a.financialObligations) {
+    const eventRecord = rejectedPaid.find((e) => e.requestId === obligation.requestId);
+    if (!eventRecord || eventRecord.toolName !== obligation.toolName || !structuralEqual(eventRecord.arguments, obligation.arguments) ||
+        eventRecord.price !== obligation.price || eventRecord.cumulativeAmount !== obligation.cumulativeAmount ||
+        eventRecord.voucherSignature !== obligation.voucherSignature || eventRecord.responseDigest !== obligation.responseDigest ||
+        eventRecord.rejectionReason !== obligation.rejectionReason) issue(["financialObligations"], "financial obligation must match its rejected intelligence event");
+  }
+  const rejectedPriceTotal = a.financialObligations.reduce((sum, o) => sum + BigInt(o.price), 0n);
+  let cumulativePaid = 0n;
+  const paidChronology: Array<{ requestId: string; toolName: keyof typeof fixedPrice; price: string; cumulativeAmount: string }> = [];
+  for (const e of ev) {
+    if (e.type === "tool_completed" && e.paid) paidChronology.push({ requestId: e.requestId, toolName: e.toolName as keyof typeof fixedPrice, price: e.price, cumulativeAmount: e.cumulativeAmount ?? "0" });
+    else if (e.type === "paid_result_rejected") paidChronology.push({ requestId: e.requestId, toolName: e.toolName, price: e.price, cumulativeAmount: e.cumulativeAmount });
+  }
+  const fixedPrice = { address_summary: 2000n, token_flows: 5000n, contract_check: 3000n } as const;
+  for (const entry of paidChronology) {
+    const record = paidEvidence.find((x) => x.requestId === entry.requestId) ?? a.financialObligations.find((x) => x.requestId === entry.requestId);
+    if (!record) continue;
+    cumulativePaid += BigInt(record.price);
+    if (BigInt(record.price) !== fixedPrice[record.toolName] || BigInt(record.cumulativeAmount) !== cumulativePaid || entry.cumulativeAmount !== record.cumulativeAmount) issue(["events"], "accepted cumulative payment must reconcile in event acceptance order");
+  }
+  const requestIdsAll = [...requestIds, ...a.financialObligations.map((o) => o.requestId)];
+  if (new Set(requestIdsAll).size !== requestIdsAll.length) issue(["evidence"], "accepted request IDs must be globally unique");
+  const totalAcceptedPrice = acceptedPrices + rejectedPriceTotal;
+  if (a.session && totalAcceptedPrice !== BigInt(b.acceptedSpend)) issue(["budget", "acceptedSpend"], "accepted prices and rejected intelligence obligations must sum to acceptedSpend");
   const retries = ev.filter((e) => e.type === "tool_retry");
-  for (const r of retries) if (!paidEvidence.some((x) => x.requestId === r.retryOfRequestId) || r.requestId !== r.retryOfRequestId) issue(["events"], "retry must reuse and reference the original request ID without adding an obligation");
+  for (const r of retries) {
+    const hasOriginalRequest = ev.some((prior) => prior.type === "tool_requested" && prior.toolCallId === r.toolCallId);
+    if (r.requestId !== r.retryOfRequestId || !hasOriginalRequest) issue(["events"], "retry must reuse its original request ID and refer to an existing tool request");
+  }
   if (paidEvents.some((e) => e.toolName === "get_budget" || !("kind" in e.result) || e.result.kind !== e.toolName)) issue(["events"], "tool name and normalized result kind must agree");
 
   const citations = (findings: readonly z.infer<typeof FindingSchema>[], path: (string | number)[]) => findings.forEach((f, fi) => f.citations.forEach((c, ci) => {
@@ -243,7 +319,12 @@ export const RunArtifactSchema = z.object({
     const closeReq = ev.findIndex((e) => e.type === "close_requested");
     const closeAccepted = ev.findIndex((e) => e.type === "close_accepted");
     const closeEvent = closeReq >= 0 ? ev[closeReq] : null;
-    if (closeEvent?.type === "close_requested" && (a.closeAuthorization === null || !structuralEqual(closeEvent.closeAuthorization, a.closeAuthorization) || closeEvent.closeAuthorization.finalCumulativeAmount !== b.acceptedSpend)) issue(["closeAuthorization"], "accepted signed close request must match artifact and accepted cumulative spend");
+    for (const [eventIndex, paidEvent] of ev.entries()) {
+      if (paidEvent.type === "tool_completed" && paidEvent.paid && (registered < 0 || eventIndex <= registered || closeReq < 0 || eventIndex >= closeReq)) {
+        issue(["events", eventIndex], "paid completion must follow registration and precede close request");
+      }
+    }
+    if (closeEvent?.type === "close_requested" && (a.closeAuthorization === null || !structuralEqual(closeEvent.closeAuthorization, a.closeAuthorization) || closeEvent.closeAuthorization.finalCumulativeAmount !== b.acceptedSpend || closeEvent.closeAuthorization.expiresAtUnix === undefined)) issue(["closeAuthorization"], "accepted signed close request must match artifact, preserve integer expiry and equal accepted cumulative spend");
     const closeAcceptedEvent = closeAccepted >= 0 ? ev[closeAccepted] : null;
     if (closeEvent?.type !== "close_requested" || closeAcceptedEvent?.type !== "close_accepted" || closeAcceptedEvent.requestId !== closeEvent.closeAuthorization.requestId) issue(["events"], "signed close request must be accepted with the same request ID");
     const finalReceipt = a.settlementReceipts.at(-1);
@@ -253,6 +334,8 @@ export const RunArtifactSchema = z.object({
     if (a.session && (BigInt(b.redeemedAmount) !== BigInt(b.acceptedSpend) || BigInt(b.releasedCollateral) !== BigInt(a.session.reservation) - BigInt(b.redeemedAmount))) issue(["budget"], "completed accounting must redeem accepted spend and release the reservation remainder");
     const lastValidation = [...ev].reverse().find((e) => e.type === "report_validation");
     if (!lastValidation || lastValidation.type !== "report_validation" || !a.report || !structuralEqual(lastValidation.accepted, a.report.findings)) issue(["report"], "final findings must match the latest validated findings");
+    const terminal = ev.at(-1);
+    if (terminal?.type !== "run_completed" || !a.report || !structuralEqual(terminal.report, a.report)) issue(["report"], "terminal report must exactly match top-level validated report");
     if (a.metadata.finishedAt === null || Date.parse(a.metadata.finishedAt) < Date.parse(ev.at(-1)!.timestamp)) issue(["metadata", "finishedAt"], "completed run must have a finish time after terminal event");
   }
   if (a.lifecycleStatus === "failed" && ev.at(-1)?.type !== "run_failed") issue(["lifecycleStatus"], "failed state requires terminal run_failed event");
@@ -288,3 +371,7 @@ export const AttemptIndexSchema = z.object({ schemaVersion: z.literal(SCHEMA_VER
   }
 });
 export type AttemptIndex = z.infer<typeof AttemptIndexSchema>;
+
+export * from "./model.js";
+export * from "./runner.js";
+export * from "./verifier.js";

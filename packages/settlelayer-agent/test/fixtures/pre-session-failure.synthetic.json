@@ -5,6 +5,6 @@
     { "eventId": "fail-evt-1", "sequence": 1, "timestamp": "2026-01-01T00:00:00Z", "runId": "synthetic-fail-001", "attemptId": "attempt-fail-001", "type": "run_started" },
     { "eventId": "fail-evt-2", "sequence": 2, "timestamp": "2026-01-01T00:00:02Z", "runId": "synthetic-fail-001", "attemptId": "attempt-fail-001", "type": "run_failed", "code": "synthetic_setup_failure", "message": "Synthetic setup failure." }
   ],
-  "evidence": [], "budget": { "reservation": "0", "acceptedSpend": "0", "remainingRunBudget": "0", "redeemedAmount": "0", "releasedCollateral": "0" },
+  "evidence": [], "financialObligations": [], "budget": { "reservation": "0", "acceptedSpend": "0", "remainingRunBudget": "0", "redeemedAmount": "0", "releasedCollateral": "0" },
   "closeAuthorization": null, "settlementReceipts": [], "report": null, "transcript": [], "tokenUsage": { "input": "0", "output": "0", "total": "0" }
 }

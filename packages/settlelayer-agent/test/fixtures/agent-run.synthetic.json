@@ -273,6 +273,7 @@
         "requestId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         "finalCumulativeAmount": "10000",
         "expiresAt": "2026-01-01T00:05:00Z",
+        "expiresAtUnix": 1767225900,
         "signature": "0x4444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444"
       },
       "acceptedOffchain": false,
@@ -446,6 +447,7 @@
       }
     }
   ],
+  "financialObligations": [],
   "budget": {
     "reservation": "20000",
     "acceptedSpend": "10000",
@@ -457,6 +459,7 @@
     "requestId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
     "finalCumulativeAmount": "10000",
     "expiresAt": "2026-01-01T00:05:00Z",
+    "expiresAtUnix": 1767225900,
     "signature": "0x4444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444"
   },
   "settlementReceipts": [
