@@ -1,0 +1,504 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0.0",
+    "runId": "synthetic-run-001",
+    "attemptId": "synthetic-attempt-001",
+    "chainId": 44005,
+    "vault": "0x1111111111111111111111111111111111111111",
+    "agent": "0x2222222222222222222222222222222222222222",
+    "merchant": "0x3333333333333333333333333333333333333333",
+    "targetAddress": "0x4444444444444444444444444444444444444444",
+    "goal": "Synthetic schema fixture only",
+    "modelId": "synthetic-model",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "startedAt": "2026-01-01T00:00:00Z",
+    "finishedAt": "2026-01-01T00:00:13Z"
+  },
+  "lifecycleStatus": "completed",
+  "session": {
+    "mandateId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sessionId": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "reservation": "20000",
+    "runBudget": "15000",
+    "serviceDeadline": "2026-01-01T01:00:00Z",
+    "claimDeadline": "2026-01-02T00:00:00Z"
+  },
+  "events": [
+    {
+      "eventId": "evt-001",
+      "sequence": 1,
+      "timestamp": "2026-01-01T00:00:00Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "run_started"
+    },
+    {
+      "eventId": "evt-002",
+      "sequence": 2,
+      "timestamp": "2026-01-01T00:00:01Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "session_opened",
+      "sessionId": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "reservation": "20000",
+      "acceptedOffchain": false,
+      "settlementConfirmed": false
+    },
+    {
+      "eventId": "evt-003",
+      "sequence": 3,
+      "timestamp": "2026-01-01T00:00:02Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "session_registered",
+      "sessionId": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "registeredAtBlock": "100",
+      "acceptedOffchain": false,
+      "settlementConfirmed": false
+    },
+    {
+      "eventId": "request-call-1",
+      "sequence": 4,
+      "timestamp": "2026-01-01T00:00:03Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "tool_requested",
+      "toolCallId": "call-1",
+      "request": {
+        "toolName": "address_summary",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444"
+        }
+      }
+    },
+    {
+      "eventId": "evt-004",
+      "sequence": 5,
+      "timestamp": "2026-01-01T00:00:03Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "tool_completed",
+      "toolCallId": "call-1",
+      "toolName": "address_summary",
+      "requestId": "req-1",
+      "paid": true,
+      "acceptedOffchain": true,
+      "settlementConfirmed": false,
+      "evidenceId": "ev-1",
+      "arguments": {
+        "toolName": "address_summary",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444"
+        }
+      },
+      "observedBlock": "101",
+      "price": "2000",
+      "cumulativeAmount": "2000",
+      "voucherSignature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "result": {
+        "kind": "address_summary",
+        "address": "0x4444444444444444444444444444444444444444",
+        "chainId": 44005,
+        "observedAtBlock": "101",
+        "observedAtBlockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "accountClassification": "eoa",
+        "accountClassificationBasis": "Synthetic code-presence classification.",
+        "range": {
+          "fromBlock": "1",
+          "toBlock": "101"
+        },
+        "outgoingTransactionCount": "7",
+        "nativeBalanceWei": "1000000000000000",
+        "tusd8": {
+          "address": "0x5555555555555555555555555555555555555555",
+          "decimals": 6,
+          "balanceBaseUnits": "12000",
+          "balanceDisplay": "0.012",
+          "inboundBaseUnitsInRange": "500",
+          "outboundBaseUnitsInRange": "200",
+          "transferCountInRange": "3"
+        },
+        "observation": "Synthetic pinned observation."
+      }
+    },
+    {
+      "eventId": "request-call-2",
+      "sequence": 6,
+      "timestamp": "2026-01-01T00:00:04Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "tool_requested",
+      "toolCallId": "call-2",
+      "request": {
+        "toolName": "token_flows",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444",
+          "fromBlock": "50",
+          "toBlock": "101"
+        }
+      }
+    },
+    {
+      "eventId": "evt-005",
+      "sequence": 7,
+      "timestamp": "2026-01-01T00:00:04Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "tool_completed",
+      "toolCallId": "call-2",
+      "toolName": "token_flows",
+      "requestId": "req-2",
+      "paid": true,
+      "acceptedOffchain": true,
+      "settlementConfirmed": false,
+      "evidenceId": "ev-2",
+      "arguments": {
+        "toolName": "token_flows",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444",
+          "fromBlock": "50",
+          "toBlock": "101"
+        }
+      },
+      "observedBlock": "101",
+      "price": "5000",
+      "cumulativeAmount": "7000",
+      "voucherSignature": "0x2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+      "result": {
+        "kind": "token_flows",
+        "address": "0x4444444444444444444444444444444444444444",
+        "chainId": 44005,
+        "tokenAddress": "0x5555555555555555555555555555555555555555",
+        "tokenDecimals": 6,
+        "fromBlock": "50",
+        "toBlock": "101",
+        "observedAtBlockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedAtBlock": "101",
+        "inboundBaseUnits": "500",
+        "outboundBaseUnits": "200",
+        "transferCount": "3",
+        "topCounterparties": [
+          {
+            "address": "0x6666666666666666666666666666666666666666",
+            "inboundBaseUnits": "500",
+            "outboundBaseUnits": "0",
+            "transferCount": "2"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": "request-call-3",
+      "sequence": 8,
+      "timestamp": "2026-01-01T00:00:05Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "tool_requested",
+      "toolCallId": "call-3",
+      "request": {
+        "toolName": "contract_check",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444"
+        }
+      }
+    },
+    {
+      "eventId": "evt-006",
+      "sequence": 9,
+      "timestamp": "2026-01-01T00:00:05Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "tool_completed",
+      "toolCallId": "call-3",
+      "toolName": "contract_check",
+      "requestId": "req-3",
+      "paid": true,
+      "acceptedOffchain": true,
+      "settlementConfirmed": false,
+      "evidenceId": "ev-3",
+      "arguments": {
+        "toolName": "contract_check",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444"
+        }
+      },
+      "observedBlock": "101",
+      "price": "3000",
+      "cumulativeAmount": "10000",
+      "voucherSignature": "0x3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333",
+      "result": {
+        "kind": "contract_check",
+        "address": "0x4444444444444444444444444444444444444444",
+        "chainId": 44005,
+        "observedAtBlock": "101",
+        "observedAtBlockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "isContract": false,
+        "bytecodeLength": "0",
+        "bytecodeHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "indicators": [],
+        "interpretation": "Synthetic opcode indicators are not a diagnosis."
+      }
+    },
+    {
+      "eventId": "evt-007",
+      "sequence": 10,
+      "timestamp": "2026-01-01T00:00:06Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "report_validation",
+      "accepted": [
+        {
+          "findingId": "finding-1",
+          "title": "Observed transaction count",
+          "statement": "The observed outgoing transaction count is seven.",
+          "citations": [
+            {
+              "evidenceId": "ev-1",
+              "field": "outgoingTransactionCount",
+              "value": "7"
+            }
+          ]
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "eventId": "evt-008",
+      "sequence": 11,
+      "timestamp": "2026-01-01T00:00:07Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "close_requested",
+      "closeAuthorization": {
+        "requestId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "finalCumulativeAmount": "10000",
+        "expiresAt": "2026-01-01T00:05:00Z",
+        "signature": "0x4444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "acceptedOffchain": false,
+      "settlementConfirmed": false
+    },
+    {
+      "eventId": "evt-009",
+      "sequence": 12,
+      "timestamp": "2026-01-01T00:00:08Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "close_accepted",
+      "requestId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "acceptedAt": "2026-01-01T00:00:08Z",
+      "acceptedOffchain": true,
+      "settlementConfirmed": false
+    },
+    {
+      "eventId": "evt-010",
+      "sequence": 13,
+      "timestamp": "2026-01-01T00:00:12Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "settlement_confirmed",
+      "receipt": {
+        "transactionHash": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "status": "confirmed",
+        "kind": "redemption",
+        "blockNumber": "120",
+        "cumulativeRedeemedAmount": "10000",
+        "incrementalPayment": "10000",
+        "closeStatus": "closed",
+        "releasedCollateral": "10000",
+        "confirmedAt": "2026-01-01T00:00:12Z"
+      },
+      "acceptedOffchain": true,
+      "settlementConfirmed": true
+    },
+    {
+      "eventId": "evt-011",
+      "sequence": 14,
+      "timestamp": "2026-01-01T00:00:13Z",
+      "runId": "synthetic-run-001",
+      "attemptId": "synthetic-attempt-001",
+      "type": "run_completed",
+      "report": {
+        "summary": "Synthetic report based on the cited merchant responses.",
+        "findings": [
+          {
+            "findingId": "finding-1",
+            "title": "Observed transaction count",
+            "statement": "The observed outgoing transaction count is seven.",
+            "citations": [
+              {
+                "evidenceId": "ev-1",
+                "field": "outgoingTransactionCount",
+                "value": "7"
+              }
+            ]
+          }
+        ],
+        "rejectedFindings": []
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "evidenceId": "ev-1",
+      "toolName": "address_summary",
+      "requestId": "req-1",
+      "arguments": {
+        "toolName": "address_summary",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444"
+        }
+      },
+      "observedBlock": "101",
+      "price": "2000",
+      "cumulativeAmount": "2000",
+      "voucherSignature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "result": {
+        "kind": "address_summary",
+        "address": "0x4444444444444444444444444444444444444444",
+        "chainId": 44005,
+        "observedAtBlock": "101",
+        "observedAtBlockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "accountClassification": "eoa",
+        "accountClassificationBasis": "Synthetic code-presence classification.",
+        "range": {
+          "fromBlock": "1",
+          "toBlock": "101"
+        },
+        "outgoingTransactionCount": "7",
+        "nativeBalanceWei": "1000000000000000",
+        "tusd8": {
+          "address": "0x5555555555555555555555555555555555555555",
+          "decimals": 6,
+          "balanceBaseUnits": "12000",
+          "balanceDisplay": "0.012",
+          "inboundBaseUnitsInRange": "500",
+          "outboundBaseUnitsInRange": "200",
+          "transferCountInRange": "3"
+        },
+        "observation": "Synthetic pinned observation."
+      }
+    },
+    {
+      "evidenceId": "ev-2",
+      "toolName": "token_flows",
+      "requestId": "req-2",
+      "arguments": {
+        "toolName": "token_flows",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444",
+          "fromBlock": "50",
+          "toBlock": "101"
+        }
+      },
+      "observedBlock": "101",
+      "price": "5000",
+      "cumulativeAmount": "7000",
+      "voucherSignature": "0x2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+      "result": {
+        "kind": "token_flows",
+        "address": "0x4444444444444444444444444444444444444444",
+        "chainId": 44005,
+        "tokenAddress": "0x5555555555555555555555555555555555555555",
+        "tokenDecimals": 6,
+        "fromBlock": "50",
+        "toBlock": "101",
+        "observedAtBlockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedAtBlock": "101",
+        "inboundBaseUnits": "500",
+        "outboundBaseUnits": "200",
+        "transferCount": "3",
+        "topCounterparties": [
+          {
+            "address": "0x6666666666666666666666666666666666666666",
+            "inboundBaseUnits": "500",
+            "outboundBaseUnits": "0",
+            "transferCount": "2"
+          }
+        ]
+      }
+    },
+    {
+      "evidenceId": "ev-3",
+      "toolName": "contract_check",
+      "requestId": "req-3",
+      "arguments": {
+        "toolName": "contract_check",
+        "arguments": {
+          "address": "0x4444444444444444444444444444444444444444"
+        }
+      },
+      "observedBlock": "101",
+      "price": "3000",
+      "cumulativeAmount": "10000",
+      "voucherSignature": "0x3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333",
+      "result": {
+        "kind": "contract_check",
+        "address": "0x4444444444444444444444444444444444444444",
+        "chainId": 44005,
+        "observedAtBlock": "101",
+        "observedAtBlockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "isContract": false,
+        "bytecodeLength": "0",
+        "bytecodeHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "indicators": [],
+        "interpretation": "Synthetic opcode indicators are not a diagnosis."
+      }
+    }
+  ],
+  "budget": {
+    "reservation": "20000",
+    "acceptedSpend": "10000",
+    "remainingRunBudget": "5000",
+    "redeemedAmount": "10000",
+    "releasedCollateral": "10000"
+  },
+  "closeAuthorization": {
+    "requestId": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "finalCumulativeAmount": "10000",
+    "expiresAt": "2026-01-01T00:05:00Z",
+    "signature": "0x4444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444"
+  },
+  "settlementReceipts": [
+    {
+      "transactionHash": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "status": "confirmed",
+      "kind": "redemption",
+      "blockNumber": "120",
+      "cumulativeRedeemedAmount": "10000",
+      "incrementalPayment": "10000",
+      "closeStatus": "closed",
+      "releasedCollateral": "10000",
+      "confirmedAt": "2026-01-01T00:00:12Z"
+    }
+  ],
+  "report": {
+    "summary": "Synthetic report based on the cited merchant responses.",
+    "findings": [
+      {
+        "findingId": "finding-1",
+        "title": "Observed transaction count",
+        "statement": "The observed outgoing transaction count is seven.",
+        "citations": [
+          {
+            "evidenceId": "ev-1",
+            "field": "outgoingTransactionCount",
+            "value": "7"
+          }
+        ]
+      }
+    ],
+    "rejectedFindings": []
+  },
+  "transcript": [
+    {
+      "role": "assistant",
+      "content": "Synthetic transcript only."
+    }
+  ],
+  "tokenUsage": {
+    "input": "0",
+    "output": "0",
+    "total": "0"
+  }
+}
