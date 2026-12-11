@@ -110,7 +110,7 @@ try {
     if (!focus.visible || focus.outline === "none") throw new Error(`${route}: keyboard focus is not visible: ${JSON.stringify(focus)}`);
     console.log(`PASS ${route}: keyboard focus is visible (${focus.text})`);
   }
-  await page.goto(new URL("/", base), { waitUntil: "domcontentloaded" });
+  await page.goto(new URL("/execution", base), { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".skip");
 
   const cdp = await page.createCDPSession();
