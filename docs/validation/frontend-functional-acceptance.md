@@ -2,6 +2,14 @@
 
 Status reflects implementation evidence in this worktree. No live testnet transactions were submitted. Browser and wallet-provider acceptance has not been performed.
 
+## Frontend refinement review — 2026-12-11
+
+Workspace, Funds, and Permissions are the three app destinations. The workspace shows a wallet-aware next step, a clear managed-runner unavailable state, and the recorded project demonstration's financial result. The recorded figures are sourced from the generated Task 3 artifact and are labeled as project-operated evidence, separate from any connected wallet. Funds retain the existing approve/deposit/withdraw calls and receipt checks; Permissions retain actual create/read/revoke contract calls and put inspection/removal behind an advanced disclosure. Session lookup and wallet activity remain contextual links. Public Overview, Execution, and Verification routes remain available.
+
+Automated checks run for this refinement: `pnpm --filter web typecheck` PASS; `pnpm --filter web build` PASS; `pnpm --filter web test:traceability` PASS; `pnpm --filter web test:contrast` PASS. `pnpm --filter web test:browser` was attempted twice (Chrome and Edge); both browser processes failed at startup with a fatal GPU process error (`exit_code=-1073741790`) before route checks or screenshots ran. The in-app browser runtime was also unavailable (no browser backends discovered). Therefore desktop/mobile screenshots, responsive sweep, Axe checks, navigation interaction, and wallet-provider acceptance remain BLOCKED by the local browser automation environment, not verified. No screenshot is claimed as captured.
+
+The live managed-agent identities, task orchestration, complete owner permission enumeration, and report rendering remain unavailable for the reasons in the rows below. No UI state implies those capabilities are live.
+
 | Feature | Component / protocol endpoint | Validation and actual behavior | Automated result | Manual browser | Testnet | Status / limitation |
 | --- | --- | --- | --- | --- | --- | --- |
 | Overview and Launch App | `src/app/page.tsx` → `/app` | Public recorded evidence remains wallet-independent; action opens app. | Not run | Not run | N/A | BLOCKED pending route acceptance |

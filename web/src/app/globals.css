@@ -33,6 +33,12 @@ a { color: var(--ink); text-underline-offset: 4px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--electric-indigo); outline-offset: 3px; }
 button { font: inherit; }
+button:not(.action) { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+label { display: grid; gap: 6px; color: var(--ink); font-weight: 600; }
+input, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #8D92A5; border-radius: 0; background: #fff; color: var(--ink); font: 400 16px/1.45 var(--font-body); }
+textarea { resize: vertical; }
+input:disabled, textarea:disabled { color: var(--muted); background: #ECEEF5; }
 .container { width: min(var(--content), calc(100% - 2 * var(--gutter))); margin-inline: auto; }
 .theme-dark { background: var(--midnight); color: var(--porcelain); }
 .theme-light { background: var(--porcelain); color: var(--ink); }
@@ -56,6 +62,28 @@ button { font: inherit; }
 .nav a { display: inline-flex; align-items: center; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
 .theme-dark .nav a { color: var(--periwinkle); }
 .nav a[aria-current="page"] { color: var(--ink); border-color: var(--deep-indigo); }
+.nav .launch-app-link { margin: 6px 0; min-height: 44px; }
+.app-tabs { display: flex; gap: 24px; min-height: 48px; margin: -8px 0 22px; border-bottom: 1px solid var(--line); }
+.app-tabs a { display: inline-flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: var(--ink); text-decoration: none; }
+.app-tabs a[aria-current="page"] { border-color: var(--deep-indigo); font-weight: 650; }
+.wallet-strip { grid-template-columns: auto 1fr; align-items: center; }
+.wallet-strip > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.workspace-intro { display: grid; gap: 12px; }
+.workspace-intro h2 { margin: 0; }
+.workspace-intro > p { max-width: 70ch; }
+.workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.workspace-actions .action { margin-top: 0; }
+.workspace-actions span { color: var(--muted); }
+.workspace-balance { padding-top: 12px; border-top: 1px solid var(--line); }
+.context-links { display: flex; flex-wrap: wrap; gap: 12px 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+.funds-balance > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.funds-balance .summary-value { margin: 10px 0; }
+.form-stack { display: grid; gap: 16px; max-width: 680px; margin-top: 18px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.form-actions .action { margin-top: 0; }
+.technical-details > label { margin: 12px 0; }
+.summary-value { font: 600 32px/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.summary-value small { font: 500 16px/1.4 var(--font-body); }
 .theme-dark .nav a[aria-current="page"] { color: var(--porcelain); border-color: var(--periwinkle); }
 .repo { margin-left: auto; }
 .hero { padding: 32px 0 24px; }
@@ -130,6 +158,7 @@ h3 { font: 600 16px/1.3 var(--font-display); }
 .screen-head p { margin-top: 10px; max-width: 58ch; color: var(--muted); font-size: 16px; }
 .screen-head p.page-next { margin-top: 8px; font-size: 16px; }
 .page-next a { display: inline-flex; align-items: center; min-height: 44px; }
+.summary-note a { display: inline-flex; align-items: center; min-height: 44px; }
 .screen-body { padding: 0 0 48px; }
 .panel { padding: 16px 0; border-top: 1px solid var(--line); }
 .panel h2 { margin-bottom: 12px; font-size: 24px; }
@@ -232,6 +261,11 @@ td:last-child, th:last-child { padding-right: 0; }
   :root { --gutter: 24px; }
   .masthead-inner { flex-wrap: wrap; gap: 8px 24px; padding: 12px 0; }
   .nav { order: 3; min-height: 44px; width: 100%; gap: 24px; }
+  .nav { flex-wrap: wrap; gap: 4px 16px; }
+  .nav .launch-app-link { margin: 0; padding-inline: 10px; }
+  .app-tabs { gap: 18px; overflow-x: auto; }
+  .wallet-strip { grid-template-columns: 1fr; }
+  .workspace-actions { align-items: flex-start; flex-direction: column; }
   .nav a { min-height: 44px; }
   .repo { margin-left: auto; }
   .hero { padding: 28px 0 20px; }
