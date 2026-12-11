@@ -60,7 +60,7 @@ export const ValidatedReportSchema = z.object({
 export const FinancialResultSchema = z.object({
   reservationAtomic: z.literal(FIXED_RESERVATION_ATOMIC), spendingBudgetAtomic: z.literal(FIXED_SPENDING_BUDGET_ATOMIC),
   acceptedSpendAtomic: atomic, confirmedPaymentAtomic: atomic, reservedFundsAtomic: atomic,
-  releasedCollateralAtomic: atomic, sessionId: atomic.nullable(), openTransactionHash: hash.nullable(),
+  releasedCollateralAtomic: atomic, sessionId: hash.nullable(), openTransactionHash: hash.nullable(),
   settlementTransactionHash: hash.nullable(), receiptRefs: z.array(z.string().max(500)).max(50),
   reconciled: z.boolean(), status: z.enum(["pending", "settled", "awaiting_release", "released", "mismatch"]),
 }).strict();
@@ -71,7 +71,10 @@ export const JobSchema = z.object({
   events: z.array(JobEventSchema).max(500),
 }).strict();
 export const CreateJobRequestSchema = z.object({
-  task: z.string().min(1).max(4000), idempotencyKey: z.string().min(16).max(128),
+  task: z.string().trim().min(1).max(4000),
+  targetAddress: address,
+  mandateId: hash,
+  idempotencyKey: z.string().min(16).max(128),
 }).strict();
 export const CreateJobResponseSchema = z.object({ job: JobSchema, replayed: z.boolean() }).strict();
 export const GetJobResponseSchema = z.object({ job: JobSchema }).strict();
@@ -84,7 +87,7 @@ export const VALID_JOB_TRANSITIONS: Readonly<Record<JobState, readonly JobState[
   preflight: ["opening", "failed", "needs_attention"],
   opening: ["running", "awaiting_release", "failed", "needs_attention"],
   running: ["finalizing", "awaiting_release", "failed", "needs_attention"],
-  finalizing: ["settled", "awaiting_release", "failed", "needs_attention"],
+  finalizing: ["settled", "released", "awaiting_release", "failed", "needs_attention"],
   settled: [], failed: [], awaiting_release: ["released", "needs_attention"], released: [], needs_attention: [],
 };
 export function canTransitionJob(from: JobState, to: JobState): boolean {

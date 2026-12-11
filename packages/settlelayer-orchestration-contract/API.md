@@ -12,8 +12,10 @@ The challenge response's nonce/message is public and short-lived. Browser must s
 
 ## Configuration and jobs
 
+`serviceAvailable` indicates the API can durably accept authenticated queued work. `readiness.ready` is an independent execution gate and stays false until worker and mandatory acceptance are complete. Accepted jobs remain `queued` with an explicit execution-disabled event while the worker gate is closed; no report or settlement is fabricated.
+
 - `GET /config` — safe public network, contract/token/managed addresses, fixed reservation and budget, service availability and readiness. Never includes credentials, internal URLs, allowlist contents, or operator controls.
-- `POST /jobs` — authenticated; requires `Origin`, `X-CSRF-Token`, and `Idempotency-Key` header. Body `{ "task": "…", "idempotencyKey": "…" }`; both keys must match. Financial limits are server policy and cannot be supplied. Returns `{ "job", "replayed" }` with 202 for new work or 200 for exact replay. Different input under the same key is 409.
+- `POST /jobs` — authenticated; requires `Origin`, `X-CSRF-Token`, and `Idempotency-Key` header. Body `{ "task": "…", "targetAddress": "0x…", "mandateId": "0x…", "idempotencyKey": "…" }`; the body key must match the header. The owner is taken only from the verified session. `mandateId` is mandatory and the worker checks that exact chain mandate belongs to the owner and names the dedicated agent and merchant; no mandate is selected implicitly. `targetAddress` is mandatory and is the address analyzed by the existing runner. Financial limits are server policy and cannot be supplied. Returns `{ "job", "replayed" }` with 202 for new work or 200 for exact replay. Different input under the same key is 409.
 - `GET /jobs/:id` — authenticated; returns `{ "job" }`; jobs are scoped to the verified wallet (foreign IDs return 404).
 - `GET /jobs?limit=20&cursor=…` — authenticated; returns `{ "jobs", "nextCursor" }`, newest first, scoped to the verified wallet.
 
