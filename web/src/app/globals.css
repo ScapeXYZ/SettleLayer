@@ -64,7 +64,7 @@ input:disabled, textarea:disabled { color: var(--muted); background: #ECEEF5; }
 .nav a[aria-current="page"] { color: var(--ink); border-color: var(--deep-indigo); }
 .nav .launch-app-link { margin: 6px 0; min-height: 44px; }
 .app-tabs { display: flex; gap: 24px; min-height: 48px; margin: -8px 0 22px; border-bottom: 1px solid var(--line); }
-.app-tabs a { display: inline-flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: var(--ink); text-decoration: none; }
+.app-tabs a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding: 0 2px; border-bottom: 2px solid transparent; color: var(--ink); text-decoration: none; }
 .app-tabs a[aria-current="page"] { border-color: var(--deep-indigo); font-weight: 650; }
 .wallet-strip { grid-template-columns: auto 1fr; align-items: center; }
 .wallet-strip > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -73,6 +73,8 @@ input:disabled, textarea:disabled { color: var(--muted); background: #ECEEF5; }
 .workspace-intro > p { max-width: 70ch; }
 .workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
 .workspace-actions .action { margin-top: 0; }
+.workspace-actions > a, .context-links > a { display: inline-flex; align-items: center; min-height: 44px; }
+#main .screen-body > .panel > p > a[href="/sessions"] { display: inline-flex; min-height: 44px; align-items: center; }
 .workspace-actions span { color: var(--muted); }
 .workspace-balance { padding-top: 12px; border-top: 1px solid var(--line); }
 .context-links { display: flex; flex-wrap: wrap; gap: 12px 24px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -94,6 +96,7 @@ h1 { max-width: 11ch; font: 600 clamp(44px, 3.8vw, 52px)/1.04 var(--font-display
 .hero-copy { margin-top: 12px; max-width: 42ch; color: var(--periwinkle); font-size: 16px; line-height: 1.5; }
 .action { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 18px; padding: 0 16px; background: var(--periwinkle); color: var(--midnight); border: 1px solid var(--periwinkle); text-decoration: none; font-weight: 700; }
 .theme-light .action { background: var(--deep-indigo); border-color: var(--deep-indigo); color: var(--porcelain); }
+.nav .launch-app-link[aria-current="page"] { background: var(--deep-indigo); border-color: var(--deep-indigo); color: var(--porcelain); }
 .action:hover { filter: brightness(.94); }
 .action:active, .copy:active { transform: translateY(1px); }
 .hero-meta { display: flex; gap: 12px 24px; flex-wrap: wrap; margin-top: 18px; color: var(--periwinkle); font-size: 14px; }

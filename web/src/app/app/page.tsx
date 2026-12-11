@@ -1,29 +1,210 @@
 "use client";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { createWalletClient, custom, decodeEventLog, formatUnits, isAddress, parseUnits, toEventSelector, type Address, type Hex } from "viem";
+import { createWalletClient, custom, decodeEventLog, formatUnits, isAddress, parseUnits, toEventSelector, toHex, type Address, type Hex } from "viem";
 import { SiteShell } from "@/components/SiteShell";
-import { FinancialSummary } from "@/components/FinancialSummary";
+import { ManagedRunWorkspace } from "@/components/ManagedRunWorkspace";
+import { WorkspaceSettlement } from "@/components/WorkspaceSettlement";
 import { useWallet, chain, publicClient, erc20Abi, tokenAddress, vaultAddress, settleLayerVaultAbi } from "@/components/WalletProvider";
+import evidence from "@/generated/evidence.json";
+import styles from "./AppExperience.module.css";
 
-type Balances={native:bigint;token:bigint;allowance:bigint;free:bigint};
-type Mandate={owner:Address;agent:Address;merchant:Address;limit:bigint;perSessionCap:bigint;used:bigint;expiresAt:bigint;revoked:boolean};
-const short=(s:string)=>`${s.slice(0,8)}…${s.slice(-6)}`;
-export default function AppPage(){
- const pathname=usePathname(); const view=pathname.endsWith("/vault")?"funds":pathname.endsWith("/permissions")?"permissions":"home"; const w=useWallet(); const [b,setB]=useState<Balances>(); const [readError,setReadError]=useState(""); const [busy,setBusy]=useState(false); const [amount,setAmount]=useState(""); const [agent,setAgent]=useState(""); const [merchant,setMerchant]=useState(""); const [limit,setLimit]=useState(""); const [cap,setCap]=useState(""); const [expiry,setExpiry]=useState(""); const [mandateId,setMandateId]=useState(""); const [mandate,setMandate]=useState<Mandate>(); const [result,setResult]=useState("");
- const wrong=w.chainId!==undefined&&w.chainId!==44005;
- async function refresh(){if(!w.address){setB(undefined);return}try{setReadError("");const [native,token,allowance,free]=await Promise.all([publicClient.getBalance({address:w.address}),publicClient.readContract({address:tokenAddress,abi:erc20Abi,functionName:"balanceOf",args:[w.address]}),publicClient.readContract({address:tokenAddress,abi:erc20Abi,functionName:"allowance",args:[w.address,vaultAddress]}),publicClient.readContract({address:vaultAddress,abi:settleLayerVaultAbi,functionName:"free",args:[w.address]})]);setB({native,token,allowance,free});}catch(e){setB(undefined);setReadError(e instanceof Error?e.message:"RPC read failed");}}
- useEffect(()=>{void refresh()},[w.address,w.chainId,w.refresh]);
- async function send(fn:()=>Promise<Hex>, expected:string){if(!w.address)throw Error("Connect wallet first");if(wrong)throw Error("Switch to Aevum Testnet first");if(busy)throw Error("A transaction is already pending.");setBusy(true);setResult("Waiting for wallet confirmation…");try{const hash=await fn();setResult(`Submitted ${hash}; waiting for a confirmed receipt.`);const receipt=await publicClient.waitForTransactionReceipt({hash,timeout:120_000});if(receipt.status!=="success")throw Error("Transaction reverted. No success recorded.");const matching=receipt.logs.filter(l=>l.address.toLowerCase()===(expected==="approval"?tokenAddress:vaultAddress).toLowerCase());if(expected==="approval"?!matching.some(l=>l.topics[0]===toEventSelector("Approval(address,address,uint256)")):!matching.some(l=>{try{const d=decodeEventLog({abi:settleLayerVaultAbi,eventName:expected.startsWith("Mandate")?expected as "MandateCreated"|"MandateRevoked":expected.startsWith("deposit")?"Deposited":expected.startsWith("withdraw")?"Withdrawn":"Deposited",data:l.data,topics:l.topics});return !!d}catch{return false}}))throw Error("Receipt confirmed but the expected protocol event was not found; outcome is ambiguous.");setResult(`${expected} confirmed in block ${receipt.blockNumber}. Transaction: ${hash} — https://explorer-test.qday.info/tx/${hash}`);w.refreshBalances();await refresh();return receipt;}catch(e){setResult(e instanceof Error?e.message:"Transaction failed");throw e;}finally{setBusy(false)}}
- async function amountAction(kind:"approve"|"deposit"|"withdraw"){try{const n=parseUnits(amount,6);if(n<=0n)throw Error("Enter a positive amount with at most 6 decimals.");if(kind==="deposit"&&b&&n>b.token)throw Error("Insufficient wallet tUSD8 balance.");if(kind==="withdraw"&&b&&n>b.free)throw Error("Withdrawal exceeds available free collateral.");await send(async()=>{const wc=createWalletClient({account:w.address!,chain,transport:custom(window.ethereum!)});if(kind==="approve")return wc.writeContract({account:w.address!,chain,address:tokenAddress,abi:erc20Abi,functionName:"approve",args:[vaultAddress,n]});if(kind==="deposit")return wc.writeContract({account:w.address!,chain,address:vaultAddress,abi:settleLayerVaultAbi,functionName:"deposit",args:[n]});return wc.writeContract({account:w.address!,chain,address:vaultAddress,abi:settleLayerVaultAbi,functionName:"withdraw",args:[n]});},kind==="approve"?"approval":kind+" event");}catch(e){setResult(e instanceof Error?e.message:"Invalid amount");}}
- async function create(e:FormEvent){e.preventDefault();try{if(!isAddress(agent)||!isAddress(merchant))throw Error("Agent and merchant must be valid addresses.");const l=parseUnits(limit,6),c=parseUnits(cap,6),expires=BigInt(Math.floor(new Date(expiry).getTime()/1000));if(l<=0n||c<=0n||c>l||expires<=BigInt(Math.floor(Date.now()/1000)))throw Error("Limits must be positive, per-session cap cannot exceed total limit, and expiry must be in the future.");const rc=await send(async()=>{const wc=createWalletClient({account:w.address!,chain,transport:custom(window.ethereum!)});return wc.writeContract({account:w.address!,chain,address:vaultAddress,abi:settleLayerVaultAbi,functionName:"createMandate",args:[agent as Address,merchant as Address,l,c,expires]});},"MandateCreated event");const logs=rc.logs.flatMap(log=>{try{return [decodeEventLog({abi:settleLayerVaultAbi,eventName:"MandateCreated",data:log.data,topics:log.topics})]}catch{return []}});const found=logs.find(x=>x.eventName==="MandateCreated"&&x.args.owner.toLowerCase()===w.address?.toLowerCase());if(!found)throw Error("Confirmed transaction had no decodable owner MandateCreated event.");setMandateId(found.args.mandateId);await inspect(found.args.mandateId); }catch(e){setResult(e instanceof Error?e.message:"Mandate creation failed");}}
- async function inspect(id=mandateId){if(!/^0x[0-9a-fA-F]{64}$/.test(id)){setResult("Enter a 32-byte mandate ID.");return}try{const m=await publicClient.readContract({address:vaultAddress,abi:settleLayerVaultAbi,functionName:"getMandate",args:[id as Hex]});setMandate(m);setMandateId(id);if(m.owner===`0x${"0".repeat(40)}`)setResult("Mandate not found.");else setResult("Mandate retrieved from Aevum.");}catch(e){setResult(e instanceof Error?e.message:"Mandate lookup failed")}}
- async function revoke(){try{await send(async()=>{const wc=createWalletClient({account:w.address!,chain,transport:custom(window.ethereum!)});return wc.writeContract({account:w.address!,chain,address:vaultAddress,abi:settleLayerVaultAbi,functionName:"revokeMandate",args:[mandateId as Hex]});},"MandateRevoked event");await inspect()}catch{}}
- return <SiteShell active="app"><main id="main" className="container"><header className="screen-head"><h1>{view==="funds"?"Funds":view==="permissions"?"Permissions":"Workspace"}</h1><p>{view==="home"?"Give your agent a task and follow what it spends. Explore the recorded example without connecting a wallet.":view==="funds"?"See available funds, add to your vault, or withdraw funds that are free to use.":"Choose how much an agent may spend and for how long."}</p></header><nav className="app-tabs" aria-label="App workspace"><a href="/app" aria-current={view==="home"?"page":undefined}>Dashboard</a><a href="/app/vault" aria-current={view==="funds"?"page":undefined}>Vault</a><a href="/app/permissions" aria-current={view==="permissions"?"page":undefined}>Mandates</a><a href="/sessions">Sessions</a><a href="/app/ai">AI Workspace</a><a href="/execution">Execution</a><a href="/verification">Verification</a></nav><div className="screen-body">
- <section className="panel wallet-strip"><h2>Wallet</h2>{w.address?<><p><strong>{short(w.address)}</strong> · {wrong?"Wrong network":w.chainId===44005?"Aevum Testnet":"Checking network"}</p><div>{wrong&&<button onClick={()=>w.switchNetwork().catch(e=>setResult(String(e)))}>Switch Network</button>} <button onClick={w.disconnect}>Disconnect</button><details><summary>Wallet details</summary><p>{w.address} · tQDAY {b?formatUnits(b.native,18):"unavailable"} · chain ID {w.chainId??"unavailable"}</p></details></div></>:<button className="action" onClick={()=>void w.connect()}>Connect Wallet</button>}{w.error&&<p role="alert">{w.error}</p>}</section>
- {view==="home"&&<><section className="panel workspace-intro"><p className="recorded-label">Live task runner unavailable</p><h2>What would you like your agent to do?</h2><p>The managed task service is not connected, so a new task cannot run yet. The recorded example below shows a completed task and its verified settlement.</p><label htmlFor="task-input">Your task</label><textarea id="task-input" rows={3} disabled placeholder="Live task entry will be available when managed execution is connected." /><div className="workspace-actions"><button className="action" disabled aria-disabled="true">Run task unavailable</button><span>Explore the completed example without connecting a wallet.</span><a href="/execution">View recorded result →</a></div>{w.address&&<p className="workspace-balance">Available funds: <strong>{readError?"Unavailable":b?`${formatUnits(b.free,6)} tUSD8`:("Loading…")}</strong> · <a href="/app/vault">Manage funds</a></p>}</section><FinancialSummary /><section className="panel"><h2>Next steps for live use</h2><p>{!w.address?"Connect a wallet above to check your funds and choose the next required action.":wrong?"Switch to Aevum Testnet using the wallet control above.":!b?"Your balance is being checked. Unavailable reads are never shown as zero.":b.free===0n?"Add funds to your vault before authorizing spending.":"Set a spending permission for a verified agent before authorizing new tasks."}</p><p className="workspace-actions">{w.address&&!wrong&&b&&(b.free===0n?<a className="action" href="/app/vault">Add Funds</a>:<a className="action" href="/app/permissions">Set Spending Permission</a>)}</p><p className="context-links"><a href="/sessions">Task sessions</a><a href="/activity">Wallet activity</a></p></section></>}
- {view==="funds"&&<><section className="panel funds-balance"><div><h2>Available funds</h2><button onClick={()=>void refresh()}>Refresh</button></div>{!w.address?<p>Connect a wallet to check its balances.</p>:readError?<p role="alert">Funds unavailable: {readError}</p>:b?<><strong className="summary-value">{formatUnits(b.free,6)} <small>tUSD8</small></strong><p>Available to withdraw or authorize for tasks. Reserved funds are excluded.</p></>:<p>Checking Aevum balance…</p>}</section><section className="panel"><h2>Add funds</h2><p>Choose an amount. If approval is needed, confirm it in your wallet first; then add funds with a second confirmation.</p><label>Amount to add (tUSD8)<input aria-label="Amount to add in tUSD8" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} /></label><div className="form-actions"><button disabled={busy||!w.address||wrong||!b||b.allowance>=BigInt((()=>{try{return parseUnits(amount||"0",6).toString()}catch{return "0"}})())} onClick={()=>void amountAction("approve")}>Approve transfer</button> <button className="action" disabled={busy||!w.address||wrong||!b||b.allowance<BigInt((()=>{try{return parseUnits(amount||"0",6).toString()}catch{return "0"}})())} onClick={()=>void amountAction("deposit")}>Add funds</button></div><details className="technical-details"><summary>Why approval may be needed</summary><p>The token contract requires wallet permission before the vault can transfer funds. Approval and deposit are separate wallet-confirmed transactions.</p></details></section><section className="panel"><h2>Withdraw funds</h2><p>Withdraw funds currently available in your vault.</p><label>Amount to withdraw (tUSD8)<input aria-label="Amount to withdraw in tUSD8" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} /></label><button disabled={busy||!w.address||wrong||!b} onClick={()=>void amountAction("withdraw")}>Withdraw</button></section></>}
- {view==="permissions"&&<section className="panel"><h2>Spending permission</h2><p>Choose the total amount an agent can spend, the most it can reserve for one task, and when that permission expires. The contract cannot provide managed agent identities here, so check both addresses before confirming.</p><form onSubmit={create} className="form-stack"><label>Agent address<input autoComplete="off" spellCheck={false} value={agent} onChange={e=>setAgent(e.target.value)} /></label><label>Merchant address<input autoComplete="off" spellCheck={false} value={merchant} onChange={e=>setMerchant(e.target.value)} /></label><label>Maximum total spending (tUSD8)<input inputMode="decimal" value={limit} onChange={e=>setLimit(e.target.value)} /></label><label>Maximum spending per task (tUSD8)<input inputMode="decimal" value={cap} onChange={e=>setCap(e.target.value)} /></label><label>Permission expires<input type="datetime-local" value={expiry} onChange={e=>setExpiry(e.target.value)} /></label><button className="action" disabled={busy||!w.address||wrong}>Set spending permission</button></form><details className="technical-details"><summary>Advanced: inspect or remove a permission</summary><label>Permission ID<input value={mandateId} onChange={e=>setMandateId(e.target.value)} /></label><div className="form-actions"><button onClick={()=>void inspect()}>View permission</button> <button disabled={!mandate||!w.address||wrong||mandate.owner.toLowerCase()!==w.address.toLowerCase()||mandate.revoked||busy} onClick={()=>void revoke()}>Remove permission</button></div>{mandate&&<ul className="fact-list">{[["Owner",mandate.owner],["Agent",mandate.agent],["Merchant",mandate.merchant],["Total limit",formatUnits(mandate.limit,6)+" tUSD8"],["Maximum per task",formatUnits(mandate.perSessionCap,6)+" tUSD8"],["Used capacity",formatUnits(mandate.used,6)+" tUSD8"],["Remaining capacity",formatUnits(mandate.limit-mandate.used,6)+" tUSD8"],["Expires",new Date(Number(mandate.expiresAt)*1000).toLocaleString()],["Permission removed",String(mandate.revoked)]].map(([k,v])=><li key={k}><span>{k}</span><strong>{v}</strong></li>)}</ul>}<p>Removing permission blocks new tasks. It does not cancel legitimate payments for tasks already opened.</p></details><p className="context-links"><a href="/sessions">Task sessions</a><a href="/activity">Wallet activity</a></p></section>}
- {result&&<section className="panel"><h2>Transaction update</h2><p role="status" aria-live="polite">{result}</p>{result.includes("https://explorer-test.qday.info/tx/")&&<details className="technical-details"><summary>View transaction details</summary><a href={result.slice(result.indexOf("https://explorer-test.qday.info/tx/"))} target="_blank" rel="noreferrer">Open Aevum receipt</a></details>}</section>}
- </div></main></SiteShell>;
+type Balances = { native: bigint; token: bigint; allowance: bigint; free: bigint };
+type Mandate = { owner: Address; agent: Address; merchant: Address; limit: bigint; perSessionCap: bigint; used: bigint; expiresAt: bigint; revoked: boolean };
+type MandateRow = { id: Hex; mandate: Mandate };
+const zeroAddress = `0x${"0".repeat(40)}`;
+function amountOrZero(value: string) { try { return parseUnits(value || "0", 6); } catch { return 0n; } }
+
+export default function AppPage() {
+  const pathname = usePathname();
+  const view = pathname.endsWith("/vault") ? "funds" : pathname.endsWith("/permissions") ? "permissions" : "home";
+  const wallet = useWallet();
+  const [balances, setBalances] = useState<Balances>();
+  const [readError, setReadError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [agent, setAgent] = useState("");
+  const [merchant, setMerchant] = useState("");
+  const [limit, setLimit] = useState("");
+  const [cap, setCap] = useState("");
+  const [expiry, setExpiry] = useState("");
+  const [mandateId, setMandateId] = useState("");
+  const [mandate, setMandate] = useState<Mandate>();
+  const [mandates, setMandates] = useState<MandateRow[]>([]);
+  const [mandateMessage, setMandateMessage] = useState("");
+  const [mandatesBusy, setMandatesBusy] = useState(false);
+  const [result, setResult] = useState("");
+  const wrongNetwork = wallet.chainId !== undefined && wallet.chainId !== 44005;
+  const requestedAmount = amountOrZero(amount);
+  const needsApproval = !!balances && requestedAmount > balances.allowance;
+
+  async function refreshBalances() {
+    if (!wallet.address || wallet.chainId !== 44005) { setBalances(undefined); return; }
+    try {
+      setReadError("");
+      const [native, token, allowance, free] = await Promise.all([
+        publicClient.getBalance({ address: wallet.address }),
+        publicClient.readContract({ address: tokenAddress, abi: erc20Abi, functionName: "balanceOf", args: [wallet.address] }),
+        publicClient.readContract({ address: tokenAddress, abi: erc20Abi, functionName: "allowance", args: [wallet.address, vaultAddress] }),
+        publicClient.readContract({ address: vaultAddress, abi: settleLayerVaultAbi, functionName: "free", args: [wallet.address] }),
+      ]);
+      setBalances({ native, token, allowance, free });
+    } catch (error) { setBalances(undefined); setReadError(error instanceof Error ? error.message : "Aevum balance read failed."); }
+  }
+
+  useEffect(() => { void refreshBalances(); }, [wallet.address, wallet.chainId, wallet.refresh]);
+
+  async function refreshMandates() {
+    if (!wallet.address || wallet.chainId !== 44005) { setMandates([]); return; }
+    setMandatesBusy(true); setMandateMessage("Loading recent permissions…");
+    try {
+      const latest = await publicClient.getBlockNumber();
+      const deployed = BigInt(evidence.deployment.contract.deploymentBlock);
+      const from = latest - deployed > 10_000n ? latest - 9_999n : deployed;
+      const ownerTopic = `0x${wallet.address.slice(2).toLowerCase().padStart(64, "0")}` as Hex;
+      const logs: { data: Hex; topics: Hex[] }[] = [];
+      const signature = toEventSelector("MandateCreated(bytes32,address,address,address,uint128,uint128,uint64)");
+      for (let start = from; start <= latest; start += 1000n) {
+        const end = start + 999n > latest ? latest : start + 999n;
+        const batch = await publicClient.request({ method: "eth_getLogs", params: [{ address: vaultAddress, fromBlock: toHex(start), toBlock: toHex(end), topics: [signature, null, ownerTopic] }] }) as { data: Hex; topics: Hex[] }[];
+        logs.push(...batch);
+      }
+      const ids = [...new Set(logs.flatMap((log) => {
+        try { return [decodeEventLog({ abi: settleLayerVaultAbi, eventName: "MandateCreated", data: log.data, topics: log.topics as [Hex, ...Hex[]] }).args.mandateId]; } catch { return []; }
+      }))];
+      const rows = await Promise.all(ids.map(async (id) => {
+        try {
+          const item = await publicClient.readContract({ address: vaultAddress, abi: settleLayerVaultAbi, functionName: "getMandate", args: [id] });
+          return item.owner.toLowerCase() === wallet.address?.toLowerCase() ? { id, mandate: item } : null;
+        } catch { return null; }
+      }));
+      const valid = rows.filter((row): row is MandateRow => row !== null).reverse();
+      setMandates(valid);
+      setMandateMessage(`Recent onchain permissions · last ${Number(latest - from + 1n).toLocaleString()} blocks.`);
+    } catch (error) { setMandateMessage(`Permissions could not be loaded: ${error instanceof Error ? error.message : "Aevum RPC error"}.`); }
+    finally { setMandatesBusy(false); }
+  }
+
+  useEffect(() => { if (view === "permissions" && wallet.address && wallet.chainId === 44005) void refreshMandates(); }, [view, wallet.address, wallet.chainId]);
+
+  async function sendTransaction(write: () => Promise<Hex>, expected: "approval" | "deposit" | "withdraw" | "MandateCreated" | "MandateRevoked", expectedAmount?: bigint) {
+    if (!wallet.address) throw new Error("Connect a wallet first.");
+    if (wallet.chainId !== 44005) throw new Error("Switch to Aevum Testnet first.");
+    if (busy) throw new Error("A transaction is already pending.");
+    setBusy(true); setResult("Waiting for wallet confirmation…");
+    try {
+      const hash = await write();
+      setResult("Transaction submitted. Waiting for its confirmed receipt…");
+      const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
+      if (receipt.status !== "success") throw new Error("Transaction reverted. No success recorded.");
+      const matching = receipt.logs.some((log) => {
+        if (expected === "approval") {
+          if (log.address.toLowerCase() !== tokenAddress.toLowerCase()) return false;
+          try { const event = decodeEventLog({ abi: erc20Abi, eventName: "Approval", data: log.data, topics: log.topics }); return event.args.owner.toLowerCase() === wallet.address?.toLowerCase() && event.args.spender.toLowerCase() === vaultAddress.toLowerCase() && event.args.value === expectedAmount; } catch { return false; }
+        }
+        if (log.address.toLowerCase() !== vaultAddress.toLowerCase()) return false;
+        try {
+          if (expected === "deposit") { const event = decodeEventLog({ abi: settleLayerVaultAbi, eventName: "Deposited", data: log.data, topics: log.topics }); return event.args.owner.toLowerCase() === wallet.address?.toLowerCase() && event.args.amount === expectedAmount; }
+          if (expected === "withdraw") { const event = decodeEventLog({ abi: settleLayerVaultAbi, eventName: "Withdrawn", data: log.data, topics: log.topics }); return event.args.owner.toLowerCase() === wallet.address?.toLowerCase() && event.args.amount === expectedAmount; }
+          if (expected === "MandateCreated") { const event = decodeEventLog({ abi: settleLayerVaultAbi, eventName: "MandateCreated", data: log.data, topics: log.topics }); return event.args.owner.toLowerCase() === wallet.address?.toLowerCase(); }
+          const event = decodeEventLog({ abi: settleLayerVaultAbi, eventName: "MandateRevoked", data: log.data, topics: log.topics }); return event.args.owner.toLowerCase() === wallet.address?.toLowerCase();
+        } catch { return false; }
+      });
+      if (!matching) throw new Error("Receipt confirmed but the expected contract event was not found; outcome is ambiguous.");
+      setResult(`${expected === "approval" ? "Token approval" : expected === "deposit" ? "Funds added" : expected === "withdraw" ? "Withdrawal" : expected === "MandateCreated" ? "Spending permission" : "Permission removal"} confirmed · block ${receipt.blockNumber} · ${hash}`);
+      wallet.refreshBalances(); await refreshBalances();
+      return receipt;
+    } catch (error) { setResult(error instanceof Error ? error.message : "Transaction failed."); throw error; }
+    finally { setBusy(false); }
+  }
+
+  async function amountAction(kind: "approve" | "deposit" | "withdraw") {
+    try {
+      const entered = kind === "withdraw" ? withdrawAmount : amount;
+      const value = parseUnits(entered, 6);
+      if (value <= 0n) throw new Error("Enter an amount greater than zero, with up to six decimal places.");
+      if ((kind === "deposit" || kind === "approve") && balances && value > balances.token) throw new Error("Your wallet does not have enough tUSD8 for this amount.");
+      if (kind === "withdraw" && balances && value > balances.free) throw new Error("That is more than the available vault balance.");
+      await sendTransaction(async () => {
+        const client = createWalletClient({ account: wallet.address!, chain, transport: custom(window.ethereum!) });
+        if (kind === "approve") return client.writeContract({ account: wallet.address!, chain, address: tokenAddress, abi: erc20Abi, functionName: "approve", args: [vaultAddress, value] });
+        if (kind === "deposit") return client.writeContract({ account: wallet.address!, chain, address: vaultAddress, abi: settleLayerVaultAbi, functionName: "deposit", args: [value] });
+        return client.writeContract({ account: wallet.address!, chain, address: vaultAddress, abi: settleLayerVaultAbi, functionName: "withdraw", args: [value] });
+      }, kind === "approve" ? "approval" : kind, value);
+    } catch (error) { setResult(error instanceof Error ? error.message : "Invalid amount."); }
+  }
+
+  async function createPermission(event: FormEvent) {
+    event.preventDefault();
+    try {
+      if (!isAddress(agent) || !isAddress(merchant)) throw new Error("Enter the approved agent and merchant addresses in advanced settings.");
+      const total = parseUnits(limit, 6), perTask = parseUnits(cap, 6), expiresAt = BigInt(Math.floor(new Date(expiry).getTime() / 1000));
+      if (total <= 0n || perTask <= 0n || perTask > total || expiresAt <= BigInt(Math.floor(Date.now() / 1000))) throw new Error("Check the limits and choose a future expiry.");
+      const receipt = await sendTransaction(async () => {
+        const client = createWalletClient({ account: wallet.address!, chain, transport: custom(window.ethereum!) });
+        return client.writeContract({ account: wallet.address!, chain, address: vaultAddress, abi: settleLayerVaultAbi, functionName: "createMandate", args: [agent as Address, merchant as Address, total, perTask, expiresAt] });
+      }, "MandateCreated");
+      const created = receipt.logs.flatMap((log) => { try { return [decodeEventLog({ abi: settleLayerVaultAbi, eventName: "MandateCreated", data: log.data, topics: log.topics })]; } catch { return []; } }).find((event) => event.eventName === "MandateCreated" && event.args.owner.toLowerCase() === wallet.address?.toLowerCase());
+      if (!created || created.eventName !== "MandateCreated") throw new Error("Confirmed transaction did not contain your permission record.");
+      setMandateId(created.args.mandateId); await inspect(created.args.mandateId); await refreshMandates();
+    } catch (error) { setResult(error instanceof Error ? error.message : "Could not create the permission."); }
+  }
+
+  async function inspect(id = mandateId) {
+    if (!/^0x[0-9a-fA-F]{64}$/.test(id)) { setMandateMessage("Enter a valid permission ID."); return; }
+    try {
+      const value = await publicClient.readContract({ address: vaultAddress, abi: settleLayerVaultAbi, functionName: "getMandate", args: [id as Hex] });
+      if (value.owner === zeroAddress) throw new Error("No permission was found for that ID.");
+      setMandate(value); setMandateId(id); setMandateMessage("Permission read from the Aevum vault.");
+    } catch (error) { setMandate(undefined); setMandateMessage(error instanceof Error ? error.message : "Permission lookup failed."); }
+  }
+
+  async function removePermission(id: Hex) {
+    setMandateId(id);
+    try {
+      await sendTransaction(async () => {
+        const client = createWalletClient({ account: wallet.address!, chain, transport: custom(window.ethereum!) });
+        return client.writeContract({ account: wallet.address!, chain, address: vaultAddress, abi: settleLayerVaultAbi, functionName: "revokeMandate", args: [id] });
+      }, "MandateRevoked");
+      await refreshMandates();
+    } catch { /* sendTransaction exposes the confirmed error in the status region. */ }
+  }
+
+  const titles = { home: "Delegate with confidence.", funds: "Your funds, in one place.", permissions: "Spending permissions." };
+  const descriptions = { home: "Give your agent a task. Stay in control of what it spends.", funds: "Add funds to your vault or withdraw what's available.", permissions: "Set the amount an agent can use and when that permission ends." };
+  const addLabel = needsApproval ? "Approve in wallet" : "Add funds";
+
+  return <SiteShell active="app"><main id="main" className={`container ${styles.main}`}><div className={styles.content}>
+    <header className={styles.pageHeading}><h1>{titles[view]}</h1><p>{descriptions[view]}</p></header>
+
+    {view === "home" && <>
+      <div className={styles.taskArea}><ManagedRunWorkspace availableAtomic={balances?.free} /></div>
+      <WorkspaceSettlement />
+      <details className={styles.advanced}><summary>More from your account</summary><div className={styles.context}><a href="/sessions">Task sessions</a><a href="/activity">Wallet activity</a><a href="/verification">Verify a transaction</a></div></details>
+    </>}
+
+    {view === "funds" && <div className={styles.funds}>
+      <section className={styles.balance} aria-live="polite"><div><p className={styles.balanceLabel}>Available funds</p>{!wallet.address ? <strong className={styles.balanceValue}>—</strong> : readError ? <strong className={styles.balanceValue}>Unavailable</strong> : balances ? <strong className={styles.balanceValue}>{formatUnits(balances.free, 6)} <small>tUSD8</small></strong> : <strong className={styles.balanceValue}>Loading…</strong>}<div className={styles.secondaryBalance}>{balances && <><span>Wallet balance {formatUnits(balances.token, 6)} tUSD8</span><span>Reserved funds are excluded</span></>}{readError && <span role="alert">{readError}</span>}</div></div><button type="button" disabled={!wallet.address || wrongNetwork} onClick={() => void refreshBalances()}>Refresh</button></section>
+      <div className={styles.fundingControls}>
+        <section><h2>Add funds</h2><form onSubmit={(event) => { event.preventDefault(); void amountAction(needsApproval ? "approve" : "deposit"); }}><label>Amount <input aria-label="Amount to add in tUSD8" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} /></label><div className="form-actions"><button className="action" disabled={busy || !wallet.address || wrongNetwork || !balances || requestedAmount <= 0n}>{busy ? "Waiting for wallet…" : addLabel}</button></div></form><p className={styles.controlNote}>{needsApproval ? "Approve this amount first. Confirm each wallet request." : "Funds move only after you confirm the wallet request."}</p><details className={styles.permissionDetails}><summary>Token approval details</summary><p>Allowance to vault: {balances ? `${formatUnits(balances.allowance, 6)} tUSD8` : "Unavailable"}. Approval and deposit are separate wallet-confirmed transactions.</p></details></section>
+        <section><h2>Withdraw</h2><form onSubmit={(event) => { event.preventDefault(); void amountAction("withdraw"); }}><label>Amount <input aria-label="Amount to withdraw in tUSD8" inputMode="decimal" value={withdrawAmount} onChange={(event) => setWithdrawAmount(event.target.value)} /></label><div className="form-actions"><button disabled={busy || !wallet.address || wrongNetwork || !balances || amountOrZero(withdrawAmount) <= 0n}>Withdraw available funds</button></div></form><p className={styles.controlNote}>Maximum {balances ? `${formatUnits(balances.free, 6)} tUSD8` : "Unavailable"}</p></section>
+      </div>
+      <details className={styles.advanced}><summary>Wallet and vault details</summary><p>Network: {wallet.chainId ?? "Unavailable"} · tQDAY for gas: {balances ? formatUnits(balances.native, 18) : "Unavailable"}</p><p>tUSD8: {tokenAddress} · Vault: {vaultAddress}</p>{result && <p role="status">{result}</p>}</details>
+    </div>}
+
+    {view === "permissions" && <>
+      <form onSubmit={createPermission} className={styles.permissionForm}>
+        <label>Total spending limit <span><input inputMode="decimal" value={limit} onChange={(event) => setLimit(event.target.value)} /> <small>tUSD8</small></span></label>
+        <label>Maximum per task <span><input inputMode="decimal" value={cap} onChange={(event) => setCap(event.target.value)} /> <small>tUSD8</small></span></label>
+        <label>Permission duration <input type="datetime-local" value={expiry} onChange={(event) => setExpiry(event.target.value)} /></label>
+        <button className={`action ${styles.primary}`} disabled={busy || !wallet.address || wrongNetwork}>Set spending permission</button>
+      </form>
+      <details className={styles.advanced}><summary>Advanced · agent and merchant</summary><p>These addresses are the identities authorized by the vault. Verify them before signing.</p><label>Agent address<input autoComplete="off" spellCheck={false} value={agent} onChange={(event) => setAgent(event.target.value)} /></label><label>Merchant address<input autoComplete="off" spellCheck={false} value={merchant} onChange={(event) => setMerchant(event.target.value)} /></label></details>
+      <section className={styles.permissionsList}><div className="summary-heading"><h2>Your permissions</h2><button type="button" disabled={!wallet.address || wrongNetwork || mandatesBusy} onClick={() => void refreshMandates()}>{mandatesBusy ? "Loading…" : "Refresh"}</button></div><p className={styles.controlNote}>{mandateMessage || "Recent owner-created permissions from Aevum Testnet."}</p>{mandates.length ? mandates.map(({ id, mandate: item }) => { const remaining = item.limit - item.used; const state = item.revoked ? "Removed" : item.expiresAt <= BigInt(Math.floor(Date.now() / 1000)) ? "Expired" : "Active"; return <article className={styles.permissionRow} key={id}><div><h3>{formatUnits(remaining, 6)} tUSD8 remaining</h3><p className={styles.permissionMeta}><span>{state}</span><span>Per task {formatUnits(item.perSessionCap, 6)} tUSD8</span><span>Expires {new Date(Number(item.expiresAt) * 1000).toLocaleDateString()}</span></p><details className={styles.permissionDetails}><summary>Permission details</summary><div className={styles.identity}><span>Agent {item.agent}</span><span>Merchant {item.merchant}</span><span>Permission ID {id}</span></div><p>Total {formatUnits(item.limit, 6)} tUSD8 · Used {formatUnits(item.used, 6)} tUSD8 · Owner {item.owner}</p><p>Removing permission blocks new tasks. It does not cancel legitimate payments already owed for open tasks.</p></details></div><div>{state === "Active" && <button type="button" disabled={busy || !wallet.address || wrongNetwork || item.owner.toLowerCase() !== wallet.address.toLowerCase()} onClick={() => void removePermission(id)}>Remove</button>}</div></article>; }) : <p className="empty-state">{wallet.address ? "No recent permissions found in the scanned range." : "Connect a wallet to view permissions."}</p>}</section>
+      <details className={styles.advanced}><summary>Scan coverage</summary><p>The frozen vault does not expose a complete owner-wide permission list. This view scans recent onchain creation events; older permissions may not appear. Enter a permission ID below to read its current contract state.</p><label>Permission ID<input value={mandateId} onChange={(event) => setMandateId(event.target.value)} /></label><button type="button" onClick={() => void inspect()}>Read permission ID</button>{mandate && <p>{mandate.revoked ? "Removed" : "Current"} · {formatUnits(mandate.limit - mandate.used, 6)} tUSD8 remaining</p>}</details>
+      {result && <p className={styles.update} role="status" aria-live="polite">{result}</p>}
+    </>}
+  </div></main></SiteShell>;
 }

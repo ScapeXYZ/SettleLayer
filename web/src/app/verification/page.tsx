@@ -6,6 +6,7 @@ import { HashDisplay } from "@/components/HashDisplay";
 import { SiteShell } from "@/components/SiteShell";
 import { readLive } from "@/lib/live";
 import { formatTokenAmount } from "@/lib/amount";
+import { TransactionLookup } from "@/components/TransactionLookup";
 
 export const revalidate = 60;
 
@@ -34,6 +35,7 @@ export default async function VerificationPage() {
   return <SiteShell active="verification"><main id="main" className="container">
     <header className="screen-head"><h1>Verification</h1><p>Check the saved payment receipts against the current vault state. Execution shows what happened; this page checks the evidence.</p><p className="page-next"><Link className="next-link" href="/execution"><span aria-hidden="true">←</span> Previous: Execution</Link></p></header>
     <div className="screen-body">
+      <TransactionLookup sample={evidence.merchantRun.settlements[0]?.transactionHash ?? evidence.decodedEvents.transactions[0]?.transactionHash ?? ""} />
       <section className="panel recorded-context" aria-label="Recorded settlement context"><p><strong>Recorded Task 3 outcome</strong> — {run.paidRequests.length} paid requests; {run.settlements.length} settlement transactions; {formatTokenAmount(run.session.redeemed, decimals)} tUSD8 settled; {formatTokenAmount(run.session.unusedReservation, decimals)} tUSD8 released.</p></section>
       <section className="panel live-panel" data-live-read>
         <div className="section-heading"><h2>Live from Aevum</h2>

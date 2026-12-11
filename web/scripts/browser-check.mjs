@@ -1,5 +1,6 @@
-import { mkdir, readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { mkdir, readFile, mkdtemp, rm } from "node:fs/promises";
+import { dirname, resolve, join } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 
@@ -11,8 +12,9 @@ const axePath = resolve(appRoot, "node_modules/axe-core/axe.min.js");
 const axeSource = await readFile(axePath, "utf8");
 const review = resolve(appRoot, "review");
 await mkdir(review, { recursive: true });
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--no-proxy-server"] });
-const routes = ["/", "/execution", "/verification"];
+const profile = await mkdtemp(join(tmpdir(), "settlelayer-browser-"));
+const browser = await puppeteer.launch({ executablePath: chrome, userDataDir: profile, dumpio: true, headless: true, args: ["--no-first-run", "--no-default-browser-check"] });
+const routes = ["/", "/execution", "/verification", "/app", "/app/vault", "/app/permissions", "/sessions", "/app/ai", "/activity"];
 const widths = [360, 390, 768, 1280, 1440, 1920];
 const errors = [];
 
@@ -68,7 +70,7 @@ try {
         }
       }
       if (width === 390 || width === 1280) {
-        const name = route === "/" ? "overview" : route.slice(1);
+        const name = route === "/" ? "overview" : route.slice(1).replaceAll("/", "-");
         await page.screenshot({ path: resolve(review, `${name}-${width}.png`), fullPage: true });
       }
       if (width === 1280) {
@@ -84,6 +86,14 @@ try {
           if (receiptData.length !== 2 || !receiptData[0].includes("0.01") || !receiptData[1].includes("0.007")) throw new Error(`settlement receipt increments are incorrect: ${JSON.stringify(receiptData)}`);
           if (!(await page.$('footer a[href="https://github.com/ScapeXYZ/SettleLayer"]')) || !(await page.$$('a[href*="/tx/"]')).length) throw new Error("public repository or transaction evidence links are missing");
           console.log("PASS verification evidence: incremental receipts, performance, security and external evidence links are present");
+          await page.evaluate(() => [...document.querySelectorAll("button")].find((button) => button.textContent?.includes("Load recorded project transaction"))?.click());
+          await page.waitForFunction(() => {
+            const panel = [...document.querySelectorAll(".panel")].find((item) => item.querySelector("h2")?.textContent?.includes("Check a transaction"));
+            return Boolean(panel?.querySelector(".callout h3"));
+          }, { timeout: 20000 });
+          const lookup = await page.$eval(".panel", (panel) => panel.querySelector(".callout")?.textContent ?? "");
+          if (!lookup.includes("Confirmed") || lookup.includes("Not a verified SettleLayer operation")) throw new Error(`recorded transaction lookup did not verify a supported live receipt: ${lookup.slice(0, 400)}`);
+          console.log("PASS arbitrary transaction lookup: genuine recorded hash resolved to a confirmed supported protocol receipt");
         }
         await page.$$eval("details", (items) => items.forEach((item) => { item.open = true; }));
         await page.setBypassCSP(true);
@@ -132,8 +142,46 @@ try {
   console.log("PASS reduced motion: page is static while reduced motion is emulated");
   console.log("PASS viewport sweep: no horizontal overflow at 360, 390, 768, 1280, 1440, 1920");
   await page.close();
+
+  const walletPage = await browser.newPage();
+  walletPage.on("pageerror", (error) => errors.push(`mock wallet: ${error.message}`));
+  await walletPage.evaluateOnNewDocument(() => {
+    const accounts = ["0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"];
+    const listeners = new Map();
+    let index = 0, connected = false, chainId = "0x1", requestCount = 0;
+    Object.defineProperty(window, "ethereum", { configurable: true, value: {
+      request: async ({ method, params }) => {
+        if (method === "eth_accounts") return connected ? [accounts[index]] : [];
+        if (method === "eth_requestAccounts") { connected = true; if (requestCount++ > 0) index = 1; return [accounts[index]]; }
+        if (method === "eth_chainId") return chainId;
+        if (method === "wallet_switchEthereumChain") { chainId = params[0].chainId; for (const fn of listeners.get("chainChanged") ?? []) fn(chainId); return null; }
+        if (method === "wallet_addEthereumChain") { chainId = params[0].chainId; for (const fn of listeners.get("chainChanged") ?? []) fn(chainId); return null; }
+        throw Object.assign(new Error(`Unexpected mock wallet method ${method}`), { code: 4200 });
+      },
+      on: (event, fn) => { const list = listeners.get(event) ?? []; list.push(fn); listeners.set(event, list); },
+      removeListener: (event, fn) => listeners.set(event, (listeners.get(event) ?? []).filter((item) => item !== fn)),
+    } });
+  });
+  await walletPage.goto(new URL("/app", base), { waitUntil: "load" });
+  const clickButtonText = async (label) => {
+    const clicked = await walletPage.evaluate((text) => { const button = [...document.querySelectorAll("button")].find((node) => node.textContent?.trim() === text); if (!button) return false; button.click(); return true; }, label);
+    if (!clicked) throw new Error(`mock wallet acceptance could not find button: ${label}`);
+  };
+  await clickButtonText("Connect wallet");
+  await walletPage.waitForFunction(() => document.querySelector('[aria-label^="Connected wallet"]')?.getAttribute("aria-label")?.toLowerCase().includes("0xaaaa"));
+  if (!(await walletPage.$eval("header.masthead", (node) => node.textContent ?? "")).includes("Wrong network")) throw new Error("mock wallet wrong-network state was not shown");
+  await clickButtonText("Switch network");
+  await walletPage.waitForFunction(() => document.querySelector("header.masthead")?.textContent?.includes("Aevum Testnet"));
+  await walletPage.click('[aria-label^="Connected wallet"]');
+  await clickButtonText("Change account");
+  await walletPage.waitForFunction(() => document.querySelector('[aria-label^="Connected wallet"]')?.getAttribute("aria-label")?.toLowerCase().includes("0xbbbb"));
+  await clickButtonText("Disconnect");
+  await walletPage.waitForFunction(() => [...document.querySelectorAll("button")].some((node) => node.textContent?.trim() === "Connect wallet"));
+  console.log("PASS mocked EIP-1193 wallet: connect, wrong-network detection, chain switch, account switch, disconnect (not live-wallet acceptance)");
+  await walletPage.close();
 } finally {
   await browser.close();
+  await rm(profile, { recursive: true, force: true });
 }
 
 if (errors.length) throw new Error(`browser console/page errors: ${JSON.stringify(errors)}`);

@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const root = ".next";
+const root = process.env.NEXT_DIST_DIR || ".next";
 const patterns = [
   /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/i,
   /0x[\da-f]{130}/i,

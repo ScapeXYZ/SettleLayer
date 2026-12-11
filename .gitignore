@@ -1,6 +1,7 @@
 node_modules/
 /.pnpm-store/
 .next/
+web/.next-*/
 web/src/generated/
 web/review/
 web/.hallmark/

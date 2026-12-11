@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "./Brand";
+import { AppHeader } from "./AppHeader";
 
 const release = "959cde7bc403de121db14037ba093ab5c2412560";
 const repository = "https://github.com/ScapeXYZ/SettleLayer";
@@ -7,16 +8,7 @@ const repository = "https://github.com/ScapeXYZ/SettleLayer";
 export function SiteShell({ children, active, theme = "light" }: { children: React.ReactNode; active: string; theme?: "light" | "dark" }) {
   return <>
     <a className={`skip skip-${theme}`} href="#main">Skip to content</a>
-    <div className={`site-theme theme-${theme}`}><header className="masthead"><div className="container masthead-inner">
-      <Brand />
-      <nav className="nav" aria-label="Main navigation">
-        <Link href="/" aria-current={active === "overview" ? "page" : undefined}>Overview</Link>
-        <Link href="/execution" aria-current={active === "execution" ? "page" : undefined}>Execution</Link>
-        <Link href="/verification" aria-current={active === "verification" ? "page" : undefined}>Verification</Link>
-        <Link className="action launch-app-link" href="/app" aria-current={active === "app" ? "page" : undefined}>Launch App</Link>
-      </nav>
-      <span className="repo">Aevum Testnet</span>
-    </div></header>
+    <div className={`site-theme theme-${theme}`}><AppHeader active={active} theme={theme} />
     {children}
     <footer className="footer">
       <div className="container footer-inner">

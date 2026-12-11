@@ -14,6 +14,8 @@
     "test:contrast": "node scripts/contrast-check.mjs",
     "test:invalid-artifact": "node scripts/failure-injection.mjs",
     "test:browser": "node scripts/browser-check.mjs",
+    "test:rpc": "node scripts/rpc-read-check.mjs",
+    "test:wallet-smoke": "node scripts/wallet-smoke.mjs",
     "scan:bundle": "node scripts/scan-bundle.mjs",
     "typecheck": "node scripts/build-data.mjs && tsc --noEmit"
   },
