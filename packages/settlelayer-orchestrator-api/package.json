@@ -1,0 +1,27 @@
+{
+  "name": "@settlelayer/orchestrator-api",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "start": "tsx src/main.ts",
+    "start:worker": "tsx src/worker-main.ts"
+  },
+  "dependencies": {
+    "@settlelayer/agent-contract": "workspace:*",
+    "@settlelayer/merchant": "workspace:*",
+    "@settlelayer/offchain": "workspace:^",
+    "@settlelayer/orchestration-contract": "workspace:*",
+    "hono": "4.13.18",
+    "viem": "2.57.12",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

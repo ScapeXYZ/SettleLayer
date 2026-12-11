@@ -63,7 +63,9 @@ export function assertCredentialIsolation(env: NodeJS.ProcessEnv): void {
 type EventPayload = RunEvent extends infer E ? E extends RunEvent ? Omit<E, "eventId" | "sequence" | "timestamp" | "runId" | "attemptId"> : never : never;
 
 export interface SessionOpeningPort {
-  openAndRegister(input: { mandateId: Hex; owner: Address; merchant: Address; merchantUrl: string; agent: LocalAccount; limits: AgentRunLimits; emit: (event: EventPayload) => Promise<void>; onOpened: (session: { sessionId: Hex; mandateId: Hex; reservation: bigint; runBudget: bigint; serviceEnd: bigint; claimDeadline: bigint }) => Promise<void> }): Promise<{
+  openAndRegister(input: { mandateId: Hex; owner: Address; merchant: Address; merchantUrl: string; agent: LocalAccount; limits: AgentRunLimits; emit: (event: EventPayload) => Promise<void>;
+    onBroadcast: (transactionHash: Hex) => Promise<void>;
+    onOpened: (session: { sessionId: Hex; mandateId: Hex; reservation: bigint; runBudget: bigint; serviceEnd: bigint; claimDeadline: bigint }) => Promise<void> }): Promise<{
     sessionId: Hex; mandateId: Hex; reservation: bigint; runBudget: bigint; serviceEnd: bigint; claimDeadline: bigint; registeredAtBlock: bigint;
   }>;
 }
@@ -93,6 +95,9 @@ export interface AgentRunOptions {
   deploymentVerifier?: (client: ReturnType<typeof createPublicClient>, config: MerchantConfig) => Promise<void>;
   /** Test-only local-fork state adapter. Live execution always reads the configured RPC directly. */
   financialStateReader?: (input: { sessionId: Hex; artifact: RunArtifact }) => Promise<{ agent: Address; merchant: Address; mandateId: Hex; maxAmount: bigint; redeemed: bigint; claimDeadline: bigint; status: number }>;
+  assertMayExecute?: (point: "before_session_open" | "before_model_iteration" | "before_paid_service_call") => Promise<void> | void;
+  onAttemptCreated?: (artifactPath: string) => Promise<void>;
+  onProgress?: (state: "opening" | "running" | "finalizing", details: { sessionId?: Hex; openTransactionHash?: Hex }) => Promise<void>;
 }
 
 interface PendingPayment { toolCallId: string; requestId: string; toolName: string; arguments: unknown; cumulativeAmount: string; price: string; voucherSignature: Hex; createdAt: string; state: "pending" }
@@ -248,6 +253,7 @@ export async function runAgentAttempt(options: AgentRunOptions): Promise<{ artif
     sourceCommitHash: options.sourceCommitHash ?? null, sourceTreeClean: options.sourceTreeClean ?? null,
     createdAt: nowIso(), startedAt: nowIso(), finishedAt: null };
   const journal = await AttemptJournal.create(options.rootDir, options.runId, attemptId, metadata);
+  await options.onAttemptCreated?.(journal.artifactPath);
   const emit = (e: EventPayload) => journal.emit(e);
   let sessionOpened = false;
   let sigintReceived = false; let rejectSigint!: (error: Error) => void;
@@ -269,18 +275,22 @@ export async function runAgentAttempt(options: AgentRunOptions): Promise<{ artif
     await (options.deploymentVerifier ?? verifyDeployment)(client, merchantConfig);
     const merchant = await validatePricing(fetchImpl, options.merchantUrl, options.vault, options.token);
     (journal.artifact.metadata as { merchant: Address }).merchant = merchant;
+    await options.assertMayExecute?.("before_session_open");
+    await options.onProgress?.("opening", {});
     const session = await options.sessionPort.openAndRegister({ mandateId: options.mandateId, owner: options.owner, merchant, merchantUrl: options.merchantUrl,
       agent: options.agent, limits, emit, onOpened: async (opened) => {
         sessionOpened = true;
         journal.artifact.session = { mandateId: opened.mandateId, sessionId: opened.sessionId, reservation: opened.reservation.toString(), runBudget: opened.runBudget.toString(),
           serviceDeadline: new Date(Number(opened.serviceEnd) * 1000).toISOString(), claimDeadline: new Date(Number(opened.claimDeadline) * 1000).toISOString() };
         journal.artifact.budget.reservation = opened.reservation.toString(); journal.artifact.budget.remainingRunBudget = opened.runBudget.toString(); await journal.flush();
-      } });
+        await options.onProgress?.("running", { sessionId: opened.sessionId });
+      }, onBroadcast: async (transactionHash) => options.onProgress?.("opening", { openTransactionHash: transactionHash }) });
     const evidence = journal.artifact.evidence;
     const input: unknown[] = [{ role: "user", content: `${options.goal}\n\nSubject address: ${options.targetAddress}` }];
     journal.artifact.transcript.push({ role: "user", content: safeText(`${options.goal} Subject address: ${options.targetAddress}`, 8000) });
     let paidCallCount = 0; let reportRepairUsed = false; let finalReport: z.infer<typeof ReportSchema> | null = null;
     for (let requestIndex = 0; requestIndex < limits.maxModelRequests; requestIndex++) {
+      await options.assertMayExecute?.("before_model_iteration");
       if (sigintReceived) throw new Error("sigint_best_effort_interrupted");
       const remaining = deadline - Date.now(); if (remaining <= 0) throw new Error("orchestration_deadline_exceeded");
       const requestTimeout = Math.min(limits.modelTimeoutMs, remaining);
@@ -373,6 +383,7 @@ export async function runAgentAttempt(options: AgentRunOptions): Promise<{ artif
       if (BigInt(sessionStatus.data.serviceEnd) < BigInt(Math.floor(Date.now() / 1000)) + 300n || BigInt(sessionStatus.data.maxAmount) !== session.reservation) throw new Error("session_policy_changed");
       assertCumulativeAmountIncreases(currentSpend, currentSpend + price);
       const requestId = `agent-${randomUUID()}`; const nextCumulative = currentSpend + price;
+      await options.assertMayExecute?.("before_paid_service_call");
       const signature = await signVoucher(options.agent, { verifyingContract: options.vault }, { sessionId: session.sessionId, cumulativeAmount: nextCumulative });
       const pending: PendingPayment = { toolCallId: safeText(call.callId, 128), requestId, toolName: args.toolName, arguments: args.arguments, cumulativeAmount: nextCumulative.toString(), price: price.toString(), voucherSignature: signature, createdAt: nowIso(), state: "pending" };
       await journal.persistPending(pending);
@@ -382,10 +393,20 @@ export async function runAgentAttempt(options: AgentRunOptions): Promise<{ artif
       if (args.toolName === "token_flows" && "toBlock" in args.arguments && args.arguments.toBlock) query.set("toBlock", args.arguments.toBlock);
       const headers = { "x-settlelayer-request-id": requestId, "x-settlelayer-session-id": session.sessionId, "x-settlelayer-cumulative-amount": nextCumulative.toString(), "x-settlelayer-voucher-signature": signature };
       let paidResponse: Response | undefined; let transportError: unknown;
+      let paidCallGateChecked = false;
       for (let retry = 0; retry <= limits.merchantTransportRetries; retry++) {
         if (retry > 0) await emit({ type: "tool_retry", toolCallId: safeText(call.callId, 128), requestId, retryOfRequestId: requestId, reason: "transport retry reuses identical voucher binding" });
-        try { paidResponse = await fetchWithTimeout(fetchImpl, `${options.merchantUrl.replace(/\/$/, "")}${endpoint}?${query.toString()}`, { method: "GET", headers }, Math.min(15_000, Math.max(1000, deadline - Date.now()))); break; }
-        catch (error) { transportError = error; }
+        try {
+          if (!paidCallGateChecked) {
+            await options.assertMayExecute?.("before_paid_service_call");
+            paidCallGateChecked = true;
+          }
+          paidResponse = await fetchWithTimeout(fetchImpl, `${options.merchantUrl.replace(/\/$/, "")}${endpoint}?${query.toString()}`, { method: "GET", headers }, Math.min(15_000, Math.max(1000, deadline - Date.now())));
+          break;
+        } catch (error) {
+          if (error instanceof Error && error.message === "kill_switch_enabled") { await journal.clearPending(); throw error; }
+          transportError = error;
+        }
       }
       if (!paidResponse) {
         const reconcile = await getJson(fetchImpl, `${options.merchantUrl.replace(/\/$/, "")}/v1/sessions/${session.sessionId}`).catch(() => null);
@@ -476,6 +497,7 @@ export async function runAgentAttempt(options: AgentRunOptions): Promise<{ artif
     }
     if (!finalReport) throw new Error("model_iteration_limit_or_report_missing");
     journal.artifact.report = finalReport;
+    await options.onProgress?.("finalizing", { sessionId: session.sessionId });
     recoveryState(journal.artifact).failureClassification = "successful";
     await closeSession(options, merchant, session.sessionId, BigInt(journal.artifact.budget.acceptedSpend), journal, emit);
     journal.artifact.lifecycleStatus = "pending_settlement";
@@ -926,6 +948,7 @@ export async function createProductionSessionPort(input: { clientUrl: string; va
     const hash = await simulateEstimateAndBroadcastSessionOpening({ simulate: () => client.simulateContract(base),
       estimate: () => client.estimateContractGas(base), gasBalance, gasPrice,
       broadcast: (gas) => wallet.writeContract({ ...base, gas, gasPrice, type: "legacy" }) });
+    await args.onBroadcast(hash);
     const receipt = await client.waitForTransactionReceipt({ hash, timeout: 45_000, pollingInterval: 200 });
     if (receipt.status !== "success") throw new Error("session_open_transaction_failed");
     const logs = parseEventLogs({ abi: settleLayerVaultAbi, logs: receipt.logs, eventName: "SessionOpened", strict: true });

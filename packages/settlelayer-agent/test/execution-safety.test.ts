@@ -148,5 +148,5 @@ test("production session opener rejects a public RPC before it can broadcast", a
     rpcUrl: "https://rpc-test.qday.info", forkRehearsal: true });
   await assert.rejects(port.openAndRegister({ mandateId: `0x${"a".repeat(64)}`, owner: actors[0], merchant: actors[2],
     merchantUrl: "http://127.0.0.1:8787", agent: privateKeyToAccount(generatePrivateKey()), limits: DEFAULT_LIMITS,
-    emit: async () => undefined, onOpened: async () => undefined }), /exact_127_0_0_1/);
+    emit: async () => undefined, onBroadcast: async () => { throw new Error("unexpected_broadcast"); }, onOpened: async () => undefined }), /exact_127_0_0_1/);
 });
