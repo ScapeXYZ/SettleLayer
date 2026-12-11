@@ -268,6 +268,32 @@ export class OrchestratorWorker {
     catch { return false; }
   }
 
+  async readiness(): Promise<{ ready: boolean; recoveryComplete: boolean; leaseOwned: boolean; executionEnabled: boolean; killSwitchClear: boolean; reasons: string[] }> {
+    const reasons: string[] = [];
+    let leaseOwned = false;
+    try { this.assertLease(); leaseOwned = true; } catch { reasons.push("worker_lease_not_owned"); }
+    if (!this.recoveryComplete || this.activeRecovery) reasons.push("worker_recovery_incomplete");
+    if (!this.config.executionEnabled || !this.config.liveExecutionAuthorized || !this.config.openAiKeyRotated || !this.db.executionEnabled()) reasons.push("execution_not_authorized_or_enabled");
+    let killSwitchClear = false;
+    try { killSwitchClear = (await readFile(this.config.killSwitchPath, "utf8")).trim() === "RUN"; } catch { /* fail closed */ }
+    if (!killSwitchClear) reasons.push("kill_switch_engaged");
+    const ready = reasons.length === 0;
+    return { ready, recoveryComplete: this.recoveryComplete && !this.activeRecovery, leaseOwned, executionEnabled: this.config.executionEnabled && this.config.liveExecutionAuthorized && this.db.executionEnabled(), killSwitchClear, reasons };
+  }
+
+  async activateExecution(authorization: string): Promise<void> {
+    if (authorization !== "I_REVIEWED_PREFLIGHT_AND_AUTHORIZE_LIVE_EXECUTION") throw new Error("execution_activation_authorization_invalid");
+    this.assertLease();
+    if (!this.started || !this.recoveryComplete || this.activeRecovery || !this.config.executionEnabled || !this.config.liveExecutionAuthorized || !this.config.openAiKeyRotated) {
+      throw new Error("execution_activation_preconditions_failed");
+    }
+    let killSwitchClear = false;
+    try { killSwitchClear = (await readFile(this.config.killSwitchPath, "utf8")).trim() === "RUN"; } catch { /* fail closed */ }
+    if (!killSwitchClear) throw new Error("execution_activation_kill_switch_engaged");
+    this.db.setExecutionEnabled(true, Date.now());
+    this.assertLease();
+  }
+
   private async assertMayExecute(): Promise<void> {
     this.assertLease();
     if (this.stopping || !(await this.mayStartNewWork())) throw new Error("kill_switch_enabled");

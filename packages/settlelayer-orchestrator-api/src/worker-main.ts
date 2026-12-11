@@ -14,7 +14,24 @@ async function start(): Promise<void> {
       return;
     }
     if (request.method === "GET" && request.url === "/healthz/ready") {
-      response.writeHead(503).end('{"ready":false,"reasons":["mandatory_acceptance_not_complete","execution_disabled"]}');
+      void worker.readiness().then(result => response.writeHead(result.ready ? 200 : 503).end(JSON.stringify(result)))
+        .catch(() => response.writeHead(503).end('{"ready":false,"recoveryComplete":false,"leaseOwned":false,"executionEnabled":false,"killSwitchClear":false,"reasons":["readiness_check_failed"]}'));
+      return;
+    }
+    if (request.method === "POST" && request.url === "/operator/activate-execution") {
+      if (request.socket.remoteAddress !== "127.0.0.1" && request.socket.remoteAddress !== "::1" && request.socket.remoteAddress !== "::ffff:127.0.0.1") {
+        response.writeHead(403).end('{"error":"local_operator_access_required"}');
+        return;
+      }
+      let body = "";
+      request.on("data", chunk => { body += String(chunk); if (body.length > 4096) { response.writeHead(413).end('{"error":"request_too_large"}'); request.destroy(); } });
+      request.on("end", () => {
+        try {
+          const parsed = JSON.parse(body) as { authorization?: unknown };
+          if (typeof parsed.authorization !== "string") throw new Error("execution_activation_authorization_invalid");
+          void worker.activateExecution(parsed.authorization).then(() => response.writeHead(204).end()).catch(() => response.writeHead(403).end('{"error":"activation_rejected"}'));
+        } catch { response.writeHead(400).end('{"error":"invalid_request"}'); }
+      });
       return;
     }
     response.writeHead(404).end('{"error":"not_found"}');

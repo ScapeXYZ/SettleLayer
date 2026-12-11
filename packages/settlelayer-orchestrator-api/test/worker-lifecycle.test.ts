@@ -1,14 +1,14 @@
 ﻿import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { JobSchema, CreateJobRequestSchema } from "@settlelayer/orchestration-contract";
 import { OrchestratorDatabase } from "../src/database.js";
 import { OrchestratorWorker, loadWorkerConfig } from "../src/worker.js";
 
-async function fixture() {
+async function fixture(workerEnv: NodeJS.ProcessEnv = {}) {
   const dir = await mkdtemp(join(tmpdir(), "settlelayer-worker-"));
   const path = join(dir, "jobs.sqlite");
   const a = new OrchestratorDatabase(path);
@@ -22,14 +22,15 @@ async function fixture() {
     OPENAI_API_KEY_FILE: join(dir, "unused-openai.key"),
     SETTLELAYER_EVIDENCE_DIR: join(dir, "evidence"),
     SETTLELAYER_MANAGED_AGENT_ADDRESS: `0x${"2".repeat(40)}`,
-    SETTLELAYER_MERCHANT_ADDRESS: `0x${"3".repeat(40)}`
+    SETTLELAYER_MERCHANT_ADDRESS: `0x${"3".repeat(40)}`,
+    ...workerEnv
   });
 
   const first = new OrchestratorWorker(config, a);
   const second = new OrchestratorWorker(config, b);
 
   return {
-    a, b, first, second,
+    a, b, first, second, config,
     async cleanup() {
       await first.stop();
       await second.stop();
@@ -239,4 +240,45 @@ test("worker rejects execution after lease ownership is lost", async () => {
   } finally {
     await f.cleanup();
   }
+});
+
+test("readiness requires recovery, a valid lease, explicit execution activation, and a clear kill switch", async () => {
+  const f = await fixture();
+  try {
+    await f.first.start();
+    const worker = f.first as unknown as {
+      readiness: () => Promise<{ ready: boolean; reasons: string[] }>;
+      activateExecution: (authorization: string) => Promise<void>;
+      workerId: string;
+    };
+    const initial = await worker.readiness();
+    assert.equal(initial.ready, false);
+    assert.ok(initial.reasons.includes("execution_not_authorized_or_enabled"));
+    assert.ok(initial.reasons.includes("kill_switch_engaged"));
+    await assert.rejects(worker.activateExecution(""), /authorization_invalid/);
+    assert.equal(f.a.executionEnabled(), false);
+
+    f.a.releaseWorkerLease(worker.workerId);
+    const lostLease = await worker.readiness();
+    assert.equal(lostLease.ready, false);
+    assert.ok(lostLease.reasons.includes("worker_lease_not_owned"));
+  } finally { await f.cleanup(); }
+});
+
+test("authorized activation enables work only after recovery and while the kill switch is clear", async () => {
+  const f = await fixture({ ORCH_WORKER_EXECUTION_ENABLED: "true",
+    ORCH_LIVE_EXECUTION_AUTHORIZED: "I_REVIEWED_PREFLIGHT_AND_AUTHORIZE_LIVE_EXECUTION", ORCH_OPENAI_KEY_ROTATED: "YES",
+    SETTLELAYER_SOURCE_COMMIT_HASH: "a".repeat(40), SETTLELAYER_SOURCE_TREE_CLEAN: "true" });
+  try {
+    await writeFile(f.config.killSwitchPath, "RUN", "utf8");
+    await f.first.start();
+    const worker = f.first as unknown as { activateExecution: (authorization: string) => Promise<void>; readiness: () => Promise<{ ready: boolean; reasons: string[] }> };
+    await worker.activateExecution("I_REVIEWED_PREFLIGHT_AND_AUTHORIZE_LIVE_EXECUTION");
+    assert.equal(f.a.executionEnabled(), true);
+    assert.equal((await worker.readiness()).ready, true);
+    await writeFile(f.config.killSwitchPath, "STOP", "utf8");
+    const stopped = await worker.readiness();
+    assert.equal(stopped.ready, false);
+    assert.ok(stopped.reasons.includes("kill_switch_engaged"));
+  } finally { await f.cleanup(); }
 });

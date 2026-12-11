@@ -14,6 +14,9 @@ test("API defaults to loopback, accepts durable queued submissions, and does not
   assert.equal(config.host, "127.0.0.1");
   assert.equal(config.port, 8788);
   assert.equal(config.serviceAvailable, true);
+  assert.equal(config.workerHealthUrl, "http://127.0.0.1:8790/healthz/ready");
+  assert.equal(loadApiConfig({ ...valid, ORCH_WORKER_HOST: "orchestrator-worker", ORCH_WORKER_PORT: "8791" }).workerHealthUrl,
+    "http://orchestrator-worker:8791/healthz/ready");
 });
 
 test("wildcard binding requires explicit container authorization", () => {

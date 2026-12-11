@@ -12,7 +12,7 @@ const secondAccount = privateKeyToAccount(`0x${"2".repeat(64)}`);
 const origin = "https://preview.example.test";
 const config: ApiConfig = { host: "127.0.0.1", port: 8788, databasePath: ":memory:", allowedOrigins: new Set([origin]),
   allowedWallets: new Set([account.address.toLowerCase()]), managedAgentAddress: `0x${"2".repeat(40)}`,
-  merchantAddress: `0x${"3".repeat(40)}`, serviceAvailable: true };
+  merchantAddress: `0x${"3".repeat(40)}`, serviceAvailable: true, workerHealthUrl: "http://127.0.0.1:8790/healthz/ready" };
 
 function setup(now = 1_800_000_000_000) {
   const db = new OrchestratorDatabase(new DatabaseSync(":memory:"));

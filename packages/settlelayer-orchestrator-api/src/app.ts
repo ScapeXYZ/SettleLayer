@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { Hono } from "hono";
 import type { Context } from "hono";
+import { z } from "zod";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { ApiErrorSchema, CreateJobRequestSchema, CreateJobResponseSchema, FinancialResultSchema, GetJobResponseSchema,
   JobSchema, ListJobsQuerySchema, ListJobsResponseSchema, PublicConfigSchema } from "@settlelayer/orchestration-contract";
@@ -23,13 +24,20 @@ export function createApiApp(config: ApiConfig, db = new OrchestratorDatabase(co
   });
   app.get("/health", (c) => c.json({ status: "ok" }));
   app.get("/healthz/live", (c) => c.json({ status: "ok" }));
-  app.get("/config", (c) => c.json(PublicConfigSchema.parse({
+  app.get("/healthz/ready", async (c) => {
+    const readiness = await checkWorkerReadiness(config.workerHealthUrl);
+    return c.json({ ...readiness, checkedAt: new Date(clock()).toISOString() }, readiness.ready ? 200 : 503);
+  });
+  app.get("/config", async (c) => {
+    const readiness = await checkWorkerReadiness(config.workerHealthUrl);
+    return c.json(PublicConfigSchema.parse({
     chainId: 44005, network: "QDay Aevum Testnet", rpcUrl: "https://rpc-test.qday.info",
     vaultAddress: "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13", tokenAddress: "0x456569838f1d43009A91ebA4263147Afd7233483",
     tokenSymbol: "tUSD8", tokenDecimals: 6, managedAgentAddress: ADDRESS(config.managedAgentAddress), merchantAddress: ADDRESS(config.merchantAddress),
     reservationAtomic: "20000", spendingBudgetAtomic: "15000", serviceAvailable: config.serviceAvailable,
-    readiness: { ready: false, serviceAvailable: false, reasons: ["worker_readiness_not_verified", "execution_disabled"], checkedAt: new Date(clock()).toISOString() },
-  })));
+    readiness: { ...readiness, checkedAt: new Date(clock()).toISOString() },
+  }));
+  });
 
   const validatePost = (c: ApiContext): "origin" | "csrf" | undefined => {
     const origin = c.req.header("origin");
@@ -142,6 +150,30 @@ export function createApiApp(config: ApiConfig, db = new OrchestratorDatabase(co
   });
   app.onError((_error, c) => c.json({ error: { code: "INTERNAL_ERROR", message: "Internal server error", requestId: randomUUID() } }, 500));
   return { app, db, auth };
+}
+
+async function checkWorkerReadiness(url: string): Promise<{ ready: boolean; serviceAvailable: boolean; reasons: string[] }> {
+  try {
+    const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(1500) });
+    const body: unknown = await response.json();
+    const parsed = zWorkerReadiness(body);
+    if (!response.ok || !parsed.ready || !parsed.recoveryComplete || !parsed.leaseOwned || !parsed.executionEnabled || !parsed.killSwitchClear) {
+      return { ready: false, serviceAvailable: false, reasons: parsed.reasons.length ? parsed.reasons : ["worker_not_ready"] };
+    }
+    return { ready: true, serviceAvailable: true, reasons: [] };
+  } catch {
+    return { ready: false, serviceAvailable: false, reasons: ["worker_readiness_unavailable"] };
+  }
+}
+
+function zWorkerReadiness(value: unknown): { ready: boolean; recoveryComplete: boolean; leaseOwned: boolean; executionEnabled: boolean; killSwitchClear: boolean; reasons: string[] } {
+  if (!value || typeof value !== "object") throw new Error("worker_readiness_invalid");
+  const row = value as Record<string, unknown>;
+  if (typeof row.ready !== "boolean" || typeof row.recoveryComplete !== "boolean" || typeof row.leaseOwned !== "boolean" ||
+      typeof row.executionEnabled !== "boolean" || typeof row.killSwitchClear !== "boolean" || !Array.isArray(row.reasons) ||
+      row.reasons.some((reason) => typeof reason !== "string")) throw new Error("worker_readiness_invalid");
+  return { ready: row.ready, recoveryComplete: row.recoveryComplete, leaseOwned: row.leaseOwned, executionEnabled: row.executionEnabled,
+    killSwitchClear: row.killSwitchClear, reasons: row.reasons as string[] };
 }
 
 function encodeCursor(createdAt: number, id: string): string {

@@ -3,12 +3,13 @@ import { isIP } from "node:net";
 import { z } from "zod";
 
 export const API_ENV_ALLOWLIST = ["NODE_ENV", "PATH", "SystemRoot", "TEMP", "TMP", "ORCH_API_HOST", "ORCH_API_PORT", "ORCH_DATABASE_PATH",
+  "ORCH_WORKER_HOST", "ORCH_WORKER_PORT",
   "ORCH_CONTAINER_BINDING_AUTHORIZED",
   "ORCH_ALLOWED_ORIGINS", "ORCH_ALLOWED_WALLETS", "ORCH_MANAGED_AGENT_ADDRESS", "ORCH_MERCHANT_ADDRESS"] as const;
 
 export interface ApiConfig {
   host: string; port: number; databasePath: string; allowedOrigins: Set<string>; allowedWallets: Set<string>;
-  managedAgentAddress: `0x${string}`; merchantAddress: `0x${string}`; serviceAvailable: boolean;
+  managedAgentAddress: `0x${string}`; merchantAddress: `0x${string}`; serviceAvailable: boolean; workerHealthUrl: string;
 }
 const address = z.string().regex(/^0x[\da-fA-F]{40}$/);
 
@@ -34,6 +35,8 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     throw new Error("container_api_binding_requires_explicit_authorization");
   }
   const parsedAddresses = wallets.map((wallet) => getAddress(address.parse(wallet)).toLowerCase());
+  const workerHost = z.string().min(1).max(253).regex(/^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))*$/)
+    .default("127.0.0.1").parse(env.ORCH_WORKER_HOST ?? "127.0.0.1");
   return {
     host,
     port: z.coerce.number().int().min(1024).max(65535).default(8788).parse(env.ORCH_API_PORT ?? "8788"),
@@ -41,6 +44,7 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     allowedOrigins: new Set(origins), allowedWallets: new Set(parsedAddresses),
     managedAgentAddress: getAddress(address.parse(env.ORCH_MANAGED_AGENT_ADDRESS ?? "0x0000000000000000000000000000000000000000")),
     merchantAddress: getAddress(address.parse(env.ORCH_MERCHANT_ADDRESS ?? "0x0000000000000000000000000000000000000000")),
+    workerHealthUrl: `http://${workerHost}:${z.coerce.number().int().min(1024).max(65535).default(8790).parse(env.ORCH_WORKER_PORT ?? "8790")}/healthz/ready`,
     // The authenticated API can persist queued work while worker execution remains gated separately.
     serviceAvailable: true,
   };
