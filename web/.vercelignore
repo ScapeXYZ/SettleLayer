@@ -1,5 +1,8 @@
 .env*
 review/
+.next/
+src/generated/
+node_modules/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
@@ -9,3 +12,7 @@ data/
 *.log
 *.key
 *.pem
+
+# Public evidence consumed by web/scripts/build-data.mjs
+!../contracts/test/evidence/task3-nonfork.log
+!../evidence/security/agent-budget-regression.log
