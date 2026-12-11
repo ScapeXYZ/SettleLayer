@@ -1,0 +1,5 @@
+.env
+private/
+backups/
+*.sqlite*
+*.key

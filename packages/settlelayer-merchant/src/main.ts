@@ -22,7 +22,9 @@ async function start(): Promise<void> {
   catch { ledger.recordOperationalFailure("startup_reconciliation", null, "reconciliation_failed"); }
 
   const server = createMerchantHttpServer(app, config.requestBodyLimitBytes);
-  server.listen(8787, "127.0.0.1");
+  const bindHost = process.env.SETTLELAYER_MERCHANT_BIND_HOST?.trim() || "127.0.0.1";
+  if (bindHost !== "127.0.0.1" && bindHost !== "0.0.0.0") throw new Error("merchant_bind_host_invalid");
+  server.listen(8787, bindHost);
   const reconciliation = setInterval(() => {
     void settler.reconcile().catch(() => ledger.recordOperationalFailure("background_reconciliation", null, "reconciliation_failed"));
   }, 30_000);

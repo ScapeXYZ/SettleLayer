@@ -1,0 +1,121 @@
+name: settlelayer
+# Template only: API and durable worker images must be implemented and reviewed before use.
+services:
+  api:
+    image: ${SETTLELAYER_API_IMAGE:?Set approved immutable API image digest}
+    user: "10001:10001"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp:rw,noexec,nosuid,size=16m]
+    restart: unless-stopped
+    stop_grace_period: 45s
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: 0.0.0.0
+      SETTLELAYER_CHAIN_ID: "44005"
+      SETTLELAYER_RPC_URL: https://rpc-test.qday.info
+      SETTLELAYER_TOKEN_ADDRESS: 0x456569838f1d43009a91eba4263147afd7233483
+      SETTLELAYER_TOKEN_DECIMALS: "6"
+      SETTLELAYER_VAULT_ADDRESS: 0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13
+      SETTLELAYER_EXPECTED_VAULT_RUNTIME_HASH: 0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214
+      SETTLELAYER_DATABASE_PATH: /var/lib/settlelayer-api/orchestration.sqlite
+      SETTLELAYER_WORKER_URL: http://worker:3001
+      SETTLELAYER_KILL_SWITCH_FILE: /run/policy/kill-switch
+      SETTLELAYER_EXECUTION_ENABLED: "false"
+      SETTLELAYER_BFF_SERVICE_TOKEN_FILE: /run/secrets/bff_service_token
+      SETTLELAYER_SESSION_SECRET_FILE: /run/secrets/session_secret
+    secrets: [bff_service_token, session_secret]
+    volumes: [api-state:/var/lib/settlelayer-api, ./policy:/run/policy:ro]
+    expose: ["3000"]
+    networks: [ingress, api-worker, api-egress]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/healthz/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+  worker:
+    image: ${SETTLELAYER_WORKER_IMAGE:?Set approved immutable worker image digest}
+    user: "10002:10002"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp:rw,noexec,nosuid,size=32m]
+    restart: unless-stopped
+    stop_grace_period: 120s
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      HOST: 0.0.0.0
+      SETTLELAYER_CHAIN_ID: "44005"
+      SETTLELAYER_RPC_URL: https://rpc-test.qday.info
+      SETTLELAYER_TOKEN_ADDRESS: 0x456569838f1d43009a91eba4263147afd7233483
+      SETTLELAYER_TOKEN_DECIMALS: "6"
+      SETTLELAYER_VAULT_ADDRESS: 0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13
+      SETTLELAYER_EXPECTED_VAULT_RUNTIME_HASH: 0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214
+      SETTLELAYER_API_URL: http://api:3000
+      SETTLELAYER_MERCHANT_URL: http://merchant:8787
+      SETTLELAYER_AGENT_STATE_DIR: /var/lib/settlelayer-agent
+      SETTLELAYER_KILL_SWITCH_FILE: /run/policy/kill-switch
+      SETTLELAYER_EXECUTION_ENABLED: "false"
+      SETTLELAYER_AGENT_PRIVATE_KEY_FILE: /run/secrets/agent_signing_key
+      OPENAI_API_KEY_FILE: /run/secrets/openai_api_key
+    secrets: [agent_signing_key, openai_api_key]
+    volumes: [worker-state:/var/lib/settlelayer-agent, ./policy:/run/policy:ro]
+    expose: ["3001"]
+    networks: [api-worker, worker-merchant, worker-egress]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/healthz/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+  merchant:
+    image: ${SETTLELAYER_MERCHANT_IMAGE:?Build, review and pin merchant image digest}
+    user: "10003:10003"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp:rw,noexec,nosuid,size=16m]
+    restart: unless-stopped
+    stop_grace_period: 120s
+    environment:
+      NODE_ENV: production
+      SETTLELAYER_MERCHANT_BIND_HOST: 0.0.0.0
+      SETTLELAYER_MERCHANT_CONFIG: /run/config/merchant.config.json
+    secrets: [merchant_signing_key]
+    volumes:
+      - merchant-state:/var/lib/settlelayer-merchant
+      - ./private/merchant.config.json:/run/config/merchant.config.json:ro
+    expose: ["8787"]
+    networks: [worker-merchant, merchant-egress]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+      start_period: 45s
+secrets:
+  bff_service_token: {file: ./private/bff_service_token}
+  session_secret: {file: ./private/session_secret}
+  agent_signing_key: {file: ./private/agent_signing_key}
+  openai_api_key: {file: ./private/openai_api_key}
+  merchant_signing_key: {file: ./private/merchant_signing_key}
+volumes:
+  api-state: {name: settlelayer-api-state}
+  worker-state: {name: settlelayer-worker-state}
+  merchant-state: {name: settlelayer-merchant-state}
+networks:
+  ingress:
+    external: true
+    name: ${SETTLELAYER_INGRESS_NETWORK:?Inspect existing proxy and set its network}
+  api-worker: {name: settlelayer-api-worker, internal: true}
+  worker-merchant: {name: settlelayer-worker-merchant, internal: true}
+  api-egress: {name: settlelayer-api-egress}
+  worker-egress: {name: settlelayer-worker-egress}
+  merchant-egress: {name: settlelayer-merchant-egress}

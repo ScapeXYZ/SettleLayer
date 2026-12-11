@@ -13,6 +13,8 @@
 
 ## Readiness
 
+`GET /healthz/live` returns a secret-free `200` while the API process can serve requests. The worker also exposes a private `/healthz/live` on its internal service port. Liveness is distinct from execution readiness.
+
 `GET /healthz/ready` is reachable only through the private API path used by the BFF. Return no secrets:
 
 ```json

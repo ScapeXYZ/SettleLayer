@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/.env*
+!**/.env.example
+deploy/vps/private
+deploy/vps/backups
+evidence
+**/*.sqlite*
+.git

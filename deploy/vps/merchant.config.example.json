@@ -1,0 +1,16 @@
+{
+  "chainId": 44005,
+  "rpcUrl": "https://rpc-test.qday.info",
+  "vaultAddress": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+  "tokenAddress": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "tokenDecimals": 6,
+  "signerKeyFile": "/run/secrets/merchant_signing_key",
+  "databasePath": "/var/lib/settlelayer-merchant/merchant.sqlite",
+  "rpcTimeoutMs": 10000,
+  "requestBodyLimitBytes": 32768,
+  "firstAevumBlock": "REPLACE_WITH_VERIFIED_DEPLOYMENT_BLOCK",
+  "checkpointAmount": "10000",
+  "broadcastEnabled": false,
+  "expectedRuntimeCodeHash": "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+  "forkRehearsal": false
+}
