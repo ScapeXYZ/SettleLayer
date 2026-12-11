@@ -13,6 +13,4 @@ data/
 *.key
 *.pem
 
-# Public evidence consumed by web/scripts/build-data.mjs
-!../contracts/test/evidence/task3-nonfork.log
-!../evidence/security/agent-budget-regression.log
+# Required regression evidence is packaged under evidence/regression as .txt files.

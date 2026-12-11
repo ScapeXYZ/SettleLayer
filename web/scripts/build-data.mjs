@@ -7,8 +7,30 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const evidenceDir = join(root, "evidence");
+const frontendEvidenceDir = join(here, "../evidence/regression");
 const output = join(here, "../src/generated/evidence.json");
 const hash = (value) => createHash("sha256").update(value).digest("hex");
+const packagedRegressionEvidence = {
+  testLog: {
+    file: "task3-nonfork.txt",
+    canonicalPath: "contracts/test/evidence/task3-nonfork.log",
+    canonicalSha256: "0e836cd2be67d89bd6451f8e70c504864ded7b1a591a05da4342028aa4d9717d",
+  },
+  agentBudgetRegressionLog: {
+    file: "agent-budget-regression.txt",
+    canonicalPath: "evidence/security/agent-budget-regression.log",
+    canonicalSha256: "7a2e66bd7d421ae0d826ddad0c0db6dd4e19f2f103799e6bd87788a2234f3719",
+  },
+};
+const readPackagedRegressionEvidence = async (key) => {
+  const item = packagedRegressionEvidence[key];
+  const bytes = await readFile(join(frontendEvidenceDir, item.file));
+  const actualSha256 = hash(bytes);
+  if (actualSha256 !== item.canonicalSha256) {
+    throw new Error(`${item.file}: packaged bytes do not match canonical ${item.canonicalPath} SHA-256`);
+  }
+  return { bytes, sha256: actualSha256 };
+};
 const artifacts = {};
 const names = ["deployment.json", "merchant-run.json", "receipts.json", "decoded-events.generated.json", "historical-states.json", "verification-report.json", "initial-approval-receipt.json", "initial-approval-state.json", "raw-receipts.json"];
 
@@ -31,7 +53,8 @@ for (const call of run.paidRequests) if (typeof call.endpoint !== "string" || !/
 for (const receipt of run.settlements) if (!/^0x[0-9a-f]{64}$/i.test(receipt.transactionHash) || !/^\d+$/.test(receipt.gasUsed) || !/^\d+$/.test(receipt.blockNumber)) throw new Error("merchant-run.json: settlement schema validation failed");
 if (verification.status !== "PASS" || !Array.isArray(receipts.transactions)) throw new Error("verification artifacts: schema validation failed");
 if (!Array.isArray(decoded.transactions)) throw new Error("decoded-events.generated.json: schema validation failed");
-const testLogBytes = await readFile(join(root, "contracts/test/evidence/task3-nonfork.log"));
+const testLogEvidence = await readPackagedRegressionEvidence("testLog");
+const testLogBytes = testLogEvidence.bytes;
 const testLogRaw = testLogBytes.toString("utf16le");
 const testSummaryLine = testLogRaw.split(/\r?\n/).find((line) => line.startsWith("Ran ") && line.includes("tests passed,"));
 const testSummary = testSummaryLine?.slice(testSummaryLine.indexOf(":") + 2);
@@ -53,6 +76,10 @@ const sourceArtifactPaths = {
 };
 const sourceArtifacts = {};
 for (const [key, path] of Object.entries(sourceArtifactPaths)) {
+  if (key === "agentBudgetRegressionLog") {
+    sourceArtifacts[key] = await readPackagedRegressionEvidence(key);
+    continue;
+  }
   try {
     const bytes = await readFile(join(evidenceDir, path));
     sourceArtifacts[key] = { bytes, sha256: hash(bytes) };
@@ -203,7 +230,7 @@ const generated = {
     testsHash: testArtifactHash,
     decodedEventsCommit: execFileSync("git", ["log", "-1", "--format=%H", "--", "evidence/decoded-events.generated.json"], { cwd: root, encoding: "utf8" }).trim(),
     verificationCommit: execFileSync("git", ["log", "-1", "--format=%H", "--", "evidence/verification-report.json"], { cwd: root, encoding: "utf8" }).trim(),
-    testsCommit: execFileSync("git", ["log", "-1", "--format=%H", "--", "contracts/test/evidence/task3-nonfork.log"], { cwd: root, encoding: "utf8" }).trim(),
+    testsCommit: execFileSync("git", ["log", "-1", "--format=%H", "--", packagedRegressionEvidence.testLog.canonicalPath], { cwd: root, encoding: "utf8" }).trim(),
     blockRange: blocks.length ? `${Math.min(...blocks)}–${Math.max(...blocks)}` : "not recorded",
     files: {
       ...Object.fromEntries(Object.entries(artifacts).map(([name, artifact]) => [name, artifact.sha256])),
