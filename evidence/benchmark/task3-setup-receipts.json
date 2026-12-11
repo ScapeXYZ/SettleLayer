@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "title": "Task 3 setup transaction receipts retrieved from Aevum Testnet RPC",
+  "provenance": {
+    "rpcUrl": "https://rpc-test.qday.info",
+    "retrievedAt": "2026-12-11T03:34:15.161Z",
+    "chainId": "0xabe5",
+    "chainIdDecimal": 44005,
+    "retrievalMethods": [
+      "eth_chainId",
+      "eth_getTransactionReceipt",
+      "eth_getTransactionByHash"
+    ],
+    "chainIdResponseSha256": "a7edc8a6a03a0d7017dd31c7979e3825456e6c1023513f042e1c5fcb0695268b",
+    "sourceBaselineCommit": "63ceab3dbfe1f77979cf706d1e762cee22a1adcf",
+    "note": "Read-only RPC retrieval; receipt and transaction responses are preserved verbatim as response text with SHA-256 hashes."
+  },
+  "setupTransactions": [
+    {
+      "kind": "approval",
+      "transactionHash": "0x5c16f65e07cf28c435876480806dec781e53b92ee9c30f793774ddd2ee996fae",
+      "receiptResponseSha256": "015bf5223e21399e3888af0efd968293084ce1b09fac16f6403f1d2bd050b49d",
+      "transactionResponseSha256": "6ba12bed17757b23bf48a3f2135393a80f7b0cfd4d604d2e96b9525a29788fb2",
+      "rpcReceiptResponse": "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"blockHash\":\"0x177d1afc262095d0ca4d6b4448c73d75de75d5307d5eccb24b8a329930466d9c\",\"blockNumber\":\"0x507b52\",\"contractAddress\":null,\"cumulativeGasUsed\":\"0xd910\",\"effectiveGasPrice\":\"0x3b9aca00\",\"from\":\"0xfb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"gasUsed\":\"0xd910\",\"logs\":[{\"address\":\"0x456569838f1d43009a91eba4263147afd7233483\",\"topics\":[\"0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925\",\"0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13\"],\"data\":\"0x0000000000000000000000000000000000000000000000000000000000004e20\",\"blockNumber\":\"0x507b52\",\"transactionHash\":\"0x5c16f65e07cf28c435876480806dec781e53b92ee9c30f793774ddd2ee996fae\",\"transactionIndex\":\"0x0\",\"blockHash\":\"0x177d1afc262095d0ca4d6b4448c73d75de75d5307d5eccb24b8a329930466d9c\",\"logIndex\":\"0x0\",\"removed\":false}],\"logsBloom\":\"0x00000000000000000000000000000000000000000000000010000002000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000810000000000040000000000000000000000000000000000040000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000400000000000000000\",\"status\":\"0x1\",\"to\":\"0x456569838f1d43009a91eba4263147afd7233483\",\"transactionHash\":\"0x5c16f65e07cf28c435876480806dec781e53b92ee9c30f793774ddd2ee996fae\",\"transactionIndex\":\"0x0\",\"type\":\"0x0\"}}\n",
+      "rpcTransactionResponse": "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"blockHash\":\"0x177d1afc262095d0ca4d6b4448c73d75de75d5307d5eccb24b8a329930466d9c\",\"blockNumber\":\"0x507b52\",\"from\":\"0xfb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"gas\":\"0xda8f\",\"gasPrice\":\"0x3b9aca00\",\"hash\":\"0x5c16f65e07cf28c435876480806dec781e53b92ee9c30f793774ddd2ee996fae\",\"input\":\"0x095ea7b3000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be130000000000000000000000000000000000000000000000000000000000004e20\",\"nonce\":\"0x8\",\"to\":\"0x456569838f1d43009a91eba4263147afd7233483\",\"transactionIndex\":\"0x0\",\"value\":\"0x0\",\"type\":\"0x0\",\"chainId\":\"0xabe5\",\"v\":\"0x157ee\",\"r\":\"0x96ea34104371fdc5530eb768f86e9855654a7a6d668c378f32aea9a29a734e14\",\"s\":\"0x3bf1f2e724dcdcbf6ef521bfab8fd599f0dcbf1559af79425f73385e91c437c2\"}}\n",
+      "summary": {
+        "status": "success",
+        "blockNumber": 5274450,
+        "gasUsed": "55568",
+        "from": "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+        "to": "0x456569838f1d43009a91eba4263147afd7233483",
+        "transactionChainId": "0xabe5",
+        "event": {
+          "name": "Approval",
+          "owner": "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+          "spender": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+          "allowanceAtomic": "20000"
+        }
+      }
+    },
+    {
+      "kind": "deposit",
+      "transactionHash": "0xa060bcd6a1237e1e2d7a89ea2318dda68d90a26c992b4a1124b3ccabbef04bf0",
+      "receiptResponseSha256": "9ca4080e98168321c37897805340da6927b4b41adb1504c6415b2530eadeb359",
+      "transactionResponseSha256": "4775c7c096dedc9bbd968cbeb9547533179c553a06af5e5c1b69802f9b8804b0",
+      "rpcReceiptResponse": "{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":{\"blockHash\":\"0x017ce7433b4e4be4e5e8bb73070f153671e987d0953530881033706f1ac17cac\",\"blockNumber\":\"0x507b76\",\"contractAddress\":null,\"cumulativeGasUsed\":\"0x177f2\",\"effectiveGasPrice\":\"0x3b9aca00\",\"from\":\"0xfb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"gasUsed\":\"0x177f2\",\"logs\":[{\"address\":\"0x456569838f1d43009a91eba4263147afd7233483\",\"topics\":[\"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef\",\"0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"0x000000000000000000000000e04fc3639b0c0f4f30ea87237d82d9389bc6be13\"],\"data\":\"0x0000000000000000000000000000000000000000000000000000000000004e20\",\"blockNumber\":\"0x507b76\",\"transactionHash\":\"0xa060bcd6a1237e1e2d7a89ea2318dda68d90a26c992b4a1124b3ccabbef04bf0\",\"transactionIndex\":\"0x0\",\"blockHash\":\"0x017ce7433b4e4be4e5e8bb73070f153671e987d0953530881033706f1ac17cac\",\"logIndex\":\"0x0\",\"removed\":false},{\"address\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"topics\":[\"0x2da466a7b24304f47e87fa2e1e5a81b9831ce54fec19055ce277ca2f39ba42c4\",\"0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d\"],\"data\":\"0x0000000000000000000000000000000000000000000000000000000000004e20\",\"blockNumber\":\"0x507b76\",\"transactionHash\":\"0xa060bcd6a1237e1e2d7a89ea2318dda68d90a26c992b4a1124b3ccabbef04bf0\",\"transactionIndex\":\"0x0\",\"blockHash\":\"0x017ce7433b4e4be4e5e8bb73070f153671e987d0953530881033706f1ac17cac\",\"logIndex\":\"0x1\",\"removed\":false}],\"logsBloom\":\"0x00000000000000000000000000000000800000000000000010000002000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000008810000000000040000000000000000000000200000000000040000000000000000000000000000000000200020000010000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000400000000000000000\",\"status\":\"0x1\",\"to\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"transactionHash\":\"0xa060bcd6a1237e1e2d7a89ea2318dda68d90a26c992b4a1124b3ccabbef04bf0\",\"transactionIndex\":\"0x0\",\"type\":\"0x0\"}}\n",
+      "rpcTransactionResponse": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"blockHash\":\"0x017ce7433b4e4be4e5e8bb73070f153671e987d0953530881033706f1ac17cac\",\"blockNumber\":\"0x507b76\",\"from\":\"0xfb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"gas\":\"0x19e27\",\"gasPrice\":\"0x3b9aca00\",\"hash\":\"0xa060bcd6a1237e1e2d7a89ea2318dda68d90a26c992b4a1124b3ccabbef04bf0\",\"input\":\"0xb6b55f250000000000000000000000000000000000000000000000000000000000004e20\",\"nonce\":\"0x9\",\"to\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"transactionIndex\":\"0x0\",\"value\":\"0x0\",\"type\":\"0x0\",\"chainId\":\"0xabe5\",\"v\":\"0x157ee\",\"r\":\"0xb8d859b4a0c37e14d12e2f56ae50d6a3bc855de28a60a055ac50b6a35e7dc409\",\"s\":\"0x696bc3274789089bff678c46721d7b9cfa6a75111681430a7ed9ad56cc859675\"}}\n",
+      "summary": {
+        "status": "success",
+        "blockNumber": 5274486,
+        "gasUsed": "96242",
+        "from": "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+        "to": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+        "transactionChainId": "0xabe5",
+        "events": [
+          {
+            "name": "Transfer",
+            "from": "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+            "to": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+            "amountAtomic": "20000"
+          },
+          {
+            "name": "Deposited",
+            "owner": "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+            "amountAtomic": "20000"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mandateCreation",
+      "transactionHash": "0xd83e5d0518caf4ec33b8e850ab48173be572f3dfd6fd49cdc90141bf48917b9b",
+      "receiptResponseSha256": "92f9a9e9e3e7a4e084ef958cd575c12be84c2037c942e289ef6f32428d5ae1d2",
+      "transactionResponseSha256": "dc9638974d5f474a5b6ab9cb315c1d26e906042a28b8c32af7c53e700508cdf4",
+      "rpcReceiptResponse": "{\"jsonrpc\":\"2.0\",\"id\":6,\"result\":{\"blockHash\":\"0x415591c3e680b5824573a5817b8b399635b7274e6b0b5753477a1b7eedf565d6\",\"blockNumber\":\"0x507ca0\",\"contractAddress\":null,\"cumulativeGasUsed\":\"0x234bb\",\"effectiveGasPrice\":\"0x3b9aca00\",\"from\":\"0xfb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"gasUsed\":\"0x234bb\",\"logs\":[{\"address\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"topics\":[\"0x2b318a430bd7489f9404cacf27e60716f8795e4eba80334085bd011a672676c9\",\"0xb0ffab380c3d3d1193ef1d7b17c3c9626b3da71241abf365c8eb6d74fa8a607c\",\"0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"0x000000000000000000000000b5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb\"],\"data\":\"0x0000000000000000000000006f028ad68c888845b06f70033d7797a186811f770000000000000000000000000000000000000000000000000000000000004e200000000000000000000000000000000000000000000000000000000000004e20000000000000000000000000000000000000000000000000000000006b194acb\",\"blockNumber\":\"0x507ca0\",\"transactionHash\":\"0xd83e5d0518caf4ec33b8e850ab48173be572f3dfd6fd49cdc90141bf48917b9b\",\"transactionIndex\":\"0x0\",\"blockHash\":\"0x415591c3e680b5824573a5817b8b399635b7274e6b0b5753477a1b7eedf565d6\",\"logIndex\":\"0x0\",\"removed\":false}],\"logsBloom\":\"0x00000000000000000080000000000000800000000000100000000002000000000000000100000800000000000000000000000000000000004000000000000000000000000000000000000000010000000000000000000400000000000000200000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000800000000000000000000000000000000000000010000000000000000000040000000000000000000000000000000000000000000000000000000000\",\"status\":\"0x1\",\"to\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"transactionHash\":\"0xd83e5d0518caf4ec33b8e850ab48173be572f3dfd6fd49cdc90141bf48917b9b\",\"transactionIndex\":\"0x0\",\"type\":\"0x0\"}}\n",
+      "rpcTransactionResponse": "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"blockHash\":\"0x415591c3e680b5824573a5817b8b399635b7274e6b0b5753477a1b7eedf565d6\",\"blockNumber\":\"0x507ca0\",\"from\":\"0xfb156464412d4fb0b87802c9cfdb5833dd7c648d\",\"gas\":\"0x234bb\",\"gasPrice\":\"0x3b9aca00\",\"hash\":\"0xd83e5d0518caf4ec33b8e850ab48173be572f3dfd6fd49cdc90141bf48917b9b\",\"input\":\"0xa2eca722000000000000000000000000b5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb0000000000000000000000006f028ad68c888845b06f70033d7797a186811f770000000000000000000000000000000000000000000000000000000000004e200000000000000000000000000000000000000000000000000000000000004e20000000000000000000000000000000000000000000000000000000006b194acb\",\"nonce\":\"0xa\",\"to\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"transactionIndex\":\"0x0\",\"value\":\"0x0\",\"type\":\"0x0\",\"chainId\":\"0xabe5\",\"v\":\"0x157ed\",\"r\":\"0x49d1828c80370c709c9c228d7d043d3c06fc043e2fd867573c82e85331435d24\",\"s\":\"0x77ebc5b573a435f69ecc859fb12b1cc32d44d38a5c3c64878b731a2ccf691c7b\"}}\n",
+      "summary": {
+        "status": "success",
+        "blockNumber": 5274784,
+        "gasUsed": "144571",
+        "from": "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+        "to": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+        "transactionChainId": "0xabe5",
+        "event": {
+          "name": "MandateCreated",
+          "mandateId": "0xb0ffab380c3d3d1193ef1d7b17c3c9626b3da71241abf365c8eb6d74fa8a607c",
+          "owner": "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+          "agent": "0xb5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb",
+          "merchant": "0x6f028ad68c888845b06f70033d7797a186811f77",
+          "limitAtomic": "20000",
+          "perSessionCapAtomic": "20000",
+          "expiresAt": "1796819659"
+        }
+      }
+    },
+    {
+      "kind": "sessionOpening",
+      "transactionHash": "0x20ba941bd5610ced6e21aad1ddc430c05ac56bb28fda15fd7b3362e37bf7440e",
+      "receiptResponseSha256": "fdc6260cc2a352779125e4be11ea06c6047304d3801496f151156a7b9d6426d6",
+      "transactionResponseSha256": "b758207a4119f197902e95824138f6c43972491660c7974c23bed8b80766e18c",
+      "rpcReceiptResponse": "{\"jsonrpc\":\"2.0\",\"id\":8,\"result\":{\"blockHash\":\"0x14a1f57f1385343ab34a90e4a1480b51be8f962e9550a08dfe3f4f09f4cf70c4\",\"blockNumber\":\"0x507d0c\",\"contractAddress\":null,\"cumulativeGasUsed\":\"0x2c870\",\"effectiveGasPrice\":\"0x3b9aca00\",\"from\":\"0xb5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb\",\"gasUsed\":\"0x2c870\",\"logs\":[{\"address\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"topics\":[\"0xad00b2b8fb0ef1800f260d14f5820980c2db245dca7832dc9baf9982a9f2b997\",\"0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957\",\"0xb0ffab380c3d3d1193ef1d7b17c3c9626b3da71241abf365c8eb6d74fa8a607c\",\"0x000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648d\"],\"data\":\"0x000000000000000000000000b5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb0000000000000000000000006f028ad68c888845b06f70033d7797a186811f770000000000000000000000000000000000000000000000000000000000004e20000000000000000000000000000000000000000000000000000000006b193d41000000000000000000000000000000000000000000000000000000006b1940c5\",\"blockNumber\":\"0x507d0c\",\"transactionHash\":\"0x20ba941bd5610ced6e21aad1ddc430c05ac56bb28fda15fd7b3362e37bf7440e\",\"transactionIndex\":\"0x0\",\"blockHash\":\"0x14a1f57f1385343ab34a90e4a1480b51be8f962e9550a08dfe3f4f09f4cf70c4\",\"logIndex\":\"0x0\",\"removed\":false}],\"logsBloom\":\"0x00000000000000000040000000000000800000000000000000000002000000000000000100000800000000000000000800000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000020000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000008800000000000000000000000000000000000000010000000810000000000000000000000000000000000000000000000000000000000000000000000\",\"status\":\"0x1\",\"to\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"transactionHash\":\"0x20ba941bd5610ced6e21aad1ddc430c05ac56bb28fda15fd7b3362e37bf7440e\",\"transactionIndex\":\"0x0\",\"type\":\"0x0\"}}\n",
+      "rpcTransactionResponse": "{\"jsonrpc\":\"2.0\",\"id\":9,\"result\":{\"blockHash\":\"0x14a1f57f1385343ab34a90e4a1480b51be8f962e9550a08dfe3f4f09f4cf70c4\",\"blockNumber\":\"0x507d0c\",\"from\":\"0xb5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb\",\"gas\":\"0x2db30\",\"gasPrice\":\"0x3b9aca00\",\"hash\":\"0x20ba941bd5610ced6e21aad1ddc430c05ac56bb28fda15fd7b3362e37bf7440e\",\"input\":\"0x6641b0cc000000000000000000000000fb156464412d4fb0b87802c9cfdb5833dd7c648db0ffab380c3d3d1193ef1d7b17c3c9626b3da71241abf365c8eb6d74fa8a607c0000000000000000000000000000000000000000000000000000000000004e20000000000000000000000000000000000000000000000000000000006b193d410000000000000000000000000000000000000000000000000000000000000384\",\"nonce\":\"0x1\",\"to\":\"0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13\",\"transactionIndex\":\"0x0\",\"value\":\"0x0\",\"type\":\"0x0\",\"chainId\":\"0xabe5\",\"v\":\"0x157ee\",\"r\":\"0x5ee8f38874ddfdf561bfa5b13a55395979a218c8c13b1901b06a10d43ffdb4ff\",\"s\":\"0x33d9fdb1159bed299942c1491f03e3e81153a6066617c6314c8af99de88f49c1\"}}\n",
+      "summary": {
+        "status": "success",
+        "blockNumber": 5274892,
+        "gasUsed": "182384",
+        "from": "0xb5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb",
+        "to": "0xe04fc3639b0c0f4f30ea87237d82d9389bc6be13",
+        "transactionChainId": "0xabe5",
+        "event": {
+          "name": "SessionOpened",
+          "sessionId": "0x7ece7adf2395fd343e211048fadba670cd7c09d61b678ffbb7c2aedd9bc9a957",
+          "mandateId": "0xb0ffab380c3d3d1193ef1d7b17c3c9626b3da71241abf365c8eb6d74fa8a607c",
+          "owner": "0xfb156464412d4fb0b87802c9cfdb5833dd7c648d",
+          "agent": "0xb5ce19347eb9b51fb8f5cbbed15e7e7cc9ff27bb",
+          "merchant": "0x6f028ad68c888845b06f70033d7797a186811f77",
+          "maxAmountAtomic": "20000",
+          "serviceEnd": "1796816193",
+          "claimDeadline": "1796817093"
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "setupGasUsed": 478765,
+    "settlementGasUsed": 183581,
+    "settlementReceiptCount": 2,
+    "fullLifecycleGasUsed": 662346,
+    "sixDirectTransfersGasUsed": 271626,
+    "directTransferGasEach": 45271,
+    "fullLifecycleVsSixDirectTransfersGasDelta": 390720,
+    "fullLifecycleCostMultipleVsSixDirectTransfers": 2.4384484548607275,
+    "calculatedFixedCostCrossoverRequests": 14.630690729164366,
+    "integerRequestCountAtOrAboveFixedCostCrossover": 15,
+    "assumptions": [
+      "Fixed observed lifecycle cost includes these four setup transactions and exactly two settlement redemptions.",
+      "Each direct transfer is assumed to remain 45,271 gas.",
+      "No additional settlement checkpoints are included.",
+      "Crossover is calculated from recorded gas, not measured as an operational break-even.",
+      "Additional checkpoints add settlement gas and can increase the crossover count."
+    ]
+  }
+}

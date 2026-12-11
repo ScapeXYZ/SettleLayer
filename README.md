@@ -14,12 +14,17 @@
 
 [Repository](https://github.com/ScapeXYZ/SettleLayer) · [Deployed vault](https://explorer-test.qday.info/address/0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13) · [Recorded evidence](evidence/merchant-run.json) · [Demo storyboard](docs/DEMO.md) · [Hackathon](https://qday.io/builder-challenge) · [DoraHacks submission](https://dorahacks.io/hackathon/qday)
 
+## Current Status and Limitations
+
+- SettleLayer is an **Aevum Testnet prototype**; the merchant workflow is project-operated, not independent customer adoption.
+- One model integration is implemented: the OpenAI Responses API. Attempt 1 selected and paid for services but failed report validation. No successful validated live AI report or autonomous live run is claimed.
+- Early close requires a higher cumulative voucher. If everything authorized has already been redeemed, unused collateral can be released only after `claimDeadline` through permissionless release.
+- Live AI execution remains blocked by the RPC's `eth_accounts` compatibility issue. Do not bypass the existing safety gate.
+
 | **6** paid service requests | **2** settlement transactions | **32.41%** settlement-only gas reduction |
 |:---:|:---:|:---:|
 
 *The gas comparison excludes setup costs and is not a full-lifecycle comparison.*
-
-> **Recorded demo status:** The six-request merchant workflow is project-operated Aevum Testnet activity. Attempt 1 selected and paid for services but failed report validation; no validated live AI report or successful autonomous run exists. Early close needs a new voucher increment; without one, unused collateral remains reserved until claim-deadline release.
 
 ## How to Test
 
@@ -47,7 +52,7 @@ pnpm install --frozen-lockfile
 pnpm verify:evidence
 ```
 
-The offline command checks receipt and event consistency, benchmark records, the original Attempt 1 artifact hash, and reconciliation accounting. It makes no RPC calls and sends no transactions. A passing offline check confirms the recorded files are internally consistent; it does not independently establish blockchain inclusion or finality.
+The offline command checks receipt and event consistency, benchmark records, the original Attempt 1 artifact hash, and reconciliation accounting. It makes no RPC calls and sends no transactions. A passing offline check confirms the recorded files are internally consistent; it does not independently establish blockchain inclusion or finality. The offline verifier does not ingest the separately retrieved setup receipts; its current output still labels the 662,346 setup-plus-settlement figure unverified. Use the linked [RPC setup receipt evidence](evidence/benchmark/task3-setup-receipts.json) and [SHA-256 manifest](evidence/benchmark/task3-setup-receipts.json.sha256) for that additional verification.
 
 For separate read-only RPC verification, run:
 
@@ -94,6 +99,8 @@ These are genuine screenshots from the accepted read-only frontend. The responsi
 
 *Verification · checkpoint increment 0.010 tUSD8, closing increment 0.007 tUSD8, final cumulative redemption 0.017 tUSD8.*
 
+*This accepted frontend screenshot predates retrieval of the four setup receipts and still shows the earlier unverified benchmark label. The supplemental RPC receipts now verify the full-lifecycle total; the frontend was not changed.*
+
 <details>
 <summary>Mobile screenshots</summary>
 
@@ -115,9 +122,11 @@ These are genuine screenshots from the accepted read-only frontend. The responsi
 
 Instead of settling each service call onchain, SettleLayer reserves collateral under an owner-created mandate. The agent authorizes increasing cumulative amounts offchain. The merchant verifies each voucher and can redeem the accepted cumulative amount later. The vault limits payment to the authorized session and reservation; unused collateral can return to the owner's free balance under the close and claim-deadline rules. Service execution and voucher signing remain real costs, and settlement still uses onchain transactions.
 
+SettleLayer differs from an ordinary agent wallet through merchant-specific collateral reservation, application budget controls, a cumulative signed voucher for each accepted service request, deferred merchant settlement, and owner recovery of unused collateral. Valid outstanding merchant claims survive mandate revocation; revocation prevents new sessions but does not erase those claims.
+
 ## Alignment with QDay
 
-SettleLayer uses Aevum Testnet and tUSD8, QDay's six-decimal test stablecoin for the challenge. Owners bound agent spending with a merchant-specific mandate; agents authorize cumulative vouchers offchain, and merchants redeem accumulated value later onchain. This demonstrates controlled delegated spending and deferred settlement in the Native AI Assistants track.
+SettleLayer supports QDay's pay-per-request vision using tUSD8, QDay's six-decimal test stablecoin, programmable spending mandates, and cumulative settlement. Owners set merchant-specific spending limits; agents authorize each service request with an increasing signed voucher, and merchants redeem accumulated value later on Aevum.
 
 ## Demonstrated Aevum results
 
@@ -165,13 +174,22 @@ The complete records are in [merchant-run.json](evidence/merchant-run.json), [se
 
 | Benchmark | Gas | Classification |
 |---|---:|---|
-| Task 3 checkpoint redemption | 74,437 | Settlement receipt |
-| Task 3 closing redemption | 109,144 | Settlement receipt |
-| **Settlement-only redemption total** | **183,581** | Two redemption transactions; setup excluded |
-| **Six direct transfers** | **271,626** | Recorded Task 2 transfer benchmark |
+| Approval | 55,568 | Task 3 setup receipt, verified by read-only RPC |
+| Deposit | 96,242 | Task 3 setup receipt, verified by read-only RPC |
+| Mandate creation | 144,571 | Task 3 setup receipt, verified by read-only RPC |
+| Session opening | 182,384 | Task 3 setup receipt, verified by read-only RPC |
+| **Setup subtotal** | **478,765** | Four successful setup transactions |
+| Task 3 checkpoint redemption | 74,437 | Recorded settlement receipt |
+| Task 3 closing redemption | 109,144 | Recorded settlement receipt |
+| **Settlement-only redemption total** | **183,581** | Two redemption transactions |
+| **Verified full-lifecycle total** | **662,346** | Four setup + two settlement transactions |
+| **Six direct transfers** | **271,626** | Recorded Task 2 benchmark; 45,271 gas each |
+| Full lifecycle above six-transfer total | **390,720 (143.84%)** | This recorded six-request comparison |
 | Settlement-only reduction | **32.41%** | `(271,626 - 183,581) / 271,626 × 100` |
 
-This compares settlement gas only. It excludes setup, voucher signing, service execution, and other lifecycle costs; it is not a like-for-like full-lifecycle comparison. It does not show that overall transaction costs are always lower. The README previously reported **662,346 gas** for Task 3 setup plus settlement, but the corresponding Task 3 setup receipts are unavailable, so that figure is **not independently verified**. Task 2 smoke-test receipts are not substituted for Task 3 setup receipts. Full-lifecycle break-even remains unverified because comparable setup-and-settlement receipts are unavailable.
+The full-lifecycle total is verified against the four setup receipts in [separate RPC evidence](evidence/benchmark/task3-setup-receipts.json); the receipt response hashes are in its [SHA-256 manifest](evidence/benchmark/task3-setup-receipts.json.sha256). All four transactions succeeded on chain 44005, and their participants and Approval, Transfer, Deposited, MandateCreated, and SessionOpened events were checked. This is total gas for the recorded lifecycle, not a like-for-like production cost guarantee. It does not show that overall transaction costs are always lower.
+
+A fixed-cost crossover calculation is `662,346 / 45,271 = 14.63`, or **15 whole requests** to exceed the observed fixed lifecycle gas under these assumptions: the same four setup transactions, exactly two redemption transactions, and 45,271 gas per direct transfer. This is calculated, not a measured break-even. Additional settlement checkpoints add gas and can raise the crossover count. Voucher signing, service execution, and other lifecycle costs are not included in gas.
 
 ## Security and regression evidence
 
@@ -263,8 +281,8 @@ For component-specific configuration and execution boundaries, see the [agent gu
 - The merchant workflow is project-operated testnet activity using test tokens, not independent customer adoption or production usage.
 - Explorer source verification is unavailable. Deployed runtime bytecode was reproduced and matched on a local fork.
 - Early closure requires a new cumulative voucher increment. If the merchant does not submit a higher voucher, remaining collateral stays reserved until claim-deadline release rules allow return to the owner.
-- Current EIP-712 vouchers use ECDSA signatures. Hybrid ECDSA + ML-DSA verification is a future possibility only; it is not implemented.
-- The 662,346 gas setup-plus-settlement figure is previously reported but not independently verified; the supporting Task 3 setup receipts are unavailable.
+- Current EIP-712 vouchers use classical ECDSA signatures. Hybrid ECDSA + ML-DSA verification is a potential future direction, not implemented; no post-quantum security is claimed.
+- The 15-request crossover is a fixed-cost calculation, not a measured break-even; additional checkpoints can raise it.
 
 ## What's next
 
@@ -272,7 +290,7 @@ Future work, not current functionality:
 
 1. Complete a safe RPC compatibility correction and verify autonomous live AI execution under separate authorization.
 2. Improve developer and merchant onboarding.
-3. Measure full-lifecycle performance with reproducible Task 3 setup and settlement receipts.
+3. Measure full-lifecycle performance across request counts and checkpoint patterns with reproducible receipts.
 4. Explore owner-controlled mandate management interfaces.
 5. Evaluate QDay-supported post-quantum authorization mechanisms.
 
