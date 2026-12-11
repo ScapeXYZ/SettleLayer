@@ -11,6 +11,7 @@ export function SiteShell({ children, active, theme = "light" }: { children: Rea
       <Brand />
       <nav className="nav" aria-label="Main navigation">
         <Link href="/" aria-current={active === "overview" ? "page" : undefined}>Overview</Link>
+        <Link href="/app" aria-current={active === "app" ? "page" : undefined}>Dashboard</Link>
         <Link href="/execution" aria-current={active === "execution" ? "page" : undefined}>Execution</Link>
         <Link href="/verification" aria-current={active === "verification" ? "page" : undefined}>Verification</Link>
       </nav>

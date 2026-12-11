@@ -21,7 +21,7 @@ export default function OverviewPage() {
       <div className="hero-copy-block"><h1>Consume now. Settle securely.</h1>
         <p className="hero-pitch">Paying onchain for every agent request adds friction; unrestricted wallets put owner funds at risk. SettleLayer reserves a capped budget and settles accepted services later.</p>
         <p className="hero-copy">{run.paidRequests.length} paid service requests were settled in {run.settlements.length} transactions. Payment is complete, and unused collateral was released.</p>
-        <Link className="action" href="/execution">Continue to Execution <span aria-hidden="true">→</span></Link>
+        <Link className="action" href="/app">Launch App <span aria-hidden="true">→</span></Link>
         <p className="hero-meta"><span>Testnet, project-operated accounts</span></p>
       </div>
       <AuthorizationMeter />
