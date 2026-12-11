@@ -42,7 +42,7 @@ const RUN_BUDGET = 15_000n;
 const LEASE_MS = 30_000;
 const WORKER_ENV_ALLOWLIST = new Set([
   "NODE_ENV", "PATH", "SystemRoot", "TEMP", "TMP", "ORCH_DATABASE_PATH", "ORCH_WORKER_HOST", "ORCH_WORKER_PORT",
-  "ORCH_WORKER_EXECUTION_ENABLED", "ORCH_KILL_SWITCH_PATH", "ORCH_LIVE_EXECUTION_AUTHORIZED", "ORCH_OPENAI_KEY_ROTATED",
+  "ORCH_WORKER_EXECUTION_ENABLED", "ORCH_KILL_SWITCH_PATH", "ORCH_LIVE_EXECUTION_AUTHORIZED", "ORCH_OPENAI_KEY_ROTATED", "ORCH_HOST_NETWORK_SERVICES_AUTHORIZED",
   "ORCH_CONTAINER_BINDING_AUTHORIZED",
   "SETTLELAYER_AGENT_PRIVATE_KEY_FILE", "OPENAI_API_KEY_FILE", "SETTLELAYER_EVIDENCE_DIR", "SETTLELAYER_RPC_URL",
   "SETTLELAYER_MERCHANT_URL", "SETTLELAYER_VAULT_ADDRESS", "SETTLELAYER_TOKEN_ADDRESS",
@@ -122,7 +122,10 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
     throw new Error("worker_chain_configuration_mismatch");
   }
   const merchantUrl = new URL(parsed.SETTLELAYER_MERCHANT_URL);
-  if (env.NODE_ENV === "production" && (merchantUrl.protocol !== "http:" || merchantUrl.hostname !== "merchant" || merchantUrl.port !== "8787")) {
+  const privateMerchantUrl = merchantUrl.protocol === "http:" && merchantUrl.hostname === "merchant" && merchantUrl.port === "8787";
+  const authorizedLoopbackMerchantUrl = env.ORCH_HOST_NETWORK_SERVICES_AUTHORIZED === "1" && merchantUrl.protocol === "http:" &&
+    merchantUrl.hostname === "127.0.0.1" && merchantUrl.port === "8800";
+  if (env.NODE_ENV === "production" && !privateMerchantUrl && !authorizedLoopbackMerchantUrl) {
     throw new Error("merchant_service_must_use_private_container_network");
   }
   const sourceTreeClean = parsed.SETTLELAYER_SOURCE_TREE_CLEAN === "true";
@@ -263,22 +266,27 @@ export class OrchestratorWorker {
   }
 
   private async mayStartNewWork(): Promise<boolean> {
-    if (!this.recoveryComplete || !this.config.executionEnabled || !this.config.liveExecutionAuthorized || !this.config.openAiKeyRotated || !this.db.executionEnabled()) return false;
+    if (!this.recoveryComplete || !this.config.executionEnabled || !this.config.liveExecutionAuthorized || !this.config.openAiKeyRotated || !this.db.executionEnabled() ||
+        !(await this.executionCredentialsAvailable())) return false;
     try { return (await readFile(this.config.killSwitchPath, "utf8")).trim() === "RUN"; }
     catch { return false; }
   }
 
-  async readiness(): Promise<{ ready: boolean; recoveryComplete: boolean; leaseOwned: boolean; executionEnabled: boolean; killSwitchClear: boolean; reasons: string[] }> {
+  async readiness(): Promise<{ ready: boolean; recoveryComplete: boolean; leaseOwned: boolean; executionEnabled: boolean; killSwitchClear: boolean; credentialsAvailable: boolean; reasons: string[] }> {
     const reasons: string[] = [];
     let leaseOwned = false;
     try { this.assertLease(); leaseOwned = true; } catch { reasons.push("worker_lease_not_owned"); }
     if (!this.recoveryComplete || this.activeRecovery) reasons.push("worker_recovery_incomplete");
     if (!this.config.executionEnabled || !this.config.liveExecutionAuthorized || !this.config.openAiKeyRotated || !this.db.executionEnabled()) reasons.push("execution_not_authorized_or_enabled");
+    const credentialsAvailable = await this.executionCredentialsAvailable();
+    if (!credentialsAvailable) reasons.push("worker_credentials_unavailable_or_invalid");
     let killSwitchClear = false;
     try { killSwitchClear = (await readFile(this.config.killSwitchPath, "utf8")).trim() === "RUN"; } catch { /* fail closed */ }
     if (!killSwitchClear) reasons.push("kill_switch_engaged");
     const ready = reasons.length === 0;
-    return { ready, recoveryComplete: this.recoveryComplete && !this.activeRecovery, leaseOwned, executionEnabled: this.config.executionEnabled && this.config.liveExecutionAuthorized && this.db.executionEnabled(), killSwitchClear, reasons };
+    return { ready, recoveryComplete: this.recoveryComplete && !this.activeRecovery, leaseOwned,
+      executionEnabled: this.config.executionEnabled && this.config.liveExecutionAuthorized && this.db.executionEnabled(),
+      killSwitchClear, credentialsAvailable, reasons };
   }
 
   async activateExecution(authorization: string): Promise<void> {
@@ -287,11 +295,22 @@ export class OrchestratorWorker {
     if (!this.started || !this.recoveryComplete || this.activeRecovery || !this.config.executionEnabled || !this.config.liveExecutionAuthorized || !this.config.openAiKeyRotated) {
       throw new Error("execution_activation_preconditions_failed");
     }
+    if (!(await this.executionCredentialsAvailable())) throw new Error("execution_activation_credentials_unavailable");
     let killSwitchClear = false;
     try { killSwitchClear = (await readFile(this.config.killSwitchPath, "utf8")).trim() === "RUN"; } catch { /* fail closed */ }
     if (!killSwitchClear) throw new Error("execution_activation_kill_switch_engaged");
     this.db.setExecutionEnabled(true, Date.now());
     this.assertLease();
+  }
+
+  private async executionCredentialsAvailable(): Promise<boolean> {
+    try {
+      const agentKey = (await readFile(this.config.agentKeyFile, "utf8")).trim();
+      const openAiKey = (await readFile(this.config.openAiKeyFile, "utf8")).trim();
+      if (!agentKey || !openAiKey) return false;
+      const account = accountFromAgentPrivateKey(agentKey);
+      return account.address.toLowerCase() === this.config.managedAgentAddress.toLowerCase();
+    } catch { return false; }
   }
 
   private async assertMayExecute(): Promise<void> {

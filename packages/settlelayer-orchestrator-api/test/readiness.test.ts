@@ -8,8 +8,10 @@ import { loadApiConfig } from "../src/config.js";
 
 test("API readiness follows worker health and fails closed for non-ready workers", async () => {
   let ready = true;
+  let credentialsAvailable = true;
   const worker = createServer((_request, response) => {
-    const body = { ready, recoveryComplete: true, leaseOwned: true, executionEnabled: ready, killSwitchClear: true, reasons: ready ? [] : ["execution_not_authorized_or_enabled"] };
+    const body = { ready, recoveryComplete: true, leaseOwned: true, executionEnabled: ready, killSwitchClear: true, credentialsAvailable,
+      reasons: !credentialsAvailable ? ["worker_credentials_unavailable_or_invalid"] : ready ? [] : ["execution_not_authorized_or_enabled"] };
     response.writeHead(ready ? 200 : 503, { "content-type": "application/json" }).end(JSON.stringify(body));
   });
   worker.listen(0, "127.0.0.1");
@@ -24,6 +26,11 @@ test("API readiness follows worker health and fails closed for non-ready workers
     const success = await app.request("/healthz/ready");
     assert.equal(success.status, 200);
     assert.equal((await success.json() as { ready: boolean }).ready, true);
+    credentialsAvailable = false;
+    const missingCredentials = await app.request("/healthz/ready");
+    assert.equal(missingCredentials.status, 503);
+    assert.deepEqual((await missingCredentials.json() as { reasons: string[] }).reasons, ["worker_credentials_unavailable_or_invalid"]);
+    credentialsAvailable = true;
     ready = false;
     const unavailable = await app.request("/healthz/ready");
     assert.equal(unavailable.status, 503);

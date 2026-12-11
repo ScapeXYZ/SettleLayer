@@ -157,7 +157,7 @@ async function checkWorkerReadiness(url: string): Promise<{ ready: boolean; serv
     const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(1500) });
     const body: unknown = await response.json();
     const parsed = zWorkerReadiness(body);
-    if (!response.ok || !parsed.ready || !parsed.recoveryComplete || !parsed.leaseOwned || !parsed.executionEnabled || !parsed.killSwitchClear) {
+    if (!response.ok || !parsed.ready || !parsed.recoveryComplete || !parsed.leaseOwned || !parsed.executionEnabled || !parsed.killSwitchClear || !parsed.credentialsAvailable) {
       return { ready: false, serviceAvailable: false, reasons: parsed.reasons.length ? parsed.reasons : ["worker_not_ready"] };
     }
     return { ready: true, serviceAvailable: true, reasons: [] };
@@ -166,14 +166,14 @@ async function checkWorkerReadiness(url: string): Promise<{ ready: boolean; serv
   }
 }
 
-function zWorkerReadiness(value: unknown): { ready: boolean; recoveryComplete: boolean; leaseOwned: boolean; executionEnabled: boolean; killSwitchClear: boolean; reasons: string[] } {
+function zWorkerReadiness(value: unknown): { ready: boolean; recoveryComplete: boolean; leaseOwned: boolean; executionEnabled: boolean; killSwitchClear: boolean; credentialsAvailable: boolean; reasons: string[] } {
   if (!value || typeof value !== "object") throw new Error("worker_readiness_invalid");
   const row = value as Record<string, unknown>;
   if (typeof row.ready !== "boolean" || typeof row.recoveryComplete !== "boolean" || typeof row.leaseOwned !== "boolean" ||
-      typeof row.executionEnabled !== "boolean" || typeof row.killSwitchClear !== "boolean" || !Array.isArray(row.reasons) ||
+      typeof row.executionEnabled !== "boolean" || typeof row.killSwitchClear !== "boolean" || typeof row.credentialsAvailable !== "boolean" || !Array.isArray(row.reasons) ||
       row.reasons.some((reason) => typeof reason !== "string")) throw new Error("worker_readiness_invalid");
   return { ready: row.ready, recoveryComplete: row.recoveryComplete, leaseOwned: row.leaseOwned, executionEnabled: row.executionEnabled,
-    killSwitchClear: row.killSwitchClear, reasons: row.reasons as string[] };
+    killSwitchClear: row.killSwitchClear, credentialsAvailable: row.credentialsAvailable, reasons: row.reasons as string[] };
 }
 
 function encodeCursor(createdAt: number, id: string): string {

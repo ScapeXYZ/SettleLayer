@@ -15,7 +15,7 @@ async function start(): Promise<void> {
     }
     if (request.method === "GET" && request.url === "/healthz/ready") {
       void worker.readiness().then(result => response.writeHead(result.ready ? 200 : 503).end(JSON.stringify(result)))
-        .catch(() => response.writeHead(503).end('{"ready":false,"recoveryComplete":false,"leaseOwned":false,"executionEnabled":false,"killSwitchClear":false,"reasons":["readiness_check_failed"]}'));
+        .catch(() => response.writeHead(503).end('{"ready":false,"recoveryComplete":false,"leaseOwned":false,"executionEnabled":false,"killSwitchClear":false,"credentialsAvailable":false,"reasons":["readiness_check_failed"]}'));
       return;
     }
     if (request.method === "POST" && request.url === "/operator/activate-execution") {

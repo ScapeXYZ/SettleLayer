@@ -1,6 +1,16 @@
 import { createServer, type Server } from "node:http";
 import type { Hono } from "hono";
 
+export function resolveMerchantBind(env: NodeJS.ProcessEnv = process.env): { host: "127.0.0.1" | "0.0.0.0"; port: number } {
+  const host = env.SETTLELAYER_MERCHANT_BIND_HOST ?? "127.0.0.1";
+  if (host !== "127.0.0.1" && !(host === "0.0.0.0" && env.SETTLELAYER_MERCHANT_CONTAINER_BIND_AUTHORIZED === "1")) {
+    throw new Error("merchant_bind_host_requires_explicit_container_authorization");
+  }
+  const port = Number(env.SETTLELAYER_MERCHANT_PORT ?? "8787");
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("merchant_bind_port_invalid");
+  return { host, port };
+}
+
 async function readRequestBody(request: AsyncIterable<Uint8Array>, maxBytes: number): Promise<Uint8Array> {
   const chunks: Uint8Array[] = [];
   let size = 0;

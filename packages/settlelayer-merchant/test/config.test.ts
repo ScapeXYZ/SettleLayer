@@ -4,6 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { loadMerchantConfig } from "../src/config.js";
+import { resolveMerchantBind } from "../src/http-server.js";
+
+test("merchant binds to loopback by default and requires explicit authorization for wildcard binding", () => {
+  assert.deepEqual(resolveMerchantBind({}), { host: "127.0.0.1", port: 8787 });
+  assert.deepEqual(resolveMerchantBind({ SETTLELAYER_MERCHANT_BIND_HOST: "127.0.0.1", SETTLELAYER_MERCHANT_PORT: "8800" }),
+    { host: "127.0.0.1", port: 8800 });
+  assert.throws(() => resolveMerchantBind({ SETTLELAYER_MERCHANT_BIND_HOST: "0.0.0.0" }), /explicit_container_authorization/);
+  assert.deepEqual(resolveMerchantBind({ SETTLELAYER_MERCHANT_BIND_HOST: "0.0.0.0", SETTLELAYER_MERCHANT_CONTAINER_BIND_AUTHORIZED: "1" }),
+    { host: "0.0.0.0", port: 8787 });
+  assert.throws(() => resolveMerchantBind({ SETTLELAYER_MERCHANT_PORT: "80" }), /port_invalid/);
+});
 
 test("merchant config permits HTTP only for explicit exact-loopback Anvil rehearsals", async () => {
   const folder = await mkdtemp(join(tmpdir(), "settlelayer-config-isolation-"));

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { privateKeyToAccount } from "viem/accounts";
 import { JobSchema, CreateJobRequestSchema } from "@settlelayer/orchestration-contract";
 import { OrchestratorDatabase } from "../src/database.js";
 import { OrchestratorWorker, loadWorkerConfig } from "../src/worker.js";
@@ -254,6 +255,7 @@ test("readiness requires recovery, a valid lease, explicit execution activation,
     const initial = await worker.readiness();
     assert.equal(initial.ready, false);
     assert.ok(initial.reasons.includes("execution_not_authorized_or_enabled"));
+    assert.ok(initial.reasons.includes("worker_credentials_unavailable_or_invalid"));
     assert.ok(initial.reasons.includes("kill_switch_engaged"));
     await assert.rejects(worker.activateExecution(""), /authorization_invalid/);
     assert.equal(f.a.executionEnabled(), false);
@@ -266,10 +268,15 @@ test("readiness requires recovery, a valid lease, explicit execution activation,
 });
 
 test("authorized activation enables work only after recovery and while the kill switch is clear", async () => {
+  const testAgentKey = `0x${"1".repeat(64)}` as `0x${string}`;
+  const testAgentAddress = privateKeyToAccount(testAgentKey).address;
   const f = await fixture({ ORCH_WORKER_EXECUTION_ENABLED: "true",
     ORCH_LIVE_EXECUTION_AUTHORIZED: "I_REVIEWED_PREFLIGHT_AND_AUTHORIZE_LIVE_EXECUTION", ORCH_OPENAI_KEY_ROTATED: "YES",
-    SETTLELAYER_SOURCE_COMMIT_HASH: "a".repeat(40), SETTLELAYER_SOURCE_TREE_CLEAN: "true" });
+    SETTLELAYER_SOURCE_COMMIT_HASH: "a".repeat(40), SETTLELAYER_SOURCE_TREE_CLEAN: "true",
+    SETTLELAYER_MANAGED_AGENT_ADDRESS: testAgentAddress });
   try {
+    await writeFile(f.config.agentKeyFile, testAgentKey, "utf8");
+    await writeFile(f.config.openAiKeyFile, "test-only-placeholder", "utf8");
     await writeFile(f.config.killSwitchPath, "RUN", "utf8");
     await f.first.start();
     const worker = f.first as unknown as { activateExecution: (authorization: string) => Promise<void>; readiness: () => Promise<{ ready: boolean; reasons: string[] }> };

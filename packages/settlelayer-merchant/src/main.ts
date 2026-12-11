@@ -5,7 +5,7 @@ import { createMerchantApp } from "./app.js";
 import { loadMerchantConfig } from "./config.js";
 import { MerchantLedger } from "./ledger.js";
 import { createSettler } from "./settlement/settler.js";
-import { createMerchantHttpServer } from "./http-server.js";
+import { createMerchantHttpServer, resolveMerchantBind } from "./http-server.js";
 
 async function start(): Promise<void> {
   const config = await loadMerchantConfig();
@@ -22,7 +22,8 @@ async function start(): Promise<void> {
   catch { ledger.recordOperationalFailure("startup_reconciliation", null, "reconciliation_failed"); }
 
   const server = createMerchantHttpServer(app, config.requestBodyLimitBytes);
-  server.listen(8787, "127.0.0.1");
+  const bind = resolveMerchantBind();
+  server.listen(bind.port, bind.host);
   const reconciliation = setInterval(() => {
     void settler.reconcile().catch(() => ledger.recordOperationalFailure("background_reconciliation", null, "reconciliation_failed"));
   }, 30_000);
