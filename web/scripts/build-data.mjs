@@ -231,6 +231,7 @@ const generated = {
     decodedEventsCommit: execFileSync("git", ["log", "-1", "--format=%H", "--", "evidence/decoded-events.generated.json"], { cwd: root, encoding: "utf8" }).trim(),
     verificationCommit: execFileSync("git", ["log", "-1", "--format=%H", "--", "evidence/verification-report.json"], { cwd: root, encoding: "utf8" }).trim(),
     testsCommit: execFileSync("git", ["log", "-1", "--format=%H", "--", packagedRegressionEvidence.testLog.canonicalPath], { cwd: root, encoding: "utf8" }).trim(),
+    agentBudgetRegressionCommit: execFileSync("git", ["log", "-1", "--format=%H", "--", "evidence/security/agent-budget-regression.log"], { cwd: root, encoding: "utf8" }).trim(),
     blockRange: blocks.length ? `${Math.min(...blocks)}–${Math.max(...blocks)}` : "not recorded",
     files: {
       ...Object.fromEntries(Object.entries(artifacts).map(([name, artifact]) => [name, artifact.sha256])),

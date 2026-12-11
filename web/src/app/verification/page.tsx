@@ -97,10 +97,11 @@ export default async function VerificationPage() {
         </section>
 
         <section className="panel security-panel"><h2>Security regression evidence</h2>
-          <RecordedSource commit={evidence.provenance.testsCommit} hash={evidence.provenance.testsHash} block="Not applicable" />
-          {evidence.provenance.attemptArtifactHash && <div className="source"><span>Attempt 1 artifact</span><HashDisplay value={evidence.provenance.attemptArtifactHash} label="Attempt 1 artifact hash" /></div>}
-          {evidence.provenance.files["security/agent-budget-regression.log"] && <div className="source"><span>Agent budget regression log</span><HashDisplay value={evidence.provenance.files["security/agent-budget-regression.log"]} label="agent budget regression log hash" /></div>}
-          <p>Recorded regression tests; these are not an independent security audit.</p>
+          <p className="security-evidence-note">Recorded regression rejections; these are not live onchain refusal receipts or an independent security audit.</p>
+          <div className="security-evidence-list">
+            <article className="security-evidence-row" aria-labelledby="vault-regression-title"><h3 id="vault-regression-title">Vault regression test log</h3><dl className="security-evidence-meta"><div><dt>Source commit</dt><dd><HashDisplay value={evidence.provenance.testsCommit} label="vault regression test source commit" /></dd></div><div><dt>Log SHA-256</dt><dd><HashDisplay value={evidence.provenance.testsHash} label="vault regression test log SHA-256" /></dd></div></dl></article>
+            {evidence.provenance.files["security/agent-budget-regression.log"] && <article className="security-evidence-row" aria-labelledby="agent-budget-regression-title"><h3 id="agent-budget-regression-title">Agent budget regression log</h3><dl className="security-evidence-meta"><div><dt>Source commit</dt><dd><HashDisplay value={evidence.provenance.agentBudgetRegressionCommit} label="agent budget regression source commit" /></dd></div><div><dt>Log SHA-256</dt><dd><HashDisplay value={evidence.provenance.files["security/agent-budget-regression.log"]} label="agent budget regression log SHA-256" /></dd></div></dl></article>}
+          </div>
           <ul className="fact-list">
             <li><span>Replay rejection</span><strong>{evidence.securityRegressionTests.includes("test_redeemIncrementalAndReplayOutOfOrderRejected") ? "PASS — replayed or out-of-order voucher rejected" : "Not recorded as passing"}</strong></li>
             <li><span>Over-cap rejection</span><strong>{evidence.securityRegressionTests.includes("test_openRulesAndMandateRevokedOrExpired") ? "PASS — session above its cap rejected" : "Not recorded as passing"}</strong></li>
