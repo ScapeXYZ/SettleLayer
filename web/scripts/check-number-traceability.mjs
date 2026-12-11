@@ -50,6 +50,7 @@ for (const path of ["/", "/execution", "/verification"]) {
   const live = html.match(/<section[^>]*data-live-read[^>]*>[\s\S]*?<\/section>/i)?.[0] ?? "";
   html = html.replace(live, " ");
   for (const attempt of evidence.attemptsIndex?.attempts ?? []) html = html.replaceAll(attempt.id, " ");
+  if (evidence.postSubmissionAiExecution?.attemptId) html = html.replaceAll(evidence.postSubmissionAiExecution.attemptId, " ");
   html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ");
   const text = html.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/0x[\da-f]{4,64}(?:…[\da-f]{4,})?/gi, " ").replace(/(?<![\w])[\da-f]{6}…[\da-f]{4}(?![\w])/gi, " ").replace(/\b(?:0x)?[\da-f]{40,64}\b/gi, " ");
   const numbers = text.match(/0x[\da-f]+|(?<![a-z])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/gi) ?? [];

@@ -15,7 +15,7 @@ import styles from "./ManagedRunWorkspace.module.css";
 const terminal = new Set(["settled", "failed", "released", "needs_attention"]);
 const CSRF_TOKEN = "settlelayer-v1";
 const REQUIRED_COLLATERAL = BigInt(FIXED_RESERVATION_ATOMIC);
-const REQUIRED_BUDGET = BigInt(FIXED_SPENDING_BUDGET_ATOMIC);
+const REQUIRED_MANDATE_ATOMIC = BigInt(FIXED_RESERVATION_ATOMIC);
 type OnchainMandate = { id: Hex; owner: Address; agent: Address; merchant: Address; limit: bigint; perSessionCap: bigint; used: bigint; expiresAt: bigint; revoked: boolean };
 
 async function api(path: string, init?: RequestInit): Promise<unknown> {
@@ -54,7 +54,7 @@ async function readMandates(owner: Address, managedAgent: Address, merchant: Add
       return { id, ...item } as OnchainMandate;
     } catch { return undefined; }
   }));
-  return mandates.filter((item): item is OnchainMandate => !!item && !item.revoked && item.expiresAt > BigInt(Math.floor(Date.now() / 1000)) && item.limit - item.used >= REQUIRED_BUDGET && item.perSessionCap >= REQUIRED_BUDGET).reverse();
+  return mandates.filter((item): item is OnchainMandate => !!item && !item.revoked && item.expiresAt > BigInt(Math.floor(Date.now() / 1000)) && item.limit - item.used >= REQUIRED_MANDATE_ATOMIC && item.perSessionCap >= REQUIRED_MANDATE_ATOMIC).reverse();
 }
 
 function token(atomic: string) { return `${formatUnits(BigInt(atomic), 6)} tUSD8`; }

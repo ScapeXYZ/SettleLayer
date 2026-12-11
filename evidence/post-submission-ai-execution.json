@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "successful",
+  "submissionStatus": "post-submission",
+  "sourceCommit": "93ee7bcaa74605cb10a0461029bf393f3870346d",
+  "sourceEvidenceCommit": "30a1924c4d00da23625c48c9fcabfd6eddbfd06f",
+  "attemptId": "attempt-20261211T171526489Z-488bc2",
+  "chainId": 44005,
+  "modelId": "gpt-5.4-mini-2026-03-17",
+  "startedAt": "2026-12-11T17:15:26.490Z",
+  "finishedAt": "2026-12-11T17:20:32.597Z",
+  "modelResponses": 5,
+  "modelTokens": 10155,
+  "paidServices": 3,
+  "reservationAtomic": "20000",
+  "acceptedSpendAtomic": "10000",
+  "returnedAtomic": "10000",
+  "sessionId": "0xc29635f9728389ea439cf0f01e2a956906ce746c67e3afff0f6e4cea376c21a2",
+  "transactions": {
+    "mandate": "0x1d12a92ff75ff47adfa8702c6e42180df56cdb2c4ebae0432b1831f1d321378e",
+    "sessionOpen": "0xb536b0a2b8dd1e033ab717fa15833c05e986f161b4827a20877577f03c94d280",
+    "settlement": "0x890c75992cab351b79f2a7fa201c1b6ca78b26fa212063923261b32ac54fe1c4"
+  },
+  "report": {
+    "summary": "Six findings were accepted and zero were rejected. Citation values matched the recorded evidence; this does not independently establish that the finding statements are semantically correct.",
+    "findings": [
+      "Address is classified as a contract",
+      "No native balance observed",
+      "tUSD8 balance present",
+      "No tUSD8 transfers in summary range",
+      "No tUSD8 transfers in token flow window",
+      "Opcode review indicators present"
+    ]
+  },
+  "sourceArtifacts": {
+    "agentRunSha256": "7dcf48450e6865aa8ce3971369fbaabc3ba3e46bae36c76d7beb3189118d929c",
+    "originalAgentRunSha256": "75219b236449e0ede7bf11f0684333ff5ef5f22b97683078333a835c70a3e35c",
+    "mandateReceiptSha256": "3e7b67105dfb9cb82eac89b06e4df0e26afdfb87f0eb63ee3dfc23cbf8a8bc40",
+    "sessionOpenReceiptSha256": "e4c1ae4bf523f9b26695870a6ee42fcaaa4fa0fd8666ba6308830e65ebd1ee4c",
+    "settlementReceiptSha256": "f57ea23d64e080c471bb7cad7a3809bb7258851ed9773a94971bdb472b102769"
+  },
+  "limitations": [
+    "This execution happened after the competition submission and does not alter its source or tag.",
+    "Participating wallets were project-operated.",
+    "Citation-value matching is not a security audit or semantic verification.",
+    "The settlement block timestamp precedes the local close acceptance timestamp by about 6.73 seconds; the cause is unestablished.",
+    "Raw transcripts and signed close authorizations are intentionally excluded from this public summary."
+  ]
+}

@@ -42,6 +42,25 @@ for (const name of names) {
   artifacts[name] = { data, sha256: hash(raw) };
 }
 
+const postSubmissionAiBytes = await readFile(join(evidenceDir, "post-submission-ai-execution.json"));
+const postSubmissionAiExecution = JSON.parse(postSubmissionAiBytes.toString("utf8"));
+const transactionHash = /^0x[0-9a-f]{64}$/i;
+const artifactHash = /^[0-9a-f]{64}$/i;
+if (postSubmissionAiExecution.schemaVersion !== "1.0.0" || postSubmissionAiExecution.status !== "successful" ||
+    postSubmissionAiExecution.submissionStatus !== "post-submission" || postSubmissionAiExecution.chainId !== 44005 ||
+    !postSubmissionAiExecution.sourceCommit || !postSubmissionAiExecution.attemptId ||
+    !transactionHash.test(postSubmissionAiExecution.transactions?.mandate ?? "") ||
+    !transactionHash.test(postSubmissionAiExecution.transactions?.sessionOpen ?? "") ||
+    !transactionHash.test(postSubmissionAiExecution.transactions?.settlement ?? "") ||
+    !Array.isArray(postSubmissionAiExecution.report?.findings) || postSubmissionAiExecution.report.findings.length !== 6 ||
+    postSubmissionAiExecution.report.findings.some((finding) => typeof finding !== "string") ||
+    !Array.isArray(postSubmissionAiExecution.limitations) || postSubmissionAiExecution.limitations.some((limitation) => typeof limitation !== "string") ||
+    !/^0x[0-9a-f]{64}$/i.test(postSubmissionAiExecution.sessionId ?? "") ||
+    !Object.values(postSubmissionAiExecution.sourceArtifacts ?? {}).every((value) => artifactHash.test(value)) ||
+    BigInt(postSubmissionAiExecution.acceptedSpendAtomic) + BigInt(postSubmissionAiExecution.returnedAtomic) !== BigInt(postSubmissionAiExecution.reservationAtomic)) {
+  throw new Error("post-submission-ai-execution.json: schema, receipt, evidence hash, or financial conservation check failed");
+}
+
 const deployment = artifacts["deployment.json"].data;
 const run = artifacts["merchant-run.json"].data;
 const verification = artifacts["verification-report.json"].data;
@@ -217,6 +236,7 @@ const generated = {
   securityRegressionTests,
   verification: safeVerification,
   attemptsIndex,
+  postSubmissionAiExecution,
   reconciliation: optional["reconciliation-addendum.json"] ?? null,
   benchmark: normalizedBenchmark,
   directTransferBaseline: (normalizedBenchmark?.measurements ?? []).filter((measurement) => measurement.method === "direct-transfer"),
