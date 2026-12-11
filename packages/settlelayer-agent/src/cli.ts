@@ -39,7 +39,7 @@ async function runAttempt(): Promise<void> {
   const agentKey = required("SETTLELAYER_AGENT_PRIVATE_KEY");
   const openaiKey = required("OPENAI_API_KEY");
   const agent = accountFromAgentPrivateKey(agentKey);
-  const chain = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(rpcUrl, { timeout: 10_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
+  const chain = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(rpcUrl, { timeout: 30_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
   const chainId = await chain.getChainId();
   if (chainId !== 44005) throw new Error(`execution_chain_id_mismatch expected=44005 actual=${chainId}`);
   const merchantResponse = await fetch(`${merchantUrl.replace(/\/$/, "")}/v1/pricing`);
@@ -47,7 +47,7 @@ async function runAttempt(): Promise<void> {
   if (!merchantResponse.ok || typeof pricing.merchant !== "string") throw new Error("execution_merchant_identity_unavailable");
   const merchant = getAddress(pricing.merchant);
   await verifyDeployment(chain, { chainId: 44005, rpcUrl, vaultAddress: vault, tokenAddress: token, tokenDecimals: 6,
-    signerKeyPath: "unused", databasePath: "unused", rpcTimeoutMs: 10_000, requestBodyLimitBytes: 32768, firstAevumBlock: 0n,
+    signerKeyPath: "unused", databasePath: "unused", rpcTimeoutMs: 30_000, requestBodyLimitBytes: 32768, firstAevumBlock: 0n,
     checkpointAmount: 10_000n, broadcastEnabled: false, expectedRuntimeCodeHash: expectedVaultRuntimeHash });
   let forkRehearsal = false;
   if (localFork) {

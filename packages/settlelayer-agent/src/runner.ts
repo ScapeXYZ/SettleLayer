@@ -261,9 +261,9 @@ export async function runAgentAttempt(options: AgentRunOptions): Promise<{ artif
       assertOfficialLiveRpcEndpoint(options.rpcUrl);
       assertExpectedLiveDeployment({ vault: options.vault, token: options.token, runtimeHash: options.expectedVaultRuntimeHash });
     }
-    const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(options.rpcUrl, { timeout: 10_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
+    const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(options.rpcUrl, { timeout: 30_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
     const merchantConfig: MerchantConfig = { chainId: 44005, rpcUrl: options.rpcUrl, vaultAddress: options.vault, tokenAddress: options.token, tokenDecimals: 6,
-      signerKeyPath: "unread-agent-runner-placeholder", databasePath: "unread-agent-runner-placeholder", rpcTimeoutMs: 10_000, requestBodyLimitBytes: 32768,
+      signerKeyPath: "unread-agent-runner-placeholder", databasePath: "unread-agent-runner-placeholder", rpcTimeoutMs: 30_000, requestBodyLimitBytes: 32768,
       firstAevumBlock: 0n, checkpointAmount: 10_000n, broadcastEnabled: false, expectedRuntimeCodeHash: options.expectedVaultRuntimeHash };
     if (options.deploymentVerifier && !options.allowLocalFork) throw new Error("deployment_verifier_override_local_only");
     await (options.deploymentVerifier ?? verifyDeployment)(client, merchantConfig);
@@ -528,9 +528,9 @@ export async function finalizeAgentAttempt(input: { artifactPath: string; attemp
   const failedRecovery = artifact.lifecycleStatus === "failed" || artifact.lifecycleStatus === "interrupted";
   if (!artifact.session || (!successfulRun && !failedRecovery) || (successfulRun && (!artifact.closeAuthorization || !artifact.report)) ||
       (failedRecovery && !artifact.financialRecovery)) throw new Error("attempt_not_ready_for_settlement_finalization");
-  const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(input.rpcUrl, { timeout: 10_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
+  const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(input.rpcUrl, { timeout: 30_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
   const config = { chainId: 44005, rpcUrl: input.rpcUrl, vaultAddress: input.vault, tokenAddress: input.token, tokenDecimals: 6, signerKeyPath: "unused",
-    databasePath: "unused", rpcTimeoutMs: 10_000, requestBodyLimitBytes: 32768, firstAevumBlock: 0n, checkpointAmount: 10_000n, broadcastEnabled: false,
+    databasePath: "unused", rpcTimeoutMs: 30_000, requestBodyLimitBytes: 32768, firstAevumBlock: 0n, checkpointAmount: 10_000n, broadcastEnabled: false,
     expectedRuntimeCodeHash: input.expectedVaultRuntimeHash } satisfies MerchantConfig;
   await verifyDeployment(client, config);
   const sessionId = artifact.session.sessionId as Hex;
@@ -767,9 +767,9 @@ async function verifiedFinancialSnapshot(options: { artifact: RunArtifact; merch
     liveSession: { agent: Address; merchant: Address; mandateId: Hex; maxAmount: bigint; redeemed: bigint; claimDeadline: bigint; status: number } }> {
   const artifact = options.artifact; const meta = artifact.session; if (!meta) throw new Error("financial_recovery_session_missing");
   const recovery = recoveryState(artifact); const amount = await locallyAuthorizedCumulative(artifact, options.vault);
-  const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(options.rpcUrl, { timeout: 10_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
+  const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(options.rpcUrl, { timeout: 30_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
   const config = { chainId: 44005, rpcUrl: options.rpcUrl, vaultAddress: options.vault, tokenAddress: options.token, tokenDecimals: 6,
-    signerKeyPath: "unused", databasePath: "unused", rpcTimeoutMs: 10_000, requestBodyLimitBytes: 32768, firstAevumBlock: 0n,
+    signerKeyPath: "unused", databasePath: "unused", rpcTimeoutMs: 30_000, requestBodyLimitBytes: 32768, firstAevumBlock: 0n,
     checkpointAmount: 10_000n, broadcastEnabled: false, expectedRuntimeCodeHash: options.expectedVaultRuntimeHash } satisfies MerchantConfig;
   if (options.financialStateReader) {
     if (!options.allowLocalFork) throw new Error("financial_state_reader_is_local_fork_only");
@@ -900,7 +900,7 @@ export async function recoverAttemptCloseAuthorization(input: { artifactPath: st
 
 export async function createProductionSessionPort(input: { clientUrl: string; vault: Address; rpcUrl: string; forkRehearsal?: boolean }): Promise<SessionOpeningPort> {
   if (!input.forkRehearsal) assertOfficialLiveRpcEndpoint(input.rpcUrl);
-  const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(input.rpcUrl, { timeout: 10_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
+  const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(input.rpcUrl, { timeout: 30_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
   return { async openAndRegister(args) {
     if (input.forkRehearsal) {
       const forkIdentity = await assertAnvilForkEndpoint(input.rpcUrl);
@@ -922,7 +922,7 @@ export async function createProductionSessionPort(input: { clientUrl: string; va
       args: [args.owner, args.mandateId, args.limits.reservation, serviceEnd, claimWindow] as const,
       account: args.agent, type: "legacy" as const, gasPrice };
     const gasBalance = await client.getBalance({ address: args.agent.address, blockNumber: preflightBlock });
-    const wallet = createWalletClient({ account: args.agent, chain: aevumTestnet, transport: http(input.rpcUrl, { timeout: 10_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
+    const wallet = createWalletClient({ account: args.agent, chain: aevumTestnet, transport: http(input.rpcUrl, { timeout: 30_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
     const hash = await simulateEstimateAndBroadcastSessionOpening({ simulate: () => client.simulateContract(base),
       estimate: () => client.estimateContractGas(base), gasBalance, gasPrice,
       broadcast: (gas) => wallet.writeContract({ ...base, gas, gasPrice, type: "legacy" }) });

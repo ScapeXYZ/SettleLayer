@@ -108,7 +108,7 @@ export async function verifyAgentRunArtifact(options: AgentVerificationOptions):
   if (attempt.status !== expectedAttemptStatus || (attempt.status === "running") !== (attempt.finishedAt === null) || attempt.startedAt !== artifact.metadata.startedAt ||
       (artifact.metadata.finishedAt !== null && attempt.finishedAt !== artifact.metadata.finishedAt)) throw new Error("attempt_index_status_mismatch");
   if (artifact.metadata.chainId !== 44005 || artifact.metadata.vault.toLowerCase() !== options.vault.toLowerCase()) throw new Error("artifact_chain_or_vault_mismatch");
-  const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(options.rpcUrl, { timeout: 10_000, retryCount: 0 }) });
+  const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(options.rpcUrl, { timeout: 30_000, retryCount: 0 }) });
   if (await client.getChainId() !== 44005) throw new Error("unexpected_chain_id");
   const code = await client.getCode({ address: options.vault });
   if (!code || (await import("viem")).keccak256(code) !== options.expectedVaultRuntimeHash) throw new Error("vault_runtime_hash_mismatch");
