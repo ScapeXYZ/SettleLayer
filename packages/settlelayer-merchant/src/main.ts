@@ -9,7 +9,7 @@ import { createMerchantHttpServer } from "./http-server.js";
 
 async function start(): Promise<void> {
   const config = await loadMerchantConfig();
-  if (config.broadcastEnabled && process.env.SETTLELAYER_LIVE_RUN_CONFIRM !== "I_REVIEWED_PREFLIGHT_AND_AUTHORIZE_LIVE_EXECUTION") {
+  if (config.broadcastEnabled && !config.forkRehearsal && process.env.SETTLELAYER_LIVE_RUN_CONFIRM !== "I_REVIEWED_PREFLIGHT_AND_AUTHORIZE_LIVE_EXECUTION") {
     throw new Error("live_execution_requires_explicit_preflight_confirmation");
   }
   await mkdir(dirname(config.databasePath), { recursive: true });

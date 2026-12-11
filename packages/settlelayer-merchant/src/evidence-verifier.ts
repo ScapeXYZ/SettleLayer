@@ -276,7 +276,7 @@ function jsonObject(value: unknown, error: string): JsonObject {
   return value as JsonObject;
 }
 
-export async function verifyTask2Evidence(options: { merchantRunRequired?: boolean } = {}): Promise<void> {
+export async function verifyTask2Evidence(options: { merchantRunRequired?: boolean; writeReports?: boolean } = {}): Promise<void> {
   currentStage = "deployment and source provenance";
   const chainId = await client.getChainId();
   assert(chainId === 44005, "wrong_live_chain");
@@ -447,13 +447,13 @@ export async function verifyTask2Evidence(options: { merchantRunRequired?: boole
   currentStage = "optional merchant signed-close evidence";
   const merchantRunVerified = await verifyMerchantRunIfPresent(options.merchantRunRequired ?? false);
   report.merchantRunVerified = merchantRunVerified;
-  await writeFile(resolve(evidenceDir, "decoded-events.generated.json"), JSON.stringify({ provenance: {
+  if (options.writeReports !== false) await writeFile(resolve(evidenceDir, "decoded-events.generated.json"), JSON.stringify({ provenance: {
     source: "evidence/receipts.json transaction hashes fetched directly from Aevum RPC",
     vaultAbi: "contracts/out/SettleLayerVault.sol/SettleLayerVault.json",
     tokenEventAbi: "ERC-20 Transfer and Approval event signatures",
     generatedAt: new Date().toISOString(),
   }, transactions: generatedTransactions }, null, 2) + "\n", "utf8");
-  await writeFile(resolve(evidenceDir, "verification-report.json"), JSON.stringify({
+  if (options.writeReports !== false) await writeFile(resolve(evidenceDir, "verification-report.json"), JSON.stringify({
     ...report,
     branch: execFileSync("git", ["branch", "--show-current"], { cwd: root, encoding: "utf8" }).trim(),
     baseline: "eec8ce51b6e3862b89c207cb3fa5f99c11c74058",

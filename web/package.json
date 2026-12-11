@@ -6,24 +6,31 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "predev": "node scripts/build-data.mjs",
+    "prebuild": "node scripts/build-data.mjs",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "test:traceability": "node scripts/check-number-traceability.mjs",
+    "test:contrast": "node scripts/contrast-check.mjs",
+    "test:invalid-artifact": "node scripts/failure-injection.mjs",
+    "test:browser": "node scripts/browser-check.mjs",
+    "scan:bundle": "node scripts/scan-bundle.mjs",
+    "typecheck": "node scripts/build-data.mjs && tsc --noEmit"
   },
   "dependencies": {
-    "@aevum-kit/aevum": "workspace:*",
-    "@rainbow-me/rainbowkit": "2.2.11",
-    "@tanstack/react-query": "5.90.2",
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/manrope": "5.3.0",
     "next": "16.4.5",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "viem": "2.57.12",
-    "wagmi": "2.19.5"
+    "viem": "2.57.12"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "puppeteer-core": "25.18.1",
     "typescript": "5.9.3"
   }
 }

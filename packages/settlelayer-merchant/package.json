@@ -7,7 +7,10 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
+    "test:offline-evidence": "tsx --test test/offline-evidence.test.ts",
     "verify:evidence": "tsx ../../scripts/verify-evidence.ts",
+    "verify:evidence:offline": "tsx ../../scripts/verify-evidence.ts --offline",
+    "verify:evidence:live": "tsx ../../scripts/verify-evidence.ts --live",
     "verify:merchant-run": "tsx ../../scripts/verify-evidence.ts --merchant-run-required",
     "live:run": "tsx scripts/live-run.ts",
     "start": "tsx src/main.ts"

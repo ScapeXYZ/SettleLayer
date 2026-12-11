@@ -12,6 +12,12 @@ import {
 import { settleLayerVaultAbi } from "@settlelayer/offchain";
 import { parseAbi } from "viem";
 import type { MerchantConfig } from "./config.js";
+export {
+  assertAnvilForkEndpoint,
+  assertDisposableAnvilActors,
+  EXPECTED_AEVUM_FORK_BLOCK,
+  EXPECTED_AEVUM_FORK_URL,
+} from "./execution-safety.js";
 
 export interface OnchainSession {
   owner: Address;

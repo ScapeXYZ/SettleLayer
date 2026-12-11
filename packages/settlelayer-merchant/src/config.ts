@@ -5,7 +5,7 @@ import { z } from "zod";
 
 const configSchema = z.object({
   chainId: z.literal(44005),
-  rpcUrl: z.string().url().refine((value) => new URL(value).protocol === "https:"),
+  rpcUrl: z.string().url(),
   vaultAddress: z.string().regex(/^0x[0-9a-fA-F]{40}$/),
   tokenAddress: z.string().regex(/^0x[0-9a-fA-F]{40}$/),
   tokenDecimals: z.literal(6),
@@ -17,6 +17,12 @@ const configSchema = z.object({
   checkpointAmount: z.string().regex(/^[1-9][0-9]*$/).default("10000"),
   broadcastEnabled: z.boolean().default(false),
   expectedRuntimeCodeHash: z.literal("0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214"),
+  forkRehearsal: z.boolean().default(false),
+}).superRefine((config, ctx) => {
+  const endpoint = new URL(config.rpcUrl);
+  if (endpoint.protocol !== "https:" && !(config.forkRehearsal && endpoint.protocol === "http:" && endpoint.hostname === "127.0.0.1")) {
+    ctx.addIssue({ code: "custom", path: ["rpcUrl"], message: "RPC must use HTTPS except for an explicitly marked 127.0.0.1 Anvil rehearsal" });
+  }
 });
 
 export interface MerchantConfig {
@@ -33,6 +39,7 @@ export interface MerchantConfig {
   checkpointAmount: bigint;
   broadcastEnabled: boolean;
   expectedRuntimeCodeHash: `0x${string}`;
+  forkRehearsal?: boolean;
 }
 
 /** Reads a dedicated JSON file. It never loads or parses any .env file. */
@@ -55,5 +62,6 @@ export async function loadMerchantConfig(path = process.env.SETTLELAYER_MERCHANT
     checkpointAmount: BigInt(parsed.checkpointAmount),
     broadcastEnabled: parsed.broadcastEnabled,
     expectedRuntimeCodeHash: parsed.expectedRuntimeCodeHash,
+    forkRehearsal: parsed.forkRehearsal,
   };
 }

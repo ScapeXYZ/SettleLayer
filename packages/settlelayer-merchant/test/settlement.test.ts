@@ -72,6 +72,53 @@ test("equal highest/on-chain cumulative is recorded without invalid close; reser
   }
 });
 
+test("checkpoint threshold above reservation does not suppress forced close inside the deadline margin", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "settlelayer-forced-close-margin-"));
+  try {
+    const owner = privateKeyToAccount(generatePrivateKey());
+    const agent = privateKeyToAccount(generatePrivateKey());
+    const merchantKey = generatePrivateKey();
+    const merchant = privateKeyToAccount(merchantKey);
+    const keyPath = join(folder, "merchant.key");
+    await writeFile(keyPath, merchantKey, { mode: 0o600 });
+    const sessionId = `0x${"91".repeat(32)}` as Hex;
+    const mandateId = `0x${"92".repeat(32)}` as Hex;
+    const vaultAddress = "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13" as Address;
+    const claimDeadline = 1_800_000_900n;
+    const now = claimDeadline - 299n;
+    const session = { owner: owner.address, agent: agent.address, merchant: merchant.address, mandateId,
+      maxAmount: 20_000n, redeemed: 0n, serviceEnd: 1_800_000_000n, claimWindow: 900n,
+      claimDeadline, status: 1, terminated: false };
+    const fakeClient = {
+      getBlockNumber: async () => 5_300_000n,
+      getBlock: async () => ({ number: 5_300_000n, timestamp: now, hash: `0x${"93".repeat(32)}` as Hex }),
+      readContract: async () => session,
+    } as unknown as AevumClient;
+    const config: MerchantConfig = { chainId: 44005, rpcUrl: "https://rpc-test.qday.info", vaultAddress,
+      tokenAddress: "0x456569838f1d43009A91ebA4263147Afd7233483", tokenDecimals: 6,
+      signerKeyPath: keyPath, databasePath: ":memory:", rpcTimeoutMs: 1000, requestBodyLimitBytes: 32768,
+      firstAevumBlock: 5_000_000n, checkpointAmount: 20_001n, expectedRuntimeCodeHash: `0x${"00".repeat(32)}`,
+      broadcastEnabled: false };
+    const ledger = new MerchantLedger(new DatabaseSync(":memory:"));
+    ledger.saveSession({ sessionId: sessionId.toLowerCase(), owner: owner.address, agent: agent.address, merchant: merchant.address,
+      mandateId, maxAmount: 20_000n, redeemedOnchain: 0n, highestAccepted: 10_000n, status: "open", lifecycleState: "open",
+      serviceEnd: session.serviceEnd, claimDeadline, registeredBlock: 5_300_000n });
+    const signature = await signVoucher(agent, { verifyingContract: vaultAddress }, { sessionId, cumulativeAmount: 10_000n });
+    ledger.acceptRequest({ sessionId: sessionId.toLowerCase(), requestId: "near-deadline", endpoint: "/v1/address-summary",
+      bindingHash: "0x01", parametersJson: "{}", cumulativeAmount: 10_000n, signature, digest: "0x02", responseJson: "{}" }, 0n);
+    const settler = await createSettler(config, fakeClient, ledger);
+    await settler.reconcile();
+    assert.equal(config.checkpointAmount > session.maxAmount, true);
+    assert.equal(ledger.getSession(sessionId.toLowerCase())?.lifecycleState, "closing",
+      "the forced-close margin must activate even though the ordinary checkpoint threshold is above the reservation");
+    assert.equal(ledger.settlementsForSession(sessionId.toLowerCase()).length, 0,
+      "broadcast-disabled fixture must not emit or persist a transaction");
+    ledger.close();
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+
 test("restart reconciliation records a session closed on chain", async () => {
   const folder = await mkdtemp(join(tmpdir(), "settlelayer-reconcile-"));
   try {

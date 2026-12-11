@@ -113,6 +113,7 @@ export function createMerchantApp(deps: MerchantAppDependencies): Hono {
   app.get("/v1/pricing", (c) => c.json({ chainId: 44005, vault: deps.config.vaultAddress,
     rpcUrl: deps.config.rpcUrl, token: deps.config.tokenAddress, merchant: deps.settler.address, tokenDecimals: 6,
     prices: { addressSummary: "2000", tokenFlows: "5000", contractCheck: "3000" }, sessionPolicy,
+    settlement: { broadcastEnabled: deps.config.broadcastEnabled, rehearsalMode: deps.config.forkRehearsal === true },
     redemption: { checkpointThreshold: deps.config.checkpointAmount.toString(), forcedCloseMarginSeconds: 300 } }));
 
   app.post("/v1/sessions/register", async (c) => {

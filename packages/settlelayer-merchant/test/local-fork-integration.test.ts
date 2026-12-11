@@ -8,7 +8,8 @@ import {
   createPublicClient, createWalletClient, encodeFunctionData, http, parseAbi,
   parseEventLogs, type Address, type Hex,
 } from "viem";
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { mnemonicToAccount } from "viem/accounts";
+import { bytesToHex } from "viem";
 import { signCloseRequest, signVoucher } from "@settlelayer/offchain";
 import { aevumTestnet, readOnchainSession, verifyDeployment } from "../src/chain.js";
 import { createMerchantApp } from "../src/app.js";
@@ -39,12 +40,12 @@ async function waitReceipt(client: ReturnType<typeof createPublicClient>, hash: 
 test("Aevum fork HTTP/SQLite integration: registration, six paid calls, checkpoint and closing redemption",
   { skip: !runForkTest }, async () => {
     const folder = await mkdtemp(join(tmpdir(), "settlelayer-http-fork-"));
-    const ownerKey = generatePrivateKey();
-    const agentKey = generatePrivateKey();
-    const merchantKey = generatePrivateKey();
-    const owner = privateKeyToAccount(ownerKey);
-    const agent = privateKeyToAccount(agentKey);
-    const merchant = privateKeyToAccount(merchantKey);
+    const rehearsalMnemonic = process.env.SETTLELAYER_LOCAL_FORK_MNEMONIC;
+    assert.ok(rehearsalMnemonic, "fork test requires the disposable Anvil mnemonic environment value");
+    const owner = mnemonicToAccount(rehearsalMnemonic, { addressIndex: 0 });
+    const agent = mnemonicToAccount(rehearsalMnemonic, { addressIndex: 1 });
+    const merchant = mnemonicToAccount(rehearsalMnemonic, { addressIndex: 2 });
+    const merchantKey = bytesToHex(merchant.getHdKey().privateKey!);
     const keyPath = join(folder, "merchant-signing-key");
     await writeFile(keyPath, merchantKey, { mode: 0o600 });
     const client = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(rpcUrl, { timeout: 10_000, retryCount: 0 }) });
@@ -59,7 +60,7 @@ test("Aevum fork HTTP/SQLite integration: registration, six paid calls, checkpoi
         chainId: 44005, rpcUrl, vaultAddress, tokenAddress, tokenDecimals: 6,
         signerKeyPath: keyPath, databasePath: join(folder, "merchant.sqlite"), rpcTimeoutMs: 10_000,
         requestBodyLimitBytes: 32768, firstAevumBlock: 5_000_000n, checkpointAmount: 10_000n,
-        broadcastEnabled: true, expectedRuntimeCodeHash: "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+        broadcastEnabled: true, expectedRuntimeCodeHash: "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214", forkRehearsal: true,
       });
       for (const address of [owner.address, agent.address, merchant.address, fundedWallet]) {
         await anvilRequest("anvil_setBalance", [address, "0x56BC75E2D63100000"]);

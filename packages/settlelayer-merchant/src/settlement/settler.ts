@@ -16,7 +16,7 @@ import {
   voucherDomain,
   voucherTypes,
 } from "@settlelayer/offchain";
-import { aevumTestnet } from "../chain.js";
+import { aevumTestnet, assertAnvilForkEndpoint, assertDisposableAnvilActors } from "../chain.js";
 import { settleLayerVaultAbi } from "@settlelayer/offchain";
 import type { MerchantConfig } from "../config.js";
 import { readOnchainSession, type AevumClient } from "../chain.js";
@@ -38,10 +38,16 @@ type SettleResult = {
 
 /** Only this module reads the separate merchant signer key file or signs transactions. */
 export async function createSettler(config: MerchantConfig, client: AevumClient, ledger: MerchantLedger) {
+  let startupForkIdentity;
+  if (config.forkRehearsal) {
+    startupForkIdentity = await assertAnvilForkEndpoint(config.rpcUrl);
+    if (startupForkIdentity.chainId !== config.chainId) throw new Error("fork_config_chain_id_mismatch");
+  }
   const keyContents = (await readFile(config.signerKeyPath, "utf8")).trim();
   if (!/^0x[0-9a-fA-F]{64}$/.test(keyContents)) throw new Error("merchant_signer_key_invalid");
   const account = privateKeyToAccount(keyContents as Hex);
   const address = account.address;
+  if (config.forkRehearsal && startupForkIdentity) assertDisposableAnvilActors(startupForkIdentity, [address]);
 
   async function sessionVoucher(sessionId: Hex, cumulativeAmount: bigint, signature: Hex) {
     const { session } = await readOnchainSession(client, config, sessionId);
@@ -141,6 +147,11 @@ export async function createSettler(config: MerchantConfig, client: AevumClient,
     }
     if (!transactionNotFound) return;
     if (!config.broadcastEnabled || item.gasLimit === null || item.gasPrice === null) return;
+    if (config.forkRehearsal) {
+      const identity = await assertAnvilForkEndpoint(config.rpcUrl);
+      const { session } = await readOnchainSession(client, config, item.sessionId as Hex);
+      assertDisposableAnvilActors(identity, [address, session.owner, session.agent]);
+    }
     const pendingNonce = await client.getTransactionCount({ address, blockTag: "pending" });
     if (BigInt(pendingNonce) > item.nonce) {
       ledger.recordOperationalFailure("nonce_reconciliation", item.sessionId, "nonce_consumed_transaction_unresolved");
@@ -168,6 +179,7 @@ export async function createSettler(config: MerchantConfig, client: AevumClient,
   async function submit(sessionId: Hex, cumulativeAmount: bigint, close: boolean, signature: Hex, kind: "redeem" | "release"): Promise<SettleResult> {
     return withPersistentLock(ledger, `nonce:${address.toLowerCase()}`, async (lease) => {
       const voucher = kind === "redeem" ? await sessionVoucher(sessionId, cumulativeAmount, signature) : null;
+      let rehearsalActors: Address[] = voucher ? [address, voucher.session.owner, voucher.session.agent] : [address];
       let previousRedeemed = voucher?.session.redeemed ?? 0n;
       if (voucher?.outcome === "already_checkpointed") {
         ledger.updateObservedSession(sessionId.toLowerCase(), voucher.session.redeemed, false);
@@ -180,6 +192,7 @@ export async function createSettler(config: MerchantConfig, client: AevumClient,
       }
       if (kind === "release") {
         const fresh = await readOnchainSession(client, config, sessionId);
+        rehearsalActors = [address, fresh.session.owner, fresh.session.agent];
         previousRedeemed = fresh.session.redeemed;
         if (fresh.session.status !== 1) throw new Error("session_not_open");
         const block = await client.getBlock({ blockNumber: fresh.blockNumber });
@@ -187,6 +200,10 @@ export async function createSettler(config: MerchantConfig, client: AevumClient,
       }
       if (!config.broadcastEnabled) {
         return { status: "broadcast_disabled", sessionId, cumulativeAmount: cumulativeAmount.toString(), close };
+      }
+      if (config.forkRehearsal) {
+        const identity = await assertAnvilForkEndpoint(config.rpcUrl);
+        assertDisposableAnvilActors(identity, rehearsalActors);
       }
       const id = keccak256(toHex(`${kind}:${sessionId.toLowerCase()}:${cumulativeAmount}:${close}`));
       const prior = ledger.getSettlementById(id);

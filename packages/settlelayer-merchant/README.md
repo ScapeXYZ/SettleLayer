@@ -24,6 +24,8 @@ The owner-controlled `live:run` helper in [LIVE-RUN.md](LIVE-RUN.md) uses a sepa
 
 When the highest accepted voucher equals on-chain `redeemed`, the settler records the observed amount and status and does not submit an equal-cumulative closing redemption. An open session's remaining reservation can be released after `claimDeadline` by `releaseUnused` (strictly after the deadline); until then it remains reserved.
 
+A session can be closed early only by a closing redemption that includes a new voucher increment. If everything authorized has already been redeemed, unused collateral is released only after claimDeadline through permissionless release.
+
 ## License and attribution
 
 MIT license; SettleLayer vault and starter-kit-derived material retains the PQA Labs attribution in the repository `NOTICE.md`. No OpenAI request is made by this runtime.

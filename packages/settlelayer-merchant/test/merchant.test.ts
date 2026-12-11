@@ -110,7 +110,9 @@ test("pricing and health expose authorized six-decimal prices and registration p
   assert.equal(healthBody.token, tokenAddress);
   assert.equal(healthBody.merchant, f.merchant.address);
   assert.equal(healthBody.sessionPolicy.requiredOnchainStatus, "open");
-  assert.deepEqual((await pricing.json()).prices, { addressSummary: "2000", tokenFlows: "5000", contractCheck: "3000" });
+  const pricingBody = await pricing.json() as { prices: Record<string, string>; settlement: { broadcastEnabled: boolean } };
+  assert.deepEqual(pricingBody.prices, { addressSummary: "2000", tokenFlows: "5000", contractCheck: "3000" });
+  assert.equal(pricingBody.settlement.broadcastEnabled, false);
 });
 
 test("intelligence reports block-pinned code classification and Transfer-log counterparties", async () => {

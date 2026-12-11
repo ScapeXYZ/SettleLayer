@@ -56,6 +56,30 @@ test("retry references original request ID without a second accepted obligation"
   assert.equal(RunArtifactSchema.safeParse(artifact).success, false);
 });
 
+test("permits a failed retry with no accepted evidence and enforces completed paid-call ordering", () => {
+  const artifact = clone(fixture);
+  const registration = artifact.events.findIndex((e: Record<string, unknown>) => e.type === "session_registered");
+  const request = { ...artifact.events[0], eventId: "failed-request", sequence: 0, timestamp: artifact.events[registration].timestamp, type: "tool_requested", toolCallId: "failed-call", request: { toolName: "address_summary", arguments: { address: artifact.metadata.targetAddress } } };
+  const retry = { ...artifact.events[0], eventId: "failed-retry", sequence: 0, timestamp: artifact.events[registration].timestamp, type: "tool_retry", toolCallId: "failed-call", requestId: "failed-req-id", retryOfRequestId: "failed-req-id", reason: "temporary transport failure" };
+  artifact.events.splice(registration, 0, request, retry); reindex(artifact);
+  assert.equal(RunArtifactSchema.safeParse(artifact).success, true);
+  const beforeRegistration = clone(fixture);
+  const requestIndex = beforeRegistration.events.findIndex((e: Record<string, unknown>) => e.type === "tool_requested");
+  const completionIndex = beforeRegistration.events.findIndex((e: Record<string, unknown>) => e.type === "tool_completed");
+  const pair = [beforeRegistration.events.splice(requestIndex, 1)[0], beforeRegistration.events.splice(completionIndex - 1, 1)[0]];
+  const registrationIndex = beforeRegistration.events.findIndex((e: Record<string, unknown>) => e.type === "session_registered");
+  beforeRegistration.events.splice(registrationIndex, 0, ...pair); reindex(beforeRegistration);
+  assert.equal(RunArtifactSchema.safeParse(beforeRegistration).success, false);
+});
+
+test("requires the exact Unix close expiry and exact terminal/top-level report agreement", () => {
+  const noIntegerExpiry = clone(fixture); delete noIntegerExpiry.closeAuthorization.expiresAtUnix;
+  delete noIntegerExpiry.events.find((e: Record<string, unknown>) => e.type === "close_requested").closeAuthorization.expiresAtUnix;
+  assert.equal(RunArtifactSchema.safeParse(noIntegerExpiry).success, false);
+  const mismatch = clone(fixture); mismatch.events.find((e: Record<string, unknown>) => e.type === "run_completed").report.summary = "changed";
+  assert.equal(RunArtifactSchema.safeParse(mismatch).success, false);
+});
+
 test("requires a registered session, three paid calls, validated report, signed close and confirmed settlement", () => {
   assert.equal(RunArtifactSchema.safeParse(fixture).success, true);
   const noSettlement = clone(fixture);
@@ -110,6 +134,39 @@ test("supports checkpoints and final settlement receipts with cumulative and inc
   assert.equal(RunArtifactSchema.safeParse(artifact).success, true);
 });
 
+test("completed run permits checkpoint redemption followed by release-only terminal receipt", () => {
+  const releaseOnly = clone(fixture);
+  const terminal = releaseOnly.settlementReceipts[0];
+  const checkpoint = { ...terminal, transactionHash: `0x${"e".repeat(64)}`, kind: "checkpoint", blockNumber: "119",
+    closeStatus: "open", releasedCollateral: "0", confirmedAt: "2026-01-01T00:00:11Z" };
+  const release = { ...terminal, kind: "release", cumulativeRedeemedAmount: "10000", incrementalPayment: "0", closeStatus: "closed",
+    releasedCollateral: "10000", confirmedAt: "2026-01-01T00:00:13Z" };
+  releaseOnly.settlementReceipts = [checkpoint, release];
+  const index = releaseOnly.events.findIndex((event: any) => event.type === "settlement_confirmed");
+  const event = releaseOnly.events[index];
+  releaseOnly.events.splice(index, 1, { ...event, eventId: "checkpoint-settlement", sequence: index + 1, timestamp: checkpoint.confirmedAt, receipt: checkpoint },
+    { ...event, eventId: "release-settlement", sequence: index + 2, timestamp: release.confirmedAt, receipt: release });
+  releaseOnly.events.forEach((item: any, i: number) => { item.sequence = i + 1; });
+  releaseOnly.events.at(-1).timestamp = "2026-01-01T00:00:14Z";
+  releaseOnly.metadata.finishedAt = "2026-01-01T00:00:15Z";
+  assert.equal(RunArtifactSchema.safeParse(releaseOnly).success, true);
+});
+
+test("settlement recovery does not overwrite a failed report classification", () => {
+  const recovered = clone(fixture);
+  recovered.lifecycleStatus = "failed";
+  const oldTerminal = recovered.events.pop();
+  assert.equal(oldTerminal?.type, "run_completed");
+  recovered.events.push({ eventId: "preserved-failure", sequence: recovered.events.length + 1, timestamp: "2026-01-01T00:00:14Z",
+    runId: recovered.metadata.runId, attemptId: recovered.metadata.attemptId, type: "run_failed", code: "report_validation_failure",
+    message: "The report had no validated findings." } as any);
+  recovered.metadata.finishedAt = "2026-01-01T00:00:15Z";
+  recovered.financialRecovery = { state: "settled", failureClassification: "failed", authorizedCumulativeAmount: "10000", merchantHighestAccepted: "10000",
+    onchainRedeemed: "10000", claimDeadline: "1796851386", pendingCollateralRelease: false, closeAttempts: 1,
+    closeAuthorization: null, closeHistory: [], merchantResponses: [], lastError: null };
+  assert.equal(RunArtifactSchema.safeParse(recovered).success, true);
+});
+
 test("validates citations with own properties, arrays and structural JSON equality", () => {
   const artifact = clone(fixture);
   const finding = { findingId: "finding-extra", title: "Counterparty", statement: "A synthetic counterparty is recorded.", citations: [
@@ -117,7 +174,8 @@ test("validates citations with own properties, arrays and structural JSON equali
     { evidenceId: "ev-1", field: "tusd8", value: { balanceDisplay: "0.012", balanceBaseUnits: "12000", address: "0x5555555555555555555555555555555555555555", decimals: 6, inboundBaseUnitsInRange: "500", outboundBaseUnitsInRange: "200", transferCountInRange: "3" } },
   ] };
   const reportValidation = artifact.events.find((e: Record<string, unknown>) => e.type === "report_validation");
-  reportValidation.accepted.push(finding); artifact.report.findings.push(finding);
+  const terminal = artifact.events.find((e: Record<string, unknown>) => e.type === "run_completed");
+  reportValidation.accepted.push(finding); artifact.report.findings.push(finding); terminal.report.findings.push(finding);
   assert.equal(RunArtifactSchema.safeParse(artifact).success, true);
   finding.citations[0].field = "result.__proto__.address";
   assert.equal(RunArtifactSchema.safeParse(artifact).success, false);
@@ -128,6 +186,7 @@ test("retains malformed rejected findings as bounded sanitized JSON with reasons
   const validation = artifact.events.find((e: Record<string, unknown>) => e.type === "report_validation");
   validation.rejected.push({ finding: { title: "Malformed citation", citations: [{ evidenceId: "missing", field: "constructor.prototype", value: null }] }, rejectionReasons: ["malformed_citation", "unknown_evidence"] });
   artifact.report.rejectedFindings.push(clone(validation.rejected[0]));
+  artifact.events.find((e: Record<string, unknown>) => e.type === "run_completed").report.rejectedFindings.push(clone(validation.rejected[0]));
   assert.equal(RunArtifactSchema.safeParse(artifact).success, true);
   validation.rejected[0].finding.providerText = "Bearer " + "a".repeat(40);
   assert.equal(RunArtifactSchema.safeParse(artifact).success, false);

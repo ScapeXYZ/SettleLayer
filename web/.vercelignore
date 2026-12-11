@@ -1,0 +1,11 @@
+.env*
+review/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+merchant.config.json
+merchant-signing-key
+data/
+*.log
+*.key
+*.pem

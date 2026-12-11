@@ -12,13 +12,16 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "typecheck": "pnpm -r typecheck",
+    "verify:evidence": "pnpm --filter @settlelayer/merchant verify:evidence:offline",
+    "verify:evidence:live": "pnpm --filter @settlelayer/merchant verify:evidence:live",
     "example": "pnpm --filter examples run",
     "check:shanghai": "node tools/check-shanghai.mjs contracts/out"
   },
   "pnpm": {
     "overrides": {
       "@base-org/account": "2.2.0",
-      "ws@>=8.0.0 <8.21.0": "^8.21.0"
+      "ws@>=8.0.0 <8.23.0": "8.23.0",
+      "ws@>=7.0.0 <7.5.14": "7.5.14"
     },
     "onlyBuiltDependencies": [
       "esbuild"
