@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { assertExecutionMode, assertLiveActorsNotAnvilAccounts, assertAnvilForkEndpoint, assertDisposableAnvilActors } from "../src/execution-safety.js";
+import { assertExecutionMode, assertLiveActorsNotAnvilAccounts, assertAnvilForkEndpoint, assertDisposableAnvilActors,
+  assertSessionOpeningPreflight, simulateEstimateAndBroadcastSessionOpening } from "../src/execution-safety.js";
 import { createProductionSessionPort, DEFAULT_LIMITS } from "../src/runner.js";
+import { assertOfficialLiveRpcEndpoint, assertExpectedLiveDeployment, fetchNoRpcRedirects,
+  EXPECTED_AEVUM_VAULT_ADDRESS, EXPECTED_TUSD8_ADDRESS, EXPECTED_AEVUM_VAULT_RUNTIME_HASH } from "@settlelayer/merchant/src/execution-safety.js";
 
 const actors = ["0x1111111111111111111111111111111111111111", "0x2222222222222222222222222222222222222222",
   "0x3333333333333333333333333333333333333333"] as const;
@@ -62,13 +65,15 @@ test("fork rehearsal requires the exact Aevum upstream URL and pinned fork block
 });
 
 test("live mode requires explicit Attempt 2 authorization and rejects fork settings", () => {
-  const live = { mode: "live", liveAuthorized: true, localForkAuthorized: false, rpcUrl: "https://rpc.example", evidenceDir: "evidence/attempts" };
+  const live = { mode: "live", liveAuthorized: true, localForkAuthorized: false, rpcUrl: "https://rpc-test.qday.info", evidenceDir: "evidence/attempts" };
   assert.equal(assertExecutionMode(live), "live");
   assert.throws(() => assertExecutionMode({ ...live, liveAuthorized: false }), /explicit_authorization/);
   assert.throws(() => assertExecutionMode({ ...live, localForkAuthorized: true }), /explicit_authorization/);
-  assert.throws(() => assertExecutionMode({ ...live, rpcUrl: "http://127.0.0.1:8545" }), /explicit_authorization/);
-  assert.throws(() => assertExecutionMode({ ...live, rpcUrl: "https://127.0.0.1:8545" }), /explicit_authorization/);
-  assert.throws(() => assertExecutionMode({ ...live, rpcUrl: "http://localhost:8545" }), /explicit_authorization/);
+  assert.throws(() => assertExecutionMode({ ...live, rpcUrl: "http://127.0.0.1:8545" }), /official_https_endpoint/);
+  assert.throws(() => assertExecutionMode({ ...live, rpcUrl: "https://rpc-test.qday.info:443" }), /official_https_endpoint/);
+  assert.throws(() => assertExecutionMode({ ...live, rpcUrl: "https://user:pass@rpc-test.qday.info" }), /official_https_endpoint/);
+  assert.throws(() => assertExecutionMode({ ...live, rpcUrl: "https://rpc-test.qday.info/redirect" }), /official_https_endpoint/);
+  assert.throws(() => assertExecutionMode({ ...live, rpcUrl: "http://localhost:8545" }), /official_https_endpoint/);
   assert.throws(() => assertExecutionMode({ ...live, evidenceDir: "rehearsals/rehearsal-1" }), /explicit_authorization/);
   assert.equal(assertExecutionMode({ mode: "anvil_fork", liveAuthorized: false, localForkAuthorized: true,
     rpcUrl: "http://127.0.0.1:18545", evidenceDir: "rehearsals/rehearsal-1/evidence" }), "anvil_fork");
@@ -76,9 +81,66 @@ test("live mode requires explicit Attempt 2 authorization and rejects fork setti
     rpcUrl: "http://127.0.0.1:18545", evidenceDir: "rehearsals/rehearsal-1/evidence" }), /explicit_authorization/);
 });
 
+test("official live RPC endpoint accepts only the exact canonical HTTPS URL", () => {
+  assert.doesNotThrow(() => assertOfficialLiveRpcEndpoint("https://rpc-test.qday.info"));
+  for (const url of ["https://other.example", "http://rpc-test.qday.info", "https://rpc-test.qday.info:8443",
+    "https://rpc-test.qday.info/", "https://user@rpc-test.qday.info", "https://127.0.0.1"]) {
+    assert.throws(() => assertOfficialLiveRpcEndpoint(url), /official_https_endpoint/);
+  }
+});
+
+test("live execution requires the pinned vault, tUSD8 address, and runtime hash", () => {
+  const good = { vault: EXPECTED_AEVUM_VAULT_ADDRESS as `0x${string}`, token: EXPECTED_TUSD8_ADDRESS as `0x${string}`,
+    runtimeHash: EXPECTED_AEVUM_VAULT_RUNTIME_HASH };
+  assert.doesNotThrow(() => assertExpectedLiveDeployment(good));
+  assert.throws(() => assertExpectedLiveDeployment({ ...good, token: actors[0] }), /token_address_mismatch/);
+  assert.throws(() => assertExpectedLiveDeployment({ ...good, vault: actors[0] }), /vault_address_mismatch/);
+  assert.throws(() => assertExpectedLiveDeployment({ ...good, runtimeHash: `0x${"0".repeat(64)}` }), /runtime_hash_configuration_mismatch/);
+});
+
+test("live RPC fetch rejects redirects and propagates TLS failures", async () => {
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      assert.equal(init?.redirect, "error");
+      return new Response("redirect", { status: 302, headers: { location: "https://attacker.example" } });
+    }) as typeof fetch;
+    await assert.rejects(fetchNoRpcRedirects("https://rpc-test.qday.info", { method: "POST" }), /rpc_redirect_rejected/);
+    globalThis.fetch = (async () => { throw new TypeError("certificate verification failed"); }) as typeof fetch;
+    await assert.rejects(fetchNoRpcRedirects("https://rpc-test.qday.info"), /certificate verification failed/);
+  } finally { globalThis.fetch = original; }
+});
+
 test("live mode rejects disposable Anvil accounts", () => {
   assert.throws(() => assertLiveActorsNotAnvilAccounts([actors[0]], [actors[0]]), /disposable_anvil_account/);
   assert.doesNotThrow(() => assertLiveActorsNotAnvilAccounts([actors[0]], [actors[1]]));
+});
+
+test("session opening checks mandate existence, identities, status, capacity, collateral, and deadlines", () => {
+  const good = { mandate: { owner: actors[0], agent: actors[1], merchant: actors[2], limit: 50_000n, perSessionCap: 25_000n,
+    used: 10_000n, expiresAt: 20_000n, revoked: false }, owner: actors[0], agent: actors[1], merchant: actors[2],
+    reservation: 20_000n, ownerFreeCollateral: 20_000n, now: 1_000n, serviceEnd: 2_000n, claimDeadline: 2_900n };
+  assert.doesNotThrow(() => assertSessionOpeningPreflight(good));
+  const cases = [
+    [{ mandate: { ...good.mandate, owner: "0x0000000000000000000000000000000000000000" as const } }, /mandate_not_found/],
+    [{ owner: actors[1] }, /participant_identity_mismatch/], [{ mandate: { ...good.mandate, agent: actors[0] } }, /participant_identity_mismatch/],
+    [{ mandate: { ...good.mandate, merchant: actors[1] } }, /participant_identity_mismatch/],
+    [{ mandate: { ...good.mandate, revoked: true } }, /mandate_revoked/], [{ mandate: { ...good.mandate, expiresAt: 1000n } }, /mandate_expired/],
+    [{ mandate: { ...good.mandate, limit: 29_999n, used: 10_000n } }, /remaining_capacity_insufficient/],
+    [{ mandate: { ...good.mandate, perSessionCap: 19_999n } }, /per_session_capacity_insufficient/],
+    [{ ownerFreeCollateral: 19_999n }, /collateral_insufficient/], [{ serviceEnd: 1000n }, /deadline_invalid/],
+    [{ claimDeadline: 2_000n }, /deadline_invalid/],
+  ] as const;
+  for (const [change, error] of cases) assert.throws(() => assertSessionOpeningPreflight({ ...good, ...change } as typeof good), error);
+});
+
+test("failed exact transaction simulation prevents gas estimation and broadcast", async () => {
+  let estimated = false; let broadcast = false;
+  await assert.rejects(simulateEstimateAndBroadcastSessionOpening({ simulate: async () => { throw new Error("simulation_reverted"); },
+    estimate: async () => { estimated = true; return 100_000n; }, gasBalance: 10n ** 18n, gasPrice: 1n,
+    broadcast: async () => { broadcast = true; } }), /simulation_reverted/);
+  assert.equal(estimated, false);
+  assert.equal(broadcast, false);
 });
 
 test("production session opener rejects a public RPC before it can broadcast", async () => {

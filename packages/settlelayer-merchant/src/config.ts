@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { getAddress, type Address } from "viem";
 import { z } from "zod";
+import { EXPECTED_AEVUM_FORK_URL } from "./execution-safety.js";
 
 const configSchema = z.object({
   chainId: z.literal(44005),
@@ -22,6 +23,9 @@ const configSchema = z.object({
   const endpoint = new URL(config.rpcUrl);
   if (endpoint.protocol !== "https:" && !(config.forkRehearsal && endpoint.protocol === "http:" && endpoint.hostname === "127.0.0.1")) {
     ctx.addIssue({ code: "custom", path: ["rpcUrl"], message: "RPC must use HTTPS except for an explicitly marked 127.0.0.1 Anvil rehearsal" });
+  }
+  if (config.broadcastEnabled && !config.forkRehearsal && config.rpcUrl !== EXPECTED_AEVUM_FORK_URL) {
+    ctx.addIssue({ code: "custom", path: ["rpcUrl"], message: "Live settlement requires the exact official Aevum RPC endpoint" });
   }
 });
 

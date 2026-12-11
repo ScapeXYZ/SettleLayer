@@ -18,5 +18,9 @@ test("merchant config permits HTTP only for explicit exact-loopback Anvil rehear
     await assert.rejects(loadMerchantConfig(path));
     await writeFile(path, JSON.stringify({ ...base, rpcUrl: "http://rpc.example", forkRehearsal: true }));
     await assert.rejects(loadMerchantConfig(path));
+    await writeFile(path, JSON.stringify({ ...base, rpcUrl: "https://other-rpc.example", broadcastEnabled: true }));
+    await assert.rejects(loadMerchantConfig(path));
+    await writeFile(path, JSON.stringify({ ...base, rpcUrl: "https://rpc-test.qday.info", broadcastEnabled: true }));
+    assert.equal((await loadMerchantConfig(path)).broadcastEnabled, true);
   } finally { await rm(folder, { recursive: true, force: true }); }
 });

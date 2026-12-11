@@ -12,11 +12,18 @@ import {
 import { settleLayerVaultAbi } from "@settlelayer/offchain";
 import { parseAbi } from "viem";
 import type { MerchantConfig } from "./config.js";
+import { fetchNoRpcRedirects } from "./execution-safety.js";
 export {
   assertAnvilForkEndpoint,
   assertDisposableAnvilActors,
   EXPECTED_AEVUM_FORK_BLOCK,
   EXPECTED_AEVUM_FORK_URL,
+  EXPECTED_AEVUM_VAULT_ADDRESS,
+  EXPECTED_TUSD8_ADDRESS,
+  EXPECTED_AEVUM_VAULT_RUNTIME_HASH,
+  assertOfficialLiveRpcEndpoint,
+  assertExpectedLiveDeployment,
+  fetchNoRpcRedirects,
 } from "./execution-safety.js";
 
 export interface OnchainSession {
@@ -58,7 +65,7 @@ export function createAevumClient(config: MerchantConfig): AevumClient {
   return createPublicClient({
     chain: aevumTestnet,
     cacheTime: 0,
-    transport: http(config.rpcUrl, { timeout: config.rpcTimeoutMs, retryCount: 1 }),
+    transport: http(config.rpcUrl, { timeout: config.rpcTimeoutMs, retryCount: 1, fetchFn: fetchNoRpcRedirects }),
   });
 }
 

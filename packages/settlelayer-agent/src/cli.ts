@@ -4,8 +4,9 @@ import { dirname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { accountFromAgentPrivateKey, assertCredentialIsolation, createProductionSessionPort, finalizeAgentAttempt, reconcilePendingPayment, recoverAttemptCloseAuthorization, recoverRunningAgentAttempts, runAgentAttempt } from "./runner.js";
 import { createResponsesModel, MODEL_ID } from "./model.js";
-import { aevumTestnet, assertAnvilForkEndpoint, assertDisposableAnvilActors, verifyDeployment } from "@settlelayer/merchant/src/chain.js";
-import { assertExecutionMode, assertLiveActorsNotAnvilAccounts } from "./execution-safety.js";
+import { aevumTestnet, assertAnvilForkEndpoint, assertDisposableAnvilActors, assertExpectedLiveDeployment,
+  fetchNoRpcRedirects, verifyDeployment } from "@settlelayer/merchant/src/chain.js";
+import { assertExecutionMode } from "./execution-safety.js";
 
 const LIVE_CONFIRM = "I_REVIEWED_PREFLIGHT_AND_AUTHORIZE_LIVE_EXECUTION";
 
@@ -23,6 +24,7 @@ async function runAttempt(): Promise<void> {
   const vault = getAddress(required("SETTLELAYER_VAULT_ADDRESS"));
   const token = getAddress(required("SETTLELAYER_TOKEN_ADDRESS"));
   const expectedVaultRuntimeHash = required("SETTLELAYER_EXPECTED_VAULT_RUNTIME_HASH") as `0x${string}`;
+  if (executionMode === "live") assertExpectedLiveDeployment({ vault, token, runtimeHash: expectedVaultRuntimeHash });
   const owner = getAddress(required("SETTLELAYER_OWNER_ADDRESS"));
   const mandateId = required("SETTLELAYER_MANDATE_ID") as `0x${string}`;
   const targetAddress = getAddress(required("SETTLELAYER_TARGET_ADDRESS"));
@@ -37,7 +39,7 @@ async function runAttempt(): Promise<void> {
   const agentKey = required("SETTLELAYER_AGENT_PRIVATE_KEY");
   const openaiKey = required("OPENAI_API_KEY");
   const agent = accountFromAgentPrivateKey(agentKey);
-  const chain = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(rpcUrl, { timeout: 10_000, retryCount: 0 }) });
+  const chain = createPublicClient({ chain: aevumTestnet, cacheTime: 0, transport: http(rpcUrl, { timeout: 10_000, retryCount: 0, fetchFn: fetchNoRpcRedirects }) });
   const chainId = await chain.getChainId();
   if (chainId !== 44005) throw new Error(`execution_chain_id_mismatch expected=44005 actual=${chainId}`);
   const merchantResponse = await fetch(`${merchantUrl.replace(/\/$/, "")}/v1/pricing`);
@@ -55,11 +57,8 @@ async function runAttempt(): Promise<void> {
     forkRehearsal = true;
   } else {
     if (pricing.settlement?.rehearsalMode === true) throw new Error("live_execution_rejects_rehearsal_merchant_configuration");
-    const response = await fetch(rpcUrl, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_accounts", params: [] }) });
-    const payload = await response.json() as { result?: unknown; error?: unknown };
-    if (!response.ok || payload.error || !Array.isArray(payload.result)) throw new Error("live_execution_cannot_establish_non_anvil_endpoint");
-    assertLiveActorsNotAnvilAccounts(payload.result as `0x${string}`[], [owner, agent.address, merchant]);
+    // assertExecutionMode pins the exact official HTTPS URL; eth_accounts is intentionally not
+    // used as a liveness discriminator because Aevum has deprecated that RPC method.
   }
   const gitCommit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   const cleanTree = execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim().length === 0;

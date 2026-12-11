@@ -2,6 +2,32 @@ import type { Address } from "viem";
 
 export const EXPECTED_AEVUM_FORK_URL = "https://rpc-test.qday.info";
 export const EXPECTED_AEVUM_FORK_BLOCK = 5_224_939n;
+export const EXPECTED_AEVUM_VAULT_ADDRESS = "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13";
+export const EXPECTED_TUSD8_ADDRESS = "0x456569838f1d43009A91ebA4263147Afd7233483";
+export const EXPECTED_AEVUM_VAULT_RUNTIME_HASH = "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214";
+
+/** Rejects anything except the canonical public live RPC URL. */
+export function assertOfficialLiveRpcEndpoint(rpcUrl: string): void {
+  let endpoint: URL;
+  try { endpoint = new URL(rpcUrl); } catch { throw new Error("live_rpc_url_invalid"); }
+  if (rpcUrl !== EXPECTED_AEVUM_FORK_URL || endpoint.protocol !== "https:" || endpoint.hostname !== "rpc-test.qday.info" ||
+      endpoint.port || endpoint.username || endpoint.password || endpoint.pathname !== "/" || endpoint.search || endpoint.hash) {
+    throw new Error("live_rpc_must_be_exact_official_https_endpoint");
+  }
+}
+
+export function assertExpectedLiveDeployment(input: { vault: Address; token: Address; runtimeHash: string }): void {
+  if (input.vault.toLowerCase() !== EXPECTED_AEVUM_VAULT_ADDRESS.toLowerCase()) throw new Error("live_vault_address_mismatch");
+  if (input.token.toLowerCase() !== EXPECTED_TUSD8_ADDRESS.toLowerCase()) throw new Error("live_token_address_mismatch");
+  if (input.runtimeHash.toLowerCase() !== EXPECTED_AEVUM_VAULT_RUNTIME_HASH) throw new Error("live_vault_runtime_hash_configuration_mismatch");
+}
+
+/** Fetch implementation for viem transports; default fetch keeps TLS verification on. */
+export const fetchNoRpcRedirects: typeof fetch = async (input, init) => {
+  const response = await fetch(input, { ...init, redirect: "error" });
+  if (response.status >= 300 && response.status < 400) throw new Error("rpc_redirect_rejected");
+  return response;
+};
 
 export interface AnvilForkIdentity { chainId: 44005; forkUrl: string; forkBlockNumber: bigint; accounts: Address[] }
 
