@@ -10,6 +10,9 @@
 
 **SettleLayer enables AI agents to pay per request using collateral-backed payment vouchers, while merchants settle accumulated payments on Aevum.**
 
+**[🌐 Live Website](https://settle-layer-mu.vercel.app)**<br>
+**[🎥 Demo Video](https://youtu.be/ex-WiTdX1qU)**
+
 **Aevum Builder Challenge #1 · Native AI Assistants track**
 
 [Repository](https://github.com/ScapeXYZ/SettleLayer) · [Deployed vault](https://explorer-test.qday.info/address/0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13) · [Recorded evidence](evidence/merchant-run.json) · [Demo storyboard](docs/DEMO.md) · [Hackathon](https://qday.io/builder-challenge) · [DoraHacks submission](https://dorahacks.io/hackathon/qday)
@@ -32,12 +35,13 @@ Choose the path that fits your visit. The public application is a **read-only vi
 
 ### A. Explore the application
 
-No wallet, testnet funds, account, or OpenAI API key is needed.
+Open the [live website](https://settle-layer-mu.vercel.app), or run the application locally. No wallet, testnet funds, account, or OpenAI API key is needed.
 
-1. Start the frontend locally using the short command in [Developer setup and reproducibility](#developer-setup-and-reproducibility).
-2. **Overview** explains the problem and recorded payment lifecycle.
-3. **Execution** shows the six paid service requests, spending limits, and recorded AI attempt.
-4. **Verification** shows settlement receipts, benchmark, security regression evidence, and live blockchain reads when the RPC is available.
+On the live website, or in the local frontend started using the short command in [Developer setup and reproducibility](#developer-setup-and-reproducibility):
+
+1. **Overview** explains the problem and recorded payment lifecycle.
+2. **Execution** shows the six paid service requests, spending limits, and recorded AI attempt.
+3. **Verification** shows settlement receipts, benchmark, security regression evidence, and live blockchain reads when the RPC is available.
 
 Live values are read-only and reflect the chain state at the time they are fetched. A screenshot or recorded artifact is not a new transaction.
 
@@ -250,7 +254,7 @@ pnpm install --frozen-lockfile
 pnpm verify:evidence
 ```
 
-Start the local read-only frontend with `pnpm --filter web dev`; the root `dev` script is an alias. Run the production frontend with `pnpm --filter web build` and `pnpm --filter web start`. The repository does not currently have a verified public hosted-application URL.
+The [live read-only frontend](https://settle-layer-mu.vercel.app) is also available online. To run it locally, use `pnpm --filter web dev`; the root `dev` script is an alias. Run the production frontend with `pnpm --filter web build` and `pnpm --filter web start`.
 
 For component-specific configuration and execution boundaries, see the [agent guide](packages/settlelayer-agent/README.md), [merchant guide](packages/settlelayer-merchant/README.md), and [offchain signing and API guide](packages/settlelayer-offchain/README.md). Live agent procedures are not a public quickstart; the current RPC safety issue and separate authorization requirements must be resolved first.
 
@@ -277,7 +281,7 @@ For component-specific configuration and execution boundaries, see the [agent gu
 
 - Attempt 1 selected and paid for services, but report validation failed. No validated live AI report or successful autonomous live AI execution is claimed. Attempt 1's financial reconciliation is recorded.
 - The official Aevum HTTPS RPC rejects deprecated `eth_accounts`, blocking the current live agent preflight. The proposed compatibility correction is not implemented; do not bypass the existing safety gate.
-- The public frontend is a read-only evidence viewer. It does not create mandates, open sessions, execute new AI tasks, or initiate payments. No public application URL has been verified.
+- The public frontend is a read-only evidence viewer. It does not create mandates, open sessions, execute new AI tasks, or initiate payments.
 - The merchant workflow is project-operated testnet activity using test tokens, not independent customer adoption or production usage.
 - Explorer source verification is unavailable. Deployed runtime bytecode was reproduced and matched on a local fork.
 - Early closure requires a new cumulative voucher increment. If the merchant does not submit a higher voucher, remaining collateral stays reserved until claim-deadline release rules allow return to the owner.
