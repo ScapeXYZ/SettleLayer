@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { createWalletClient, custom, decodeEventLog, formatUnits, isAddress, parseUnits, toEventSelector, toHex, type Address, type Hex } from "viem";
 import { SiteShell } from "@/components/SiteShell";
-import { ManagedRunWorkspace } from "@/components/ManagedRunWorkspace";
+import { ManagedJobWorkspace } from "@/components/ManagedJobWorkspace";
 import { WorkspaceSettlement } from "@/components/WorkspaceSettlement";
 import { useWallet, chain, publicClient, erc20Abi, tokenAddress, vaultAddress, settleLayerVaultAbi } from "@/components/WalletProvider";
 import evidence from "@/generated/evidence.json";
@@ -180,7 +180,7 @@ export default function AppPage() {
     <header className={styles.pageHeading}><h1>{titles[view]}</h1><p>{descriptions[view]}</p></header>
 
     {view === "home" && <>
-      <div className={styles.taskArea}><ManagedRunWorkspace availableAtomic={balances?.free} /></div>
+      <div className={styles.taskArea}><ManagedJobWorkspace /></div>
       <WorkspaceSettlement />
       <details className={styles.advanced}><summary>More from your account</summary><div className={styles.context}><a href="/sessions">Task sessions</a><a href="/activity">Wallet activity</a><a href="/verification">Verify a transaction</a></div></details>
     </>}

@@ -1,5 +1,13 @@
 # Frontend functional acceptance
 
+## Current integration update — 2026-12-11
+
+The current frontend branch now uses the executable shared Zod contract synchronized from the backend worktree, including `targetAddress`, `mandateId`, hash-validated session IDs, and the finalized `finalizing → released` transition. The same-origin proxy was verified against the local backend API: config and wallet challenge/verification succeeded; secure session-cookie forwarding and authenticated task listing succeeded; wallet allowlist rejection and unsupported-path rejection behaved as expected. Task creation was correctly rejected with HTTP 503 because backend readiness reports `worker_readiness_not_verified` and `execution_disabled`. Managed identities are zero addresses, so the frontend does not offer live execution. No task was admitted, no paid execution occurred, and no wallet transaction was broadcast.
+
+The Aevum relay now accepts valid JSON-RPC requests that omit `params` for no-argument calls such as `eth_blockNumber`, normalizing them to `[]` while retaining the method allowlist. Targeted live reads confirmed chain `0xabe5`, pinned vault code, and the genuine recorded settlement receipt; account, transaction-submission, proof, and oversized-log requests remained rejected. TypeScript and the final production build passed (build ID `_JldPYwT7OfGHh9Ihnf9c`). Synthetic-provider wallet smoke checks are not owner-operated wallet acceptance. No owner wallet transactions were submitted.
+
+The frontend review server is `http://localhost:3178` and its local-only development proxy targets `http://127.0.0.1:8789`. This loopback HTTP exception is gated by `NODE_ENV=development` and `SETTLELAYER_ORCHESTRATION_LOCAL_DEV=true`; the approved production path remains HTTPS-only with the explicit approval flag. The backend API process is local acceptance infrastructure with execution disabled; it is not a production configuration. The production build output is `web/.next-prod-check-final`; the earlier `web/.next-prod-check` output remains a separate prior build.
+
 Status reflects the production build and browser checks completed in this worktree. No testnet transactions were submitted and no real wallet was connected. The wallet-provider flow was exercised with a synthetic EIP-1193 provider and is reported separately from live-wallet acceptance.
 
 ## Production implementation and acceptance — 2026-12-11

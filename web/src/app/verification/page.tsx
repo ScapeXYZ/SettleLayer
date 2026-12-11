@@ -1,5 +1,4 @@
 import evidence from "@/generated/evidence.json";
-import Link from "next/link";
 import { connection } from "next/server";
 import { CopyButton } from "@/components/CopyButton";
 import { HashDisplay } from "@/components/HashDisplay";
@@ -7,6 +6,7 @@ import { SiteShell } from "@/components/SiteShell";
 import { readLive } from "@/lib/live";
 import { formatTokenAmount } from "@/lib/amount";
 import { TransactionLookup } from "@/components/TransactionLookup";
+import { RetryLiveRead } from "@/components/RetryLiveRead";
 
 export const revalidate = 60;
 
@@ -33,24 +33,26 @@ export default async function VerificationPage() {
   const reductionHundredths = directGas > 0n ? (directGas - settlementGas) * 10000n / directGas : 0n;
   const reduction = `${reductionHundredths / 100n}.${(reductionHundredths % 100n).toString().padStart(2, "0")}`;
   return <SiteShell active="verification"><main id="main" className="container">
-    <header className="screen-head"><h1>Verification</h1><p>Check the saved payment receipts against the current vault state. Execution shows what happened; this page checks the evidence.</p><p className="page-next"><Link className="next-link" href="/execution"><span aria-hidden="true">←</span> Previous: Execution</Link></p></header>
+    <header className="screen-head"><h1>Verification</h1><p>Check recorded evidence or look up any Aevum transaction.</p></header>
     <div className="screen-body">
       <TransactionLookup sample={evidence.merchantRun.settlements[0]?.transactionHash ?? evidence.decodedEvents.transactions[0]?.transactionHash ?? ""} />
       <section className="panel recorded-context" aria-label="Recorded settlement context"><p><strong>Recorded Task 3 outcome</strong> — {run.paidRequests.length} paid requests; {run.settlements.length} settlement transactions; {formatTokenAmount(run.session.redeemed, decimals)} tUSD8 settled; {formatTokenAmount(run.session.unusedReservation, decimals)} tUSD8 released.</p></section>
       <section className="panel live-panel" data-live-read>
         <div className="section-heading"><h2>Live from Aevum</h2>
-          {live.available ? <p className="source"><span>Live</span><span>Block {live.block}</span><span>Read time {live.readAt}</span></p> : <span className="status-unverified">Live read unavailable</span>}
+          {live.available ? <p className="source"><span>Current read</span><span>Block {live.block}</span><span>Read time {live.readAt}</span></p> : <span className="status-unverified">{live.configurationError ? "RPC configuration error" : "Live read unavailable"}</span>}
         </div>
         {live.available ? <>
           <ul className="fact-list">
-            <li><span>Vault token balance</span><strong>{formatTokenAmount(live.tokenBalance, decimals)} tUSD8</strong></li>
-            <li><span>Live runtime code hash</span><HashDisplay value={live.runtimeHash ?? "No runtime code"} label="live runtime code hash" /></li>
+            <li><span>Vault token balance</span><strong>{live.tokenBalance.status === "live" ? `${formatTokenAmount(String(live.tokenBalance.value), decimals)} tUSD8` : `Unavailable (${live.tokenBalance.status})`}</strong></li>
+            <li><span>Current runtime code hash</span>{live.runtimeHash.status === "live" && live.runtimeHash.value ? <HashDisplay value={String(live.runtimeHash.value)} label="live runtime code hash" /> : <strong>{live.runtimeHash.status === "live" ? "No runtime code" : `Unavailable (${live.runtimeHash.status})`}</strong>}</li>
           </ul>
-          <details className="technical-details"><summary>Vault balance in atomic units</summary><p className="atomic-detail">{live.tokenBalance} atomic token units</p></details>
+          {live.tokenBalance.status === "live" && <details className="technical-details"><summary>Vault balance in atomic units</summary><p className="atomic-detail">{String(live.tokenBalance.value)} atomic token units</p></details>}
           <div className="data-table-wrap"><table><thead><tr><th>Known session</th><th>Current on-chain status</th></tr></thead><tbody>
-            {live.sessions.map((session) => <tr key={session.id}><td><HashDisplay value={session.id} label="session ID" /></td><td>{session.status}</td></tr>)}
+            {live.sessions.map((session) => <tr key={session.id}><td><HashDisplay value={session.id} label="session ID" /></td><td>{session.status === "live" ? `${String(session.value)} (live at block ${session.block})` : `Unavailable (${session.status})`}</td></tr>)}
           </tbody></table></div>
-        </> : <p className="empty-state">The RPC did not return a complete current read. No cached value is labeled live.</p>}
+          <p className="atomic-detail">Each field is labeled with its own live status. Read time {live.readAt}.</p>
+        </> : <p className="empty-state">{live.configurationError ? "The Aevum RPC URL is invalid. Correct the server configuration before retrying." : "The RPC did not return a current read. No cached value is labeled live."} <RetryLiveRead /></p>}
+        {live.available && <div><RetryLiveRead /></div>}
       </section>
 
       <section className="panel recorded-panel"><h2>Recorded evidence</h2>

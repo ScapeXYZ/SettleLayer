@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { ChallengeRequestSchema, CreateJobRequestSchema, ListJobsQuerySchema, VerifyRequestSchema } from "@/lib/orchestration-contract";
 
 export const dynamic = "force-dynamic";
 
@@ -8,56 +9,56 @@ const EXPECTED = { chainId: 44005, tokenDecimals: 6, tokenAddress: "0x456569838f
 
 function configuredBase() {
   const raw = process.env.SETTLELAYER_ORCHESTRATION_URL?.trim();
-  if (process.env.SETTLELAYER_ORCHESTRATION_APPROVED !== "true") return null;
   if (!raw) return null;
-  const serviceToken = process.env.SETTLELAYER_ORCHESTRATION_SERVICE_TOKEN?.trim();
-  if (!serviceToken || serviceToken.length < 32) return null;
   try {
     const url = new URL(raw);
-    if (url.protocol !== "https:" || url.username || url.password || url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "::1") return null;
+    if (url.username || url.password || url.search || url.hash) return null;
+    const localDevelopment = process.env.NODE_ENV === "development" &&
+      process.env.SETTLELAYER_ORCHESTRATION_LOCAL_DEV === "true" &&
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]", "::1"].includes(url.hostname);
+    if (!localDevelopment && (process.env.SETTLELAYER_ORCHESTRATION_APPROVED !== "true" || url.protocol !== "https:" || ["localhost", "127.0.0.1", "[::1]", "::1"].includes(url.hostname))) return null;
     return url.toString().replace(/\/$/, "");
   } catch { return null; }
 }
 
 function allowed(path: string[], method: string) {
   const key = path.join("/");
-  if (key === "status") return method === "GET";
-  if (key === "v1/auth/challenges" || key === "v1/auth/sessions") return method === "POST";
-  if (key === "v1/auth/session" || key === "v1/mandates") return method === "GET";
-  if (key === "v1/runs") return method === "POST";
-  if (/^v1\/runs\/[A-Za-z0-9_-]{1,80}$/.test(key)) return method === "GET";
-  if (/^v1\/runs\/[A-Za-z0-9_-]{1,80}\/(report|events)$/.test(key)) return method === "GET";
-  if (/^v1\/runs\/[A-Za-z0-9_-]{1,80}\/cancel$/.test(key)) return method === "POST";
+  if (key === "auth/challenge" || key === "auth/verify" || key === "auth/logout") return method === "POST";
+  if (key === "config") return method === "GET";
+  if (key === "jobs") return method === "GET" || method === "POST";
+  if (/^jobs\/[0-9a-f-]{36}$/i.test(key)) return method === "GET";
   return false;
 }
 
 async function handle(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
   if (!allowed(path, request.method)) return Response.json({ error: "NOT_FOUND", message: "Unsupported orchestration operation." }, { status: 404, headers: noStore });
-  if (path.join("/") === "status") {
-    const base = configuredBase();
-    if (!base) return Response.json({ configured: false, ready: false }, { headers: noStore });
-    try {
-      const response = await fetch(`${base}/healthz/ready`, { cache: "no-store", signal: AbortSignal.timeout(4_000), redirect: "error" });
-      const health = await response.json();
-      const ready = response.ok && health && health.ready === true && health.chainId === EXPECTED.chainId && health.tokenDecimals === EXPECTED.tokenDecimals && typeof health.tokenAddress === "string" && health.tokenAddress.toLowerCase() === EXPECTED.tokenAddress && typeof health.vaultAddress === "string" && health.vaultAddress.toLowerCase() === EXPECTED.vaultAddress && typeof health.vaultRuntimeHash === "string" && health.vaultRuntimeHash.toLowerCase() === EXPECTED.runtimeHash && health.workerAvailable === true && health.signingServiceAvailable === true;
-      return Response.json({ configured: true, ready }, { headers: noStore });
-    } catch { return Response.json({ configured: true, ready: false }, { headers: noStore }); }
-  }
-
   const base = configuredBase();
-  if (!base) return Response.json({ error: "ORCHESTRATION_UNAVAILABLE", message: "Managed execution is not configured." }, { status: 503, headers: noStore });
+  if (!base) return Response.json({ error: { code: "SERVICE_UNAVAILABLE", message: "Managed execution is not configured." } }, { status: 503, headers: noStore });
   if (request.method === "POST") {
     if (request.headers.get("origin") !== request.nextUrl.origin) return Response.json({ error: "INVALID_ORIGIN", message: "This request origin could not be verified." }, { status: 403, headers: noStore });
     const length = Number(request.headers.get("content-length") ?? 0);
     if (length > MAX_BODY_BYTES) return Response.json({ error: "REQUEST_TOO_LARGE", message: "The request is too large." }, { status: 413, headers: noStore });
   }
 
-  const target = `${base}/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
+  let search = "";
+  if (request.method === "GET" && path.join("/") === "jobs") {
+    const parsedQuery = ListJobsQuerySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
+    if (!parsedQuery.success) return Response.json({ error: { code: "INVALID_REQUEST", message: "Invalid task history query." } }, { status: 400, headers: noStore });
+    const query = new URLSearchParams({ limit: String(parsedQuery.data.limit) });
+    if (parsedQuery.data.cursor) query.set("cursor", parsedQuery.data.cursor);
+    search = `?${query}`;
+  }
+  const target = `${base}/${path.map(encodeURIComponent).join("/")}${search}`;
   const headers = new Headers({ Accept: "application/json" });
-  headers.set("Authorization", `Bearer ${process.env.SETTLELAYER_ORCHESTRATION_SERVICE_TOKEN!.trim()}`);
   const origin = request.headers.get("origin");
   if (origin) headers.set("Origin", origin);
+  if (request.method === "POST") {
+    const csrf = request.headers.get("x-csrf-token");
+    if (!csrf || csrf.length > 128) return Response.json({ error: { code: "CSRF_REQUIRED", message: "A valid request token is required." } }, { status: 400, headers: noStore });
+    headers.set("X-CSRF-Token", csrf);
+  }
   const sessionCookie = request.cookies.get("__Host-settlelayer-session")?.value;
   if (sessionCookie) headers.set("Cookie", `__Host-settlelayer-session=${sessionCookie}`);
   const idempotencyKey = request.headers.get("idempotency-key");
@@ -66,7 +67,17 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
   if (request.method === "POST") {
     const raw = await request.text();
     if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) return Response.json({ error: "REQUEST_TOO_LARGE", message: "The request is too large." }, { status: 413, headers: noStore });
-    try { JSON.parse(raw); } catch { return Response.json({ error: "INVALID_JSON", message: "Expected a JSON request body." }, { status: 400, headers: noStore }); }
+    let parsedBody: unknown;
+    try { parsedBody = raw ? JSON.parse(raw) : {}; } catch { return Response.json({ error: { code: "INVALID_REQUEST", message: "Expected a JSON request body." } }, { status: 400, headers: noStore }); }
+    const routeKey = path.join("/");
+    if (routeKey === "auth/challenge" && !ChallengeRequestSchema.safeParse(parsedBody).success) return Response.json({ error: { code: "INVALID_REQUEST", message: "Invalid wallet challenge request." } }, { status: 400, headers: noStore });
+    if (routeKey === "auth/verify" && !VerifyRequestSchema.safeParse(parsedBody).success) return Response.json({ error: { code: "INVALID_REQUEST", message: "Invalid wallet verification request." } }, { status: 400, headers: noStore });
+    if (routeKey === "jobs") {
+      const parsedJob = CreateJobRequestSchema.safeParse(parsedBody);
+      const key = request.headers.get("idempotency-key");
+      if (!parsedJob.success || !key || key !== parsedJob.data.idempotencyKey) return Response.json({ error: { code: "INVALID_REQUEST", message: "Task body and idempotency header must match the shared contract." } }, { status: 400, headers: noStore });
+      headers.set("Idempotency-Key", key);
+    }
     body = raw;
     headers.set("Content-Type", "application/json");
   }

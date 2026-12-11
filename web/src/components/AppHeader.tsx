@@ -14,7 +14,6 @@ const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)
 export function AppHeader({ active, theme }: { active: string; theme: "light" | "dark" }) {
   const path = usePathname();
   const wallet = useWallet();
-  const [error, setError] = useState("");
   const [nativeBalance, setNativeBalance] = useState<bigint>();
   useEffect(() => {
     let current = true;
@@ -36,10 +35,10 @@ export function AppHeader({ active, theme }: { active: string; theme: "light" | 
         <div className={styles.wallet}>
           {wallet.address ? <>
             <span className={styles.network}><span className={`${styles.networkDot} ${wallet.chainId === 44005 ? styles.networkGood : ""}`} />{network}</span>
-            {wallet.chainId !== 44005 && <button className={styles.switch} onClick={() => wallet.switchNetwork().catch((cause) => setError(cause instanceof Error ? cause.message : "Network switch failed."))}>Switch network</button>}
-            <details className={styles.walletDetails}><summary aria-label={`Connected wallet ${short(wallet.address)}`}>{short(wallet.address)}</summary><div className={styles.walletPanel}><p className={styles.fullAddress}>{wallet.address}</p><p>Native gas balance <strong>{nativeBalance === undefined ? "Unavailable" : `${formatUnits(nativeBalance, 18)} tQDAY`}</strong></p><p>Network <strong>{network}</strong> <span className={styles.secondary}>({wallet.chainId ?? "unknown"})</span></p><button onClick={wallet.changeAccount}>Change account</button> <button onClick={wallet.disconnect}>Disconnect</button></div></details>
-          </> : <button className={styles.connect} onClick={() => void wallet.connect()}>Connect wallet</button>}
-          {(wallet.error || error) && <span className={styles.error} role="status">{wallet.error || error}</span>}
+            {wallet.chainId !== 44005 && <button className={styles.switch} onClick={() => void wallet.switchNetwork().catch(() => undefined)}>Switch network</button>}
+            <details className={styles.walletDetails}><summary aria-label={`Connected wallet ${short(wallet.address)}`}>{short(wallet.address)}</summary><div className={styles.walletPanel}><p className={styles.fullAddress}>{wallet.address}</p><p>Native gas balance <strong>{nativeBalance === undefined ? "Unavailable" : `${formatUnits(nativeBalance, 18)} tQDAY`}</strong></p><p>Network <strong>{network}</strong> <span className={styles.secondary}>({wallet.chainId ?? "unknown"})</span></p><button onClick={wallet.changeAccount}>Change account</button> <button onClick={wallet.disconnect}>Disconnect</button>{wallet.providers.length > 1 && <div><p>Wallet provider</p>{wallet.providers.map((provider) => <button key={provider.key} onClick={() => wallet.selectProvider(provider.key)}>{provider.name}</button>)}</div>}</div></details>
+          </> : wallet.providers.length > 1 ? <details className={styles.walletDetails}><summary>Choose wallet</summary><div className={styles.walletPanel}>{wallet.providers.map((provider) => <button key={provider.key} onClick={() => { wallet.selectProvider(provider.key); window.setTimeout(() => void wallet.connect(), 0); }}>{provider.name}</button>)}</div></details> : <button className={styles.connect} onClick={() => void wallet.connect()}>Connect wallet</button>}
+          {wallet.error && <span className={styles.error} role="status">{wallet.error}</span>}
         </div>
       </> : <>
         <nav className={`nav ${styles.publicNav}`} aria-label="Main navigation">

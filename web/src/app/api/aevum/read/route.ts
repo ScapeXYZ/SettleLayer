@@ -38,8 +38,12 @@ export async function POST(request: NextRequest) {
   if (contentLength > MAX_BODY) return Response.json({ error: "REQUEST_TOO_LARGE" }, { status: 413, headers: noStore });
   let body: unknown;
   try { body = await request.json(); } catch { return Response.json({ error: "INVALID_JSON" }, { status: 400, headers: noStore }); }
-  if (!body || typeof body !== "object" || !("method" in body) || !("params" in body) || !Array.isArray((body as { params: unknown }).params)) return Response.json({ error: "INVALID_REQUEST" }, { status: 400, headers: noStore });
-  const rpc = body as { jsonrpc?: unknown; id?: unknown; method: unknown; params: unknown[] };
+  if (!body || typeof body !== "object" || !("method" in body)) return Response.json({ error: "INVALID_REQUEST" }, { status: 400, headers: noStore });
+  const rpc = body as { jsonrpc?: unknown; id?: unknown; method: unknown; params?: unknown };
+  // JSON-RPC methods without arguments (including eth_blockNumber) commonly
+  // omit params. Normalize those calls before validating and forwarding.
+  if (rpc.params === undefined) rpc.params = [];
+  if (!Array.isArray(rpc.params)) return Response.json({ error: "INVALID_REQUEST" }, { status: 400, headers: noStore });
   if (rpc.jsonrpc !== "2.0" || (typeof rpc.id !== "string" && typeof rpc.id !== "number" && rpc.id !== null) || typeof rpc.method !== "string" || !allowed.has(rpc.method) || !validParams(rpc.method, rpc.params)) return Response.json({ error: "UNSUPPORTED_READ" }, { status: 400, headers: noStore });
   try {
     const upstream = await fetch(RPC_URL, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(rpc), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12_000) });

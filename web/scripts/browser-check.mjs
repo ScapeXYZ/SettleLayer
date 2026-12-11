@@ -10,7 +10,7 @@ const base = process.env.BASE_URL || "http://127.0.0.1:3000";
 const chrome = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const axePath = resolve(appRoot, "node_modules/axe-core/axe.min.js");
 const axeSource = await readFile(axePath, "utf8");
-const review = resolve(appRoot, "review");
+const review = process.env.REVIEW_DIR ? resolve(appRoot, process.env.REVIEW_DIR) : resolve(appRoot, "review");
 await mkdir(review, { recursive: true });
 const profile = await mkdtemp(join(tmpdir(), "settlelayer-browser-"));
 const browser = await puppeteer.launch({ executablePath: chrome, userDataDir: profile, dumpio: true, headless: true, args: ["--no-first-run", "--no-default-browser-check"] });
@@ -76,7 +76,7 @@ try {
       if (width === 1280) {
         if (route === "/execution") {
           const missingText = await page.$eval("#main", (main) => main.textContent ?? "");
-          if (!missingText.includes("Outcome: failed") || !missingText.includes("No successful live AI execution is recorded.") || !missingText.includes("No validated report recorded")) throw new Error("execution does not distinguish the failed AI attempt from the merchant settlement");
+          if (!missingText.includes("Failed") || !missingText.includes("No successful live AI report is recorded.") || !missingText.includes("No validated report recorded")) throw new Error("execution does not distinguish the failed AI attempt from the merchant settlement");
           console.log("PASS execution evidence: failed Attempt 1 remains distinct from the completed merchant settlement");
         }
         if (route === "/verification") {
@@ -86,12 +86,12 @@ try {
           if (receiptData.length !== 2 || !receiptData[0].includes("0.01") || !receiptData[1].includes("0.007")) throw new Error(`settlement receipt increments are incorrect: ${JSON.stringify(receiptData)}`);
           if (!(await page.$('footer a[href="https://github.com/ScapeXYZ/SettleLayer"]')) || !(await page.$$('a[href*="/tx/"]')).length) throw new Error("public repository or transaction evidence links are missing");
           console.log("PASS verification evidence: incremental receipts, performance, security and external evidence links are present");
-          await page.evaluate(() => [...document.querySelectorAll("button")].find((button) => button.textContent?.includes("Load recorded project transaction"))?.click());
+          await page.evaluate(() => [...document.querySelectorAll("button")].find((button) => button.textContent?.includes("Try a recorded transaction"))?.click());
           await page.waitForFunction(() => {
-            const panel = [...document.querySelectorAll(".panel")].find((item) => item.querySelector("h2")?.textContent?.includes("Check a transaction"));
+            const panel = [...document.querySelectorAll(".panel")].find((item) => item.querySelector("h2")?.textContent?.includes("Verify a transaction"));
             return Boolean(panel?.querySelector(".callout h3"));
           }, { timeout: 20000 });
-          const lookup = await page.$eval(".panel", (panel) => panel.querySelector(".callout")?.textContent ?? "");
+          const lookup = await page.$$eval(".panel", (panels) => panels.find((panel) => panel.querySelector("h2")?.textContent?.includes("Verify a transaction"))?.querySelector(".callout")?.textContent ?? "");
           if (!lookup.includes("Confirmed") || lookup.includes("Not a verified SettleLayer operation")) throw new Error(`recorded transaction lookup did not verify a supported live receipt: ${lookup.slice(0, 400)}`);
           console.log("PASS arbitrary transaction lookup: genuine recorded hash resolved to a confirmed supported protocol receipt");
         }
@@ -149,8 +149,10 @@ try {
     const accounts = ["0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"];
     const listeners = new Map();
     let index = 0, connected = false, chainId = "0x1", requestCount = 0;
+    window.__walletRequests = [];
     Object.defineProperty(window, "ethereum", { configurable: true, value: {
       request: async ({ method, params }) => {
+        window.__walletRequests.push(method);
         if (method === "eth_accounts") return connected ? [accounts[index]] : [];
         if (method === "eth_requestAccounts") { connected = true; if (requestCount++ > 0) index = 1; return [accounts[index]]; }
         if (method === "eth_chainId") return chainId;
@@ -163,6 +165,7 @@ try {
     } });
   });
   await walletPage.goto(new URL("/app", base), { waitUntil: "load" });
+  await walletPage.waitForFunction(() => window.__walletRequests?.includes("eth_chainId"), { timeout: 8000 });
   const clickButtonText = async (label) => {
     const clicked = await walletPage.evaluate((text) => { const button = [...document.querySelectorAll("button")].find((node) => node.textContent?.trim() === text); if (!button) return false; button.click(); return true; }, label);
     if (!clicked) throw new Error(`mock wallet acceptance could not find button: ${label}`);
