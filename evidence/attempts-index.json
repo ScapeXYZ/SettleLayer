@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+  "attempts": [
+    {
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "index": 1,
+      "status": "successful",
+      "startedAt": "2026-12-11T17:15:26.490Z",
+      "finishedAt": "2026-12-11T17:20:32.597Z",
+      "artifactPath": "evidence/attempts/attempt-20261211T171526489Z-488bc2/agent-run.json",
+      "failureCode": null
+    }
+  ]
+}

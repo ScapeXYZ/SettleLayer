@@ -1,0 +1,789 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0.0",
+    "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+    "attemptId": "attempt-20261211T171526489Z-488bc2",
+    "chainId": 44005,
+    "vault": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+    "agent": "0xb5Ce19347EB9B51FB8f5CBbED15e7E7Cc9ff27BB",
+    "merchant": "0x6F028ad68C888845B06f70033d7797a186811F77",
+    "targetAddress": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+    "goal": "Prepare an evidence-backed due diligence report on the target contract, covering address activity, token flows, and contract risk within the authorized budget.",
+    "modelId": "gpt-5.4-mini-2026-03-17",
+    "sourceCommitHash": "93ee7bcaa74605cb10a0461029bf393f3870346d",
+    "sourceTreeClean": true,
+    "createdAt": "2026-12-11T17:15:26.490Z",
+    "startedAt": "2026-12-11T17:15:26.490Z",
+    "finishedAt": "2026-12-11T17:16:22.739Z"
+  },
+  "lifecycleStatus": "pending_settlement",
+  "session": {
+    "mandateId": "0x0035de08c11ec247bee12aefa5006167e25da96d5b8bd30516d21ca44cc0614d",
+    "sessionId": "0xc29635f9728389ea439cf0f01e2a956906ce746c67e3afff0f6e4cea376c21a2",
+    "reservation": "20000",
+    "runBudget": "15000",
+    "serviceDeadline": "2026-12-11T17:45:27.000Z",
+    "claimDeadline": "2026-12-11T18:00:27.000Z"
+  },
+  "events": [
+    {
+      "eventId": "evt-dd614983-9823-43f9-8199-5a2878454d50",
+      "sequence": 1,
+      "timestamp": "2026-12-11T17:15:26.500Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "run_started"
+    },
+    {
+      "eventId": "evt-cc8eb7e1-d7fc-474c-af3b-f5f209b0f659",
+      "sequence": 2,
+      "timestamp": "2026-12-11T17:15:36.273Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "session_opened",
+      "sessionId": "0xc29635f9728389ea439cf0f01e2a956906ce746c67e3afff0f6e4cea376c21a2",
+      "reservation": "20000",
+      "transactionHash": "0xb536b0a2b8dd1e033ab717fa15833c05e986f161b4827a20877577f03c94d280",
+      "blockNumber": "5418785",
+      "acceptedOffchain": false,
+      "settlementConfirmed": false
+    },
+    {
+      "eventId": "evt-e8638a4f-4d4d-4f4b-b385-b389bd543c26",
+      "sequence": 3,
+      "timestamp": "2026-12-11T17:15:38.379Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "session_registered",
+      "sessionId": "0xc29635f9728389ea439cf0f01e2a956906ce746c67e3afff0f6e4cea376c21a2",
+      "registeredAtBlock": "5418787",
+      "acceptedOffchain": false,
+      "settlementConfirmed": false
+    },
+    {
+      "eventId": "evt-5fa98ecf-63dc-4060-b91b-694385d79ed0",
+      "sequence": 4,
+      "timestamp": "2026-12-11T17:15:42.093Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "model_response",
+      "responseId": "model-1",
+      "modelId": "gpt-5.4-mini-2026-03-17",
+      "outputText": "",
+      "tokenUsage": {
+        "input": "722",
+        "output": "14",
+        "total": "736"
+      }
+    },
+    {
+      "eventId": "evt-603a9ee8-8447-487d-98a3-9e3fd223dcee",
+      "sequence": 5,
+      "timestamp": "2026-12-11T17:15:42.100Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "tool_requested",
+      "toolCallId": "call_373ddf717c3e4d45a0d70f3065319b8b",
+      "request": {
+        "toolName": "get_budget",
+        "arguments": {}
+      }
+    },
+    {
+      "eventId": "evt-406eb22b-39c9-464e-b111-e0a8196e0888",
+      "sequence": 6,
+      "timestamp": "2026-12-11T17:15:42.105Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "tool_completed",
+      "toolCallId": "call_373ddf717c3e4d45a0d70f3065319b8b",
+      "toolName": "get_budget",
+      "requestId": "read-9af1fc6e-d3ec-46ec-aa8d-3f2be8d2c7c4",
+      "result": {
+        "reservation": "20000",
+        "runBudget": "15000",
+        "acceptedSpend": "0",
+        "remainingRunBudget": "15000",
+        "redeemedAmount": "0",
+        "releasedCollateral": "0"
+      },
+      "paid": false,
+      "acceptedOffchain": false,
+      "settlementConfirmed": false,
+      "evidenceId": null,
+      "arguments": {
+        "toolName": "get_budget",
+        "arguments": {}
+      },
+      "observedBlock": null,
+      "price": "0",
+      "cumulativeAmount": null,
+      "voucherSignature": null
+    },
+    {
+      "eventId": "evt-bba51dd9-cc95-4acf-a0ae-aa8d28a326d9",
+      "sequence": 7,
+      "timestamp": "2026-12-11T17:15:45.175Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "model_response",
+      "responseId": "model-2",
+      "modelId": "gpt-5.4-mini-2026-03-17",
+      "outputText": "",
+      "tokenUsage": {
+        "input": "782",
+        "output": "45",
+        "total": "827"
+      }
+    },
+    {
+      "eventId": "evt-3670ddfc-df02-40b8-9c03-535e2e837004",
+      "sequence": 8,
+      "timestamp": "2026-12-11T17:15:45.179Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "tool_requested",
+      "toolCallId": "call_56144e2ca4a745eb92b5961c83d42d07",
+      "request": {
+        "toolName": "address_summary",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      }
+    },
+    {
+      "eventId": "evt-2ec73360-eaf7-4acd-af6b-86ccbce5d134",
+      "sequence": 9,
+      "timestamp": "2026-12-11T17:15:49.711Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "tool_completed",
+      "toolCallId": "call_56144e2ca4a745eb92b5961c83d42d07",
+      "toolName": "address_summary",
+      "requestId": "agent-8138feee-8a16-48a9-92e2-4556eabde5a0",
+      "result": {
+        "kind": "address_summary",
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+        "chainId": 44005,
+        "observedAtBlock": "5418799",
+        "observedAtBlockHash": "0xb87804e6c59f1b0dc97e3c0d03eff5a81527a19021ab91a84b04bcd3ea061367",
+        "accountClassification": "contract",
+        "accountClassificationBasis": "Classification uses code presence at observedAtBlock; no code is labeled EOA for this summary, but this does not establish definitive account ownership.",
+        "range": {
+          "fromBlock": "5417800",
+          "toBlock": "5418799"
+        },
+        "outgoingTransactionCount": "1",
+        "nativeBalanceWei": "0",
+        "tusd8": {
+          "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+          "decimals": 6,
+          "balanceBaseUnits": "20000",
+          "balanceDisplay": "0.02",
+          "inboundBaseUnitsInRange": "0",
+          "outboundBaseUnitsInRange": "0",
+          "transferCountInRange": "0"
+        },
+        "observation": "State fields are pinned to observedAtBlock; transfer totals cover only the explicit inclusive range."
+      },
+      "paid": true,
+      "acceptedOffchain": true,
+      "settlementConfirmed": false,
+      "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+      "arguments": {
+        "toolName": "address_summary",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      },
+      "observedBlock": "5418799",
+      "price": "2000",
+      "cumulativeAmount": "2000",
+      "voucherSignature": "0x55de17e8459c815d6bb8478fc6f30bf1b57e7acca7a06e138b3f5dc66d7bee984225e48b961419499093625bab61d6f1477bcbe6a609be75c66f1a885f934e341c"
+    },
+    {
+      "eventId": "evt-4d542024-621a-4f29-9814-ddddb9eedd05",
+      "sequence": 10,
+      "timestamp": "2026-12-11T17:15:51.702Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "model_response",
+      "responseId": "model-3",
+      "modelId": "gpt-5.4-mini-2026-03-17",
+      "outputText": "",
+      "tokenUsage": {
+        "input": "1528",
+        "output": "46",
+        "total": "1574"
+      }
+    },
+    {
+      "eventId": "evt-06e91801-a83e-4ca5-b173-f138445457ab",
+      "sequence": 11,
+      "timestamp": "2026-12-11T17:15:51.705Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "tool_requested",
+      "toolCallId": "call_c2ddac4f87ae454dbbdd3b75993a5079",
+      "request": {
+        "toolName": "token_flows",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      }
+    },
+    {
+      "eventId": "evt-ad074154-7c4b-4d18-bb95-c59a070f64dd",
+      "sequence": 12,
+      "timestamp": "2026-12-11T17:15:55.395Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "tool_completed",
+      "toolCallId": "call_c2ddac4f87ae454dbbdd3b75993a5079",
+      "toolName": "token_flows",
+      "requestId": "agent-30414c4e-602c-495b-9d3c-a41d9c014740",
+      "result": {
+        "kind": "token_flows",
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+        "chainId": 44005,
+        "tokenAddress": "0x456569838f1d43009A91ebA4263147Afd7233483",
+        "tokenDecimals": 6,
+        "fromBlock": "5417806",
+        "toBlock": "5418805",
+        "observedAtBlockHash": "0xed74914945fcdac12fa82fa028d7552388bf9b0a8579aaafd72e7aa8ae395082",
+        "observedAtBlock": "5418805",
+        "inboundBaseUnits": "0",
+        "outboundBaseUnits": "0",
+        "transferCount": "0",
+        "topCounterparties": []
+      },
+      "paid": true,
+      "acceptedOffchain": true,
+      "settlementConfirmed": false,
+      "evidenceId": "evidence-121eb7dc-7403-439e-8507-d27d8df37df3",
+      "arguments": {
+        "toolName": "token_flows",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      },
+      "observedBlock": "5418805",
+      "price": "5000",
+      "cumulativeAmount": "7000",
+      "voucherSignature": "0x6d7ab16f2458e525b8f247128a838eeb0f78bab30c63c58d71d6ea6300e9ae625edc89db7d891837d4b83884974557eb6766f2b4fa336fed5ecdfb8428e5c2611b"
+    },
+    {
+      "eventId": "evt-8fc595ed-3fce-4f76-a1a5-c80aa301558f",
+      "sequence": 13,
+      "timestamp": "2026-12-11T17:15:56.512Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "model_response",
+      "responseId": "model-4",
+      "modelId": "gpt-5.4-mini-2026-03-17",
+      "outputText": "",
+      "tokenUsage": {
+        "input": "2414",
+        "output": "45",
+        "total": "2459"
+      }
+    },
+    {
+      "eventId": "evt-154abc3c-4877-4443-93c0-c40996988d9d",
+      "sequence": 14,
+      "timestamp": "2026-12-11T17:15:56.516Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "tool_requested",
+      "toolCallId": "call_9545ea67e7d94a69ac902db8c454843f",
+      "request": {
+        "toolName": "contract_check",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      }
+    },
+    {
+      "eventId": "evt-47d82ef1-cd69-45fb-a93a-7eb6d32b04a7",
+      "sequence": 15,
+      "timestamp": "2026-12-11T17:16:00.088Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "tool_completed",
+      "toolCallId": "call_9545ea67e7d94a69ac902db8c454843f",
+      "toolName": "contract_check",
+      "requestId": "agent-0014044f-9509-480e-b859-133165ea1910",
+      "result": {
+        "kind": "contract_check",
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+        "chainId": 44005,
+        "observedAtBlock": "5418809",
+        "observedAtBlockHash": "0x30247946eb0ac3af68cfcb51f9d92dbd815e74de78a5874c717e373fbca0993d",
+        "isContract": true,
+        "bytecodeLength": "10829",
+        "bytecodeHash": "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+        "indicators": [
+          "CALL opcode observed; inspect external-call behavior and validation. Count: 1.",
+          "SSTORE opcode observed; inspect storage mutation paths. Count: 35."
+        ],
+        "interpretation": "Opcode matches are review indicators only; they are not definitive vulnerability diagnoses."
+      },
+      "paid": true,
+      "acceptedOffchain": true,
+      "settlementConfirmed": false,
+      "evidenceId": "evidence-f4e25d08-b83f-489f-8733-6ab0134a53f4",
+      "arguments": {
+        "toolName": "contract_check",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      },
+      "observedBlock": "5418809",
+      "price": "3000",
+      "cumulativeAmount": "10000",
+      "voucherSignature": "0x44269904d7c5ad6ec708dbee55246af3b9c961ed48c1ae91757c40fc7c77d9ca48a02f50452fa5ecf4669ddaa3a11b99df387eff82752d38a13b4aaa8a090e831c"
+    },
+    {
+      "eventId": "evt-4f38d329-fc2c-423d-8d3e-ee67142ee082",
+      "sequence": 16,
+      "timestamp": "2026-12-11T17:16:05.396Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "model_response",
+      "responseId": "model-5",
+      "modelId": "gpt-5.4-mini-2026-03-17",
+      "outputText": "",
+      "tokenUsage": {
+        "input": "3632",
+        "output": "927",
+        "total": "4559"
+      }
+    },
+    {
+      "eventId": "evt-4b3f246c-0f70-44c1-b4e1-25f974ca39c0",
+      "sequence": 17,
+      "timestamp": "2026-12-11T17:16:05.404Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "report_validation",
+      "accepted": [
+        {
+          "findingId": "F1",
+          "title": "Address is classified as a contract",
+          "statement": "The subject address is classified as a contract at the observed block.",
+          "citations": [
+            {
+              "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+              "field": "accountClassification",
+              "value": "contract"
+            }
+          ]
+        },
+        {
+          "findingId": "F2",
+          "title": "No native balance observed",
+          "statement": "The address had zero native balance at the observed block.",
+          "citations": [
+            {
+              "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+              "field": "nativeBalanceWei",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "findingId": "F3",
+          "title": "tUSD8 balance present",
+          "statement": "The address held 20,000 base units of tUSD8, displayed as 0.02 token units, at the observed block.",
+          "citations": [
+            {
+              "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+              "field": "tusd8.balanceBaseUnits",
+              "value": "20000"
+            },
+            {
+              "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+              "field": "tusd8.balanceDisplay",
+              "value": "0.02"
+            }
+          ]
+        },
+        {
+          "findingId": "F4",
+          "title": "No tUSD8 transfers in summary range",
+          "statement": "The address had zero inbound, zero outbound, and zero total tUSD8 transfers in the reported summary range.",
+          "citations": [
+            {
+              "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+              "field": "tusd8.inboundBaseUnitsInRange",
+              "value": "0"
+            },
+            {
+              "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+              "field": "tusd8.outboundBaseUnitsInRange",
+              "value": "0"
+            },
+            {
+              "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+              "field": "tusd8.transferCountInRange",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "findingId": "F5",
+          "title": "No tUSD8 transfers in token flow window",
+          "statement": "The token flow inspection also shows zero inbound, zero outbound, and zero transfers for tUSD8 over its queried window.",
+          "citations": [
+            {
+              "evidenceId": "evidence-121eb7dc-7403-439e-8507-d27d8df37df3",
+              "field": "inboundBaseUnits",
+              "value": "0"
+            },
+            {
+              "evidenceId": "evidence-121eb7dc-7403-439e-8507-d27d8df37df3",
+              "field": "outboundBaseUnits",
+              "value": "0"
+            },
+            {
+              "evidenceId": "evidence-121eb7dc-7403-439e-8507-d27d8df37df3",
+              "field": "transferCount",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "findingId": "F6",
+          "title": "Opcode review indicators present",
+          "statement": "Bytecode inspection found one CALL opcode and 35 SSTORE opcodes, suggesting external-call and storage-mutation review areas.",
+          "citations": [
+            {
+              "evidenceId": "evidence-f4e25d08-b83f-489f-8733-6ab0134a53f4",
+              "field": "indicators.0",
+              "value": "CALL opcode observed; inspect external-call behavior and validation. Count: 1."
+            },
+            {
+              "evidenceId": "evidence-f4e25d08-b83f-489f-8733-6ab0134a53f4",
+              "field": "indicators.1",
+              "value": "SSTORE opcode observed; inspect storage mutation paths. Count: 35."
+            }
+          ]
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "eventId": "evt-4f171850-478d-40db-a302-3c24c40ca773",
+      "sequence": 18,
+      "timestamp": "2026-12-11T17:16:22.727Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "close_requested",
+      "closeAuthorization": {
+        "requestId": "0xdfe1a7f0ed789a273e0db39f8be349a9fc005f18ba242024e5f1f2e610cedd60",
+        "finalCumulativeAmount": "10000",
+        "expiresAt": "2026-12-11T17:20:09.000Z",
+        "expiresAtUnix": 1797009609,
+        "signature": "0x272540e05204baf67944c55d19983ded5be8854041b57b1663458a99a79320bf546d66e726b0f603a9797f32a534dc1f41fbd07a6423b8e55e8dda9ed57b92821c"
+      },
+      "acceptedOffchain": false,
+      "settlementConfirmed": false
+    },
+    {
+      "eventId": "evt-d284717e-da00-4181-83cc-92870a969def",
+      "sequence": 19,
+      "timestamp": "2026-12-11T17:16:22.730Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "close_accepted",
+      "requestId": "0xdfe1a7f0ed789a273e0db39f8be349a9fc005f18ba242024e5f1f2e610cedd60",
+      "acceptedAt": "2026-12-11T17:16:22.730Z",
+      "acceptedOffchain": true,
+      "settlementConfirmed": false
+    },
+    {
+      "eventId": "evt-ac528de1-05a5-488b-b175-a12dff3b7a47",
+      "sequence": 20,
+      "timestamp": "2026-12-11T17:16:22.733Z",
+      "runId": "fbac2360-f92c-4568-8bea-b785a3ffb914",
+      "attemptId": "attempt-20261211T171526489Z-488bc2",
+      "type": "settlement_pending",
+      "intentId": "close-0xdfe1a7f0ed789a273e0db39f8be349a9fc005f18ba242024e5f1f2e610cedd60",
+      "kind": "redemption",
+      "cumulativeRedeemedAmount": "10000",
+      "transactionHash": null,
+      "acceptedOffchain": true,
+      "settlementConfirmed": false
+    }
+  ],
+  "evidence": [
+    {
+      "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+      "toolName": "address_summary",
+      "requestId": "agent-8138feee-8a16-48a9-92e2-4556eabde5a0",
+      "arguments": {
+        "toolName": "address_summary",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      },
+      "observedBlock": "5418799",
+      "price": "2000",
+      "cumulativeAmount": "2000",
+      "voucherSignature": "0x55de17e8459c815d6bb8478fc6f30bf1b57e7acca7a06e138b3f5dc66d7bee984225e48b961419499093625bab61d6f1477bcbe6a609be75c66f1a885f934e341c",
+      "result": {
+        "kind": "address_summary",
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+        "chainId": 44005,
+        "observedAtBlock": "5418799",
+        "observedAtBlockHash": "0xb87804e6c59f1b0dc97e3c0d03eff5a81527a19021ab91a84b04bcd3ea061367",
+        "accountClassification": "contract",
+        "accountClassificationBasis": "Classification uses code presence at observedAtBlock; no code is labeled EOA for this summary, but this does not establish definitive account ownership.",
+        "range": {
+          "fromBlock": "5417800",
+          "toBlock": "5418799"
+        },
+        "outgoingTransactionCount": "1",
+        "nativeBalanceWei": "0",
+        "tusd8": {
+          "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+          "decimals": 6,
+          "balanceBaseUnits": "20000",
+          "balanceDisplay": "0.02",
+          "inboundBaseUnitsInRange": "0",
+          "outboundBaseUnitsInRange": "0",
+          "transferCountInRange": "0"
+        },
+        "observation": "State fields are pinned to observedAtBlock; transfer totals cover only the explicit inclusive range."
+      }
+    },
+    {
+      "evidenceId": "evidence-121eb7dc-7403-439e-8507-d27d8df37df3",
+      "toolName": "token_flows",
+      "requestId": "agent-30414c4e-602c-495b-9d3c-a41d9c014740",
+      "arguments": {
+        "toolName": "token_flows",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      },
+      "observedBlock": "5418805",
+      "price": "5000",
+      "cumulativeAmount": "7000",
+      "voucherSignature": "0x6d7ab16f2458e525b8f247128a838eeb0f78bab30c63c58d71d6ea6300e9ae625edc89db7d891837d4b83884974557eb6766f2b4fa336fed5ecdfb8428e5c2611b",
+      "result": {
+        "kind": "token_flows",
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+        "chainId": 44005,
+        "tokenAddress": "0x456569838f1d43009A91ebA4263147Afd7233483",
+        "tokenDecimals": 6,
+        "fromBlock": "5417806",
+        "toBlock": "5418805",
+        "observedAtBlockHash": "0xed74914945fcdac12fa82fa028d7552388bf9b0a8579aaafd72e7aa8ae395082",
+        "observedAtBlock": "5418805",
+        "inboundBaseUnits": "0",
+        "outboundBaseUnits": "0",
+        "transferCount": "0",
+        "topCounterparties": []
+      }
+    },
+    {
+      "evidenceId": "evidence-f4e25d08-b83f-489f-8733-6ab0134a53f4",
+      "toolName": "contract_check",
+      "requestId": "agent-0014044f-9509-480e-b859-133165ea1910",
+      "arguments": {
+        "toolName": "contract_check",
+        "arguments": {
+          "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+        }
+      },
+      "observedBlock": "5418809",
+      "price": "3000",
+      "cumulativeAmount": "10000",
+      "voucherSignature": "0x44269904d7c5ad6ec708dbee55246af3b9c961ed48c1ae91757c40fc7c77d9ca48a02f50452fa5ecf4669ddaa3a11b99df387eff82752d38a13b4aaa8a090e831c",
+      "result": {
+        "kind": "contract_check",
+        "address": "0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13",
+        "chainId": 44005,
+        "observedAtBlock": "5418809",
+        "observedAtBlockHash": "0x30247946eb0ac3af68cfcb51f9d92dbd815e74de78a5874c717e373fbca0993d",
+        "isContract": true,
+        "bytecodeLength": "10829",
+        "bytecodeHash": "0xaf5ec8ad85e41c63e60481dbd38e51d9cb063994e2fe008f25e9e2f48f337214",
+        "indicators": [
+          "CALL opcode observed; inspect external-call behavior and validation. Count: 1.",
+          "SSTORE opcode observed; inspect storage mutation paths. Count: 35."
+        ],
+        "interpretation": "Opcode matches are review indicators only; they are not definitive vulnerability diagnoses."
+      }
+    }
+  ],
+  "financialObligations": [],
+  "budget": {
+    "reservation": "20000",
+    "acceptedSpend": "10000",
+    "remainingRunBudget": "5000",
+    "redeemedAmount": "0",
+    "releasedCollateral": "0"
+  },
+  "closeAuthorization": {
+    "requestId": "0xdfe1a7f0ed789a273e0db39f8be349a9fc005f18ba242024e5f1f2e610cedd60",
+    "finalCumulativeAmount": "10000",
+    "expiresAt": "2026-12-11T17:20:09.000Z",
+    "expiresAtUnix": 1797009609,
+    "signature": "0x272540e05204baf67944c55d19983ded5be8854041b57b1663458a99a79320bf546d66e726b0f603a9797f32a534dc1f41fbd07a6423b8e55e8dda9ed57b92821c"
+  },
+  "financialRecovery": {
+    "state": "settled",
+    "failureClassification": "successful",
+    "authorizedCumulativeAmount": "10000",
+    "merchantHighestAccepted": "10000",
+    "onchainRedeemed": "10000",
+    "claimDeadline": "1797012027",
+    "pendingCollateralRelease": false,
+    "closeAttempts": 1,
+    "closeAuthorization": {
+      "requestId": "0xdfe1a7f0ed789a273e0db39f8be349a9fc005f18ba242024e5f1f2e610cedd60",
+      "finalCumulativeAmount": "10000",
+      "expiresAtUnix": 1797009609,
+      "signature": "0x272540e05204baf67944c55d19983ded5be8854041b57b1663458a99a79320bf546d66e726b0f603a9797f32a534dc1f41fbd07a6423b8e55e8dda9ed57b92821c"
+    },
+    "closeHistory": [
+      {
+        "requestId": "0xdfe1a7f0ed789a273e0db39f8be349a9fc005f18ba242024e5f1f2e610cedd60",
+        "finalCumulativeAmount": "10000",
+        "expiresAtUnix": 1797009609,
+        "signature": "0x272540e05204baf67944c55d19983ded5be8854041b57b1663458a99a79320bf546d66e726b0f603a9797f32a534dc1f41fbd07a6423b8e55e8dda9ed57b92821c",
+        "responseStatus": 202,
+        "responseBody": "{\"status\":\"closing\"}"
+      }
+    ],
+    "merchantResponses": [
+      {
+        "status": 202,
+        "body": "{\"status\":\"closing\"}"
+      }
+    ],
+    "lastError": null
+  },
+  "settlementReceipts": [],
+  "report": {
+    "summary": "The report contains 6 findings whose citation values matched recorded evidence. Citation-value matching does not semantically verify finding statements.",
+    "findings": [
+      {
+        "findingId": "F1",
+        "title": "Address is classified as a contract",
+        "statement": "The subject address is classified as a contract at the observed block.",
+        "citations": [
+          {
+            "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+            "field": "accountClassification",
+            "value": "contract"
+          }
+        ]
+      },
+      {
+        "findingId": "F2",
+        "title": "No native balance observed",
+        "statement": "The address had zero native balance at the observed block.",
+        "citations": [
+          {
+            "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+            "field": "nativeBalanceWei",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "findingId": "F3",
+        "title": "tUSD8 balance present",
+        "statement": "The address held 20,000 base units of tUSD8, displayed as 0.02 token units, at the observed block.",
+        "citations": [
+          {
+            "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+            "field": "tusd8.balanceBaseUnits",
+            "value": "20000"
+          },
+          {
+            "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+            "field": "tusd8.balanceDisplay",
+            "value": "0.02"
+          }
+        ]
+      },
+      {
+        "findingId": "F4",
+        "title": "No tUSD8 transfers in summary range",
+        "statement": "The address had zero inbound, zero outbound, and zero total tUSD8 transfers in the reported summary range.",
+        "citations": [
+          {
+            "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+            "field": "tusd8.inboundBaseUnitsInRange",
+            "value": "0"
+          },
+          {
+            "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+            "field": "tusd8.outboundBaseUnitsInRange",
+            "value": "0"
+          },
+          {
+            "evidenceId": "evidence-710ce6e2-894c-4b65-8f1b-3b28527fe220",
+            "field": "tusd8.transferCountInRange",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "findingId": "F5",
+        "title": "No tUSD8 transfers in token flow window",
+        "statement": "The token flow inspection also shows zero inbound, zero outbound, and zero transfers for tUSD8 over its queried window.",
+        "citations": [
+          {
+            "evidenceId": "evidence-121eb7dc-7403-439e-8507-d27d8df37df3",
+            "field": "inboundBaseUnits",
+            "value": "0"
+          },
+          {
+            "evidenceId": "evidence-121eb7dc-7403-439e-8507-d27d8df37df3",
+            "field": "outboundBaseUnits",
+            "value": "0"
+          },
+          {
+            "evidenceId": "evidence-121eb7dc-7403-439e-8507-d27d8df37df3",
+            "field": "transferCount",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "findingId": "F6",
+        "title": "Opcode review indicators present",
+        "statement": "Bytecode inspection found one CALL opcode and 35 SSTORE opcodes, suggesting external-call and storage-mutation review areas.",
+        "citations": [
+          {
+            "evidenceId": "evidence-f4e25d08-b83f-489f-8733-6ab0134a53f4",
+            "field": "indicators.0",
+            "value": "CALL opcode observed; inspect external-call behavior and validation. Count: 1."
+          },
+          {
+            "evidenceId": "evidence-f4e25d08-b83f-489f-8733-6ab0134a53f4",
+            "field": "indicators.1",
+            "value": "SSTORE opcode observed; inspect storage mutation paths. Count: 35."
+          }
+        ]
+      }
+    ],
+    "rejectedFindings": []
+  },
+  "transcript": [
+    {
+      "role": "user",
+      "content": "Prepare an evidence-backed due diligence report on the target contract, covering address activity, token flows, and contract risk within the authorized budget. Subject address: 0xE04Fc3639B0C0f4f30eA87237d82d9389BC6Be13"
+    }
+  ],
+  "tokenUsage": {
+    "input": "9078",
+    "output": "1077",
+    "total": "10155"
+  }
+}
