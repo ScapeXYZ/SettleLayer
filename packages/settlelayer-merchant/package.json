@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@settlelayer/offchain": "workspace:*",
-    "hono": "4.13.18",
+    "hono": "4.13.26",
     "viem": "2.57.12",
     "zod": "4.6.7"
   },
